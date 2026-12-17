@@ -10,6 +10,8 @@ def test_hosted_dashboard_and_safe_routes(tmp_path,monkeypatch):
         assert "BackupProof hosted" in c.get("/").text
         assert c.get("/api/health").json()["mode"]=="hosted"
         assert c.get("/api/geo/facilities?city=delhi").status_code==200
+        regional=c.post("/api/regional/optimize",json={"city":"delhi","scenario":"compound"})
+        assert regional.status_code==200 and regional.json()["optimized_worst"]>=regional.json()["baseline_worst"]
         assert c.get("/api/public/sample-plan").status_code==200
         req=c.get("/api/advanced/demo").json()
         assert c.post("/api/advanced/assess",json=req).status_code==200

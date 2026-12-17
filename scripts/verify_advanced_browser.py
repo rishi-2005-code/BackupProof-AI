@@ -45,6 +45,16 @@ def main():
                 geo.get_by_label("Geographic city").select_option(city)
                 expect(geo.get_by_role("button",name=name,exact=True)).to_be_visible(timeout=30000)
                 expect(geo.get_by_role("button",name="Compare road corridors")).to_be_enabled(timeout=30000)
+            regional=page.locator("#regional-network")
+            expect(regional.get_by_role("heading",name="Multi-hospital regional intelligence")).to_be_visible()
+            regional.get_by_label("Network region").select_option("mumbai")
+            regional.get_by_role("button",name="Run regional network optimization").click()
+            expect(regional.get_by_role("heading",name="Three-day allocation")).to_be_visible(timeout=60000)
+            regional.get_by_label("Network day").select_option("1")
+            with page.expect_download(timeout=30000) as rd:
+                regional.get_by_role("button",name="Download regional assessment JSON").click()
+            assert rd.value.path().read_bytes().startswith(b"{")
+            regional.screenshot(path=str(ART/"regional-network.png"))
             hist=page.locator("#historical-archive-data")
             expect(hist.get_by_role("heading",name="Historical environmental evidence")).to_be_visible(timeout=30000)
             for city in ("delhi","shimla","mumbai","lucknow"):

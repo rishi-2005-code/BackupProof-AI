@@ -149,3 +149,8 @@ Step 54 adds severity-classified future operating-hour risk windows, lead times,
 ## Specialist assurance workflow
 
 Step 55 adds a hosted five-specialist AWS Strands SDK direct-tool review with solver evidence, execution provenance, human approval gate and JSON export. It is deterministic, not hosted LLM inference. See [specialist review](docs/specialist_review.md).
+
+
+## Regional hospital network
+
+Step 56 adds fictional three-hospital shared-resource cascades, bounded appointment redistribution, robust regional portfolio selection and separate public geographic context for four cities. See [regional network methodology](docs/regional_network.md). No real referrals or validated hospital capacities.

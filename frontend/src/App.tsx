@@ -22,6 +22,7 @@ import WinterPanel from './WinterPanel'
 import AdvancedPanel from './AdvancedPanel'
 import LiveMonitorPanel from './LiveMonitorPanel'
 import GeographyPanel from './GeographyPanel'
+import RegionalNetworkPanel from './RegionalNetworkPanel'
 import HistoricalArchivePanel from './HistoricalArchivePanel'
 import ScientificEvaluationPanel from './ScientificEvaluationPanel'
 
@@ -108,6 +109,7 @@ function App() {
         <a href="#live-monitor"><Activity size={19}/> Autonomous monitoring</a>
         <a href="#predictive-alerts">Predictive alerts</a>
         <a href="#geo-intelligence"><Network size={19}/> Geographic intelligence</a>
+        <a href="#regional-network"><Network size={19}/> Regional hospital network</a>
         <a href="#winter-demo">Start winter crisis demo</a>
         <a className="selected" href="#overview"><Hospital size={19}/> Overview</a>
         <a href="#assessment"><ShieldCheck size={19}/> Resilience assessment</a>
@@ -167,6 +169,7 @@ function App() {
 
         <LiveMonitorPanel api={API}/>
         <GeographyPanel api={API}/>
+        <RegionalNetworkPanel api={API}/>
         <AdvancedPanel api={API}/>
         <WinterPanel api={API}/>
 <div className="section-heading">

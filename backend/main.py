@@ -125,3 +125,6 @@ app.include_router(historical_archive_router)
 
 from backend.api.scientific_evaluation import router as scientific_evaluation_router
 app.include_router(scientific_evaluation_router)
+
+from backend.api.regional_network import router as regional_network_router
+app.include_router(regional_network_router)
