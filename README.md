@@ -138,3 +138,8 @@ Step 51 adds 15 sourced facilities across Lucknow, Delhi, Shimla and Mumbai, an 
 ## Historical environmental evidence
 
 Step 52 adds on-demand 72-hour winter archives for all four cities, source-separated ERA5/archived visibility/CAMS inputs, missing-data coverage, CSV/JSON exports, published healthcare statistics and a gated reference-plan replay. See [historical datasets and provenance](docs/historical_datasets.md). No paid AWS services.
+
+
+## Scientific robustness laboratory
+
+Step 53 evaluates 2024-selected fixed preparedness strategies on held-out 2025–26 environmental windows. Seeded scenario perturbations and explicit sensitivity cases quantify modeled robustness; incomplete data are excluded. See [methodology](docs/scientific_evaluation.md). This is not empirical hospital validation.

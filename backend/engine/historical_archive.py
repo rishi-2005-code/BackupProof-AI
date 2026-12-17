@@ -114,6 +114,11 @@ class ArchiveCache:
         self.loader,self.clock=loader,clock
         self.lock=Lock()
         self.data={}
+    def peek(self,city,year):
+        # Do not fetch external data in a benchmark request.
+        with self.lock:
+            item=self.data.get((city,year))
+            return deepcopy(item[1]) if item else None
     def get(self,city,year):
         if city not in CITIES or year not in YEARS:raise ValueError("Unsupported region or period")
         with self.lock:

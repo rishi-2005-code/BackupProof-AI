@@ -122,3 +122,6 @@ app.include_router(geography_router)
 
 from backend.api.historical_archive import router as historical_archive_router
 app.include_router(historical_archive_router)
+
+from backend.api.scientific_evaluation import router as scientific_evaluation_router
+app.include_router(scientific_evaluation_router)
