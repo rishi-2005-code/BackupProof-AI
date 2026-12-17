@@ -1,11 +1,24 @@
 # BackupProof AI
 
 **Winter resilience intelligence for healthcare appointment continuity**  
-Winter Hacks 2026 · Local AWS-powered prototype
+Winter Hacks 2026 · AWS Strands SDK prototype; cloud deployment optional
 
 > Redundancy without independence is an illusion of safety.
 
 Winter fog, pollution and seasonal demand can disrupt outpatient service delivery. Two apparently independent backup providers may share a staff pool or transportation resource. BackupProof AI helps a hospital operations planner identify shared dependencies, compare contingency plans and allocate a limited preparedness budget before a disruption.
+
+[![BackupProof verification](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml)
+
+## Two hero features
+
+- **Shared-Fate X-Ray** — expose when redundant providers depend on the same resource.
+- **Winter Crisis War Room** — attack the original plan, compare robust alternatives, inspect trade-offs and secondary overloads.
+
+**Who uses this?** A fictional district hospital operations administrator preparing for a 72-hour winter disruption. Load the Lucknow plan, verify shared resources, adjust the outage, choose an affordable portfolio, review residual risks and export evidence for human approval.
+
+**[Open pre-loaded Lucknow judge demo](https://backup-proof-ai.vercel.app/?demo=lucknow#judge-demo)** (auto-load requires the upgraded revision to be deployed).
+
+[Three-minute demo script](docs/judge_pitch.md) · [CI browser evidence and screenshots](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml) · [Judge proof guide](docs/judge_proof.md).
 
 ## Try the full application
 
@@ -25,7 +38,7 @@ See [advanced setup, evidence boundaries and cloud staging notes](docs/advanced_
 
 **Free judge-site hosting:** see [GitHub Pages publishing instructions](docs/judge_site.md). No AWS account or paid AWS resources are required. The static site is a precomputed, synthetic demonstration, not the full live backend. For the full hosted dashboard, use [Vercel](https://backup-proof-ai.vercel.app/); for live local Strands inference, follow [local setup](docs/full_site.md).
 
-## What makes it different
+## Also included — supporting intelligence
 
 - Shared-Fate X-Ray: graph-based inspection of common dependencies and overlapping commitments.
 - Independence Score and 72-hour winter simulation: compare nominal and improved service capacity.
