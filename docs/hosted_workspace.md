@@ -13,3 +13,6 @@ Deployment must be verified before sharing. Inspect build logs and test the publ
 ## Static build isolation
 
 The production traceback reported `RuntimeError: StaticFiles directory '/var/task/public' does not exist.` The deployment now uses two explicit builders: a standalone React static build in root `dist/`, served by Vercel's filesystem/CDN routes, and an independent Python function for `/api/*` and API documentation. The React build is validated and copied by `scripts/stage_hosted_frontend.cjs`. The Python app no longer redirects or mounts a missing static directory. Existing local server scripts are unaffected. Production smoke testing remains required; the explicit `builds`/`routes` configuration intentionally overrides framework autodetection.
+
+
+The hosted Red Team challenge includes the five-specialist direct Strands SDK tool review. It does not call an LLM. See [specialist review](specialist_review.md).

@@ -140,3 +140,17 @@ def historical_fog():
     return {"signals":[s.model_dump(mode="json") for s in rows],
             "source":"IMD observations 14 Jan 2024; 2 observed bins, 70 unknown; missing inputs use neutral planning assumptions",
             "event":EVENTS["lucknow_fog_2024"],"calibrated":False}
+
+
+from threading import Lock as SpecialistLock
+SPECIALIST_LOCK=SpecialistLock()
+
+@router.post("/specialists")
+def specialists(body: Assessment):
+    from backend.agents.specialists import review_specialists
+    if not SPECIALIST_LOCK.acquire(blocking=False):
+        raise HTTPException(429,"Specialist review busy; retry shortly.")
+    try:
+        return review_specialists(body)
+    finally:
+        SPECIALIST_LOCK.release()

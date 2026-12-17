@@ -13,6 +13,9 @@ def test_hosted_dashboard_and_safe_routes(tmp_path,monkeypatch):
         assert c.get("/api/public/sample-plan").status_code==200
         req=c.get("/api/advanced/demo").json()
         assert c.post("/api/advanced/assess",json=req).status_code==200
+        specialist=c.post("/api/advanced/specialists",json=req)
+        assert specialist.status_code==200
+        assert len(specialist.json()["records"])==5 and specialist.json()["llm_used"] is False
         assert c.post("/api/advanced/report",json=req).content.startswith(b"%PDF-")
         assert c.get("/api/live/monitor").json()["snapshot"] is not None
         assert c.get("/api/live/monitor").json()["mode"]=="request_driven"

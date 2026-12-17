@@ -65,6 +65,13 @@ def main():
             expect(panel.get_by_role("heading",name="Dependency propagation at selected hour")).to_be_visible(timeout=90000)
             panel.get_by_role("button",name="Inject resource outage").click()
             expect(panel.get_by_role("heading",name="Dependency propagation at selected hour")).to_be_visible(timeout=90000)
+            panel.get_by_role("button",name="4. Red Team challenge").click()
+            panel.get_by_role("button",name="Run five specialist tools").click()
+            expect(panel.get_by_text("5 specialist tools completed",exact=False)).to_be_visible(timeout=90000)
+            with page.expect_download(timeout=30000) as audit:
+                panel.get_by_role("button",name="Download specialist audit JSON").click()
+            import json
+            assert len(json.loads(audit.value.path().read_text())["records"])==5
             panel.get_by_role("button",name="6. Outcome comparison").click()
             expect(panel.get_by_role("heading",name="Budget / resilience frontier")).to_be_visible(timeout=90000)
             panel.screenshot(path=str(ART/"budget-frontier.png"))

@@ -144,3 +144,8 @@ Vercel Hobby configuration and a request-based public FastAPI application are pr
 ## Predictive alert intelligence
 
 Step 54 adds severity-classified future operating-hour risk windows, lead times, actionable preparedness guidance, stale-data safeguards and browser-local alert transition history for all four cities. See [alert policy and limitations](docs/predictive_alerts.md). No external notifications or paid AWS services are enabled.
+
+
+## Specialist assurance workflow
+
+Step 55 adds a hosted five-specialist AWS Strands SDK direct-tool review with solver evidence, execution provenance, human approval gate and JSON export. It is deterministic, not hosted LLM inference. See [specialist review](docs/specialist_review.md).
