@@ -27,6 +27,7 @@ import HistoricalArchivePanel from './HistoricalArchivePanel'
 import ScientificEvaluationPanel from './ScientificEvaluationPanel'
 import AssurancePanel from './AssurancePanel'
 import JudgeDemoPanel from './JudgeDemoPanel'
+import {CommandCentre} from './PremiumExperience'
 
 const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
 const HOSTED = import.meta.env.VITE_HOSTED_DEMO === 'true'
@@ -147,6 +148,7 @@ function App() {
           <Snowflake className="hero-snow" size={210}/>
         </section>
 
+        <CommandCentre api={API}/>
         <section className="ops-status" aria-label="Operational status">
           <div><small>COMMAND CENTRE · IST</small><strong>{now.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})}</strong><span>{now.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})}</span></div>
           <div><small>COMPUTE ENGINE</small><strong className={online?'ops-online':''}>{online?'Connected':'Unavailable'}</strong><span>{checked?'Last response '+checked.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}):'Checking connection'}</span></div>
