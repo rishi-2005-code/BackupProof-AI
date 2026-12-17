@@ -23,7 +23,7 @@ PUBLIC_GET = frozenset({"/api/health","/api/hospital","/api/twin","/api/independ
     "/api/monte-carlo","/api/sensitivity","/api/plan-reality","/api/optimizer",
     "/api/tabletop","/api/patient-impact","/api/historical-events","/api/executive-report",
     "/api/advanced/demo","/api/advanced/forecast","/api/advanced/regional-context",
-    "/api/advanced/historical-fog","/api/public/sample-plan"})
+    "/api/advanced/historical-fog","/api/public/sample-plan","/api/live/monitor"})
 PUBLIC_POST = frozenset({"/api/advanced/assess","/api/advanced/report","/api/advanced/agent/stream"})
 
 
@@ -180,7 +180,12 @@ def main():
         print("Username: judge", flush=True)
         print("Temporary password (share privately, never commit): " + password, flush=True)
     print("Synthetic inputs only. Stop the tunnel and this process after judging.", flush=True)
-    uvicorn.run(app, host="127.0.0.1", port=PORT, proxy_headers=False)
+    from backend.engine.live_monitor import monitor
+    monitor.start()
+    try:
+        uvicorn.run(app, host="127.0.0.1", port=PORT, proxy_headers=False)
+    finally:
+        monitor.stop()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,7 @@
+# Step 50 — autonomous monitoring
+
+The host process polls four supported cities sequentially every five minutes, even when no browser is open. The public preview launcher enables the monitor automatically; standard local API startup can opt in with BACKUPPROOF_LIVE_MONITOR=1 python -m uvicorn backend.main:app --port 8080. No AWS account or external notifications required.
+
+The worker retrieves 72-hour Open-Meteo/CAMS model forecasts, passes them into the existing reference-plan solver, selects an intervention portfolio and keeps the last successful result per city. The frontend polls the read-only status endpoint every 30 seconds. A failed retrieval keeps the last result explicitly stale, and data older than 15 minutes is stale. Missing environmental inputs are counted and displayed; no fabricated forecast fallback. The displayed reference hospital is not a measured hospital. Alert transitions are based on any modeled operating hour below 70% nominal coverage. They remain in memory for the process lifetime, capped at 100 across cities; no duplicate transition on repeated identical severity. No emergency messaging or persistent alert archive is claimed.
+
+Automated tests use injected deterministic forecast fixtures, not live network access. Real forecast availability, runtime latency and external browser access must be confirmed after launch. The reference plan is independent of the user-editable guided exercise. Later work can add calibrated facility models, uncertainty intervals and authenticated notification delivery.

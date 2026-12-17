@@ -123,3 +123,8 @@ This is a hackathon research prototype for fictional operational planning, not a
 ### Live public workflow
 
 The command centre shows actual connection checks, a clock, current environmental estimates refreshed every five minutes, and an explicit 72-hour forecast assessment. The advanced guided review invokes genuine local Strands tools with a global concurrency limit and two-minute request cooldown; stream heartbeats are transport signals, not agent progress. The scripted winter exercise remains selectable. Facility data and capacity outcomes are planning assumptions, not measured hospital operations. Public file uploads and shared database writes remain blocked. No paid AWS services are required.
+
+
+## Autonomous forecast monitoring
+
+The full preview starts a host-side forecast monitor automatically. See [Step 50 monitoring architecture and verification](docs/live_monitor.md). Current environmental model forecasts feed the reference-plan solver, with a live risk timeline, data freshness and threshold transition history. No paid AWS services are required.

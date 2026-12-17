@@ -101,3 +101,18 @@ app.include_router(executive_report_router)
 
 from backend.api.advanced import router as advanced_router
 app.include_router(advanced_router)
+
+from backend.api.live_monitor import router as live_monitor_router
+app.include_router(live_monitor_router)
+
+@app.on_event("startup")
+def start_live_monitor():
+    import os
+    if os.getenv("BACKUPPROOF_LIVE_MONITOR") == "1":
+        from backend.engine.live_monitor import monitor
+        monitor.start()
+
+@app.on_event("shutdown")
+def stop_live_monitor():
+    from backend.engine.live_monitor import monitor
+    monitor.stop()
