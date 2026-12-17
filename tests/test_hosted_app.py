@@ -39,4 +39,16 @@ def test_missing_static_directory_does_not_raise(tmp_path,monkeypatch):
         assert c.get("/api/geo/facilities?city=delhi").status_code==200
     monkeypatch.setenv("VERCEL","1")
     with TestClient(hosted.create_hosted_app(missing)) as c:
-        assert c.get("/",follow_redirects=False).headers["location"]=="/index.html"
+        assert c.get("/").status_code==503
+        assert c.get("/api/health").json()["mode"]=="hosted"
+
+
+def test_deployment_separates_static_and_python():
+    import json
+    from pathlib import Path
+    config=json.loads((Path(__file__).resolve().parents[1]/"vercel.json").read_text())
+    assert any(b["use"]=="@vercel/static-build" and b["config"]["distDir"]=="dist" for b in config["builds"])
+    assert any(b["use"]=="@vercel/python" and b["src"]=="app.py" for b in config["builds"])
+    assert config["routes"][0]["dest"]=="/app.py"
+    assert {"handle":"filesystem"} in config["routes"]
+    assert config["routes"][-1]=={"src":"/","dest":"/index.html"}

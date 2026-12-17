@@ -6,7 +6,7 @@ from threading import Lock
 from typing import Literal
 from fastapi import FastAPI, HTTPException
 from starlette.staticfiles import StaticFiles
-from starlette.responses import FileResponse, HTMLResponse, RedirectResponse
+from starlette.responses import FileResponse, HTMLResponse
 
 # Never select cloud AWS integrations in this anonymous deployment.
 os.environ["AWS_EC2_METADATA_DISABLED"]="true"
@@ -25,7 +25,7 @@ monitor=LiveMonitor()
 refresh_lock=Lock()
 evaluation_lock=Lock()
 
-def create_hosted_app(directory=ROOT/"public"):
+def create_hosted_app(directory=ROOT/"dist"):
     app=FastAPI(title="BackupProof AI · Hosted workspace")
     @app.get("/api/health")
     def health():
@@ -77,11 +77,9 @@ def create_hosted_app(directory=ROOT/"public"):
         index=directory/"index.html"
         if index.is_file():
             return FileResponse(index)
-        # Vercel serves public build output through its CDN; it need not be
-        # bundled inside the Python function. Do not raise a missing-dir 500.
-        if os.getenv("VERCEL")=="1":
-            return RedirectResponse("/index.html",status_code=307)
-        return HTMLResponse("Dashboard assets missing. Run the frontend build.",status_code=503)
+        # Production root and assets are handled by the independent static builder.
+        # A direct request to the backend must never touch a missing directory.
+        return HTMLResponse("Dashboard assets are served separately; API is available at /api/health.",status_code=503)
 
     if directory.is_dir():
         app.mount("/",StaticFiles(directory=directory,html=True),name="dashboard")
