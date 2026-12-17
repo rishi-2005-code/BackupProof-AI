@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './AdvancedPanel.css'
+import {PremiumXRay} from './PremiumXRay'
 import SpecialistReview from './SpecialistReview'
 
 type Node = {id:string; label:string; kind:string; tag:string; slots:number; priority:number; depends_on:string[]; serves:string[];latitude?:number|null;longitude?:number|null}
@@ -181,7 +182,7 @@ export default function AdvancedPanel({api}:{api:string}){
       <p className="adv-source">Signal source: {source}. Hospital inputs are fictional unless independently verified.</p>
       {step===0&&<><p>A shared transport corridor can become unavailable while independent resources remain accessible.</p><label>Forecast city <select value={city} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label> <button disabled={busy||agentBusy} onClick={()=>void update(true)}>Use 72-hour forecast</button> <button disabled={busy||agentBusy} onClick={()=>void update(false,true)}>Replay documented 2024 fog</button><p>Forecast assessment uses retrieved weather inputs and explicit planning rules; manual outages are separate stress scenarios.</p><p><a href="https://lucknow.nic.in/public-utility-category/hospitals/" target="_blank" rel="noreferrer">Official Lucknow hospital directory</a> · <a href="https://dgmh.up.gov.in/" target="_blank" rel="noreferrer">UP medical reports (regional OPD context)</a>. No actual backup contracts or facility capacities inferred.</p></>}
       {step===1&&result&&<><label>Hour {hour}<input type="range" min={0} max={71} value={hour} onChange={e=>setHour(Number(e.target.value))}/></label>
-      <DependencyPlot nodes={input.plan.nodes} availability={result.baseline.timeline[hour]?.availability??{}}/>
+      <PremiumXRay nodes={input.plan.nodes} shared={result.shared} availability={result.baseline.timeline[hour]?.availability??{}} hour={hour}/>
       <div className="adv-controls"><label>Resource to stress<select value={failureResource} onChange={e=>setFailureResource(e.target.value)}>{input.plan.nodes.filter(n=>n.kind==='resource').map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label><label>Start hour<input type="number" min={0} max={71} value={failureStart} onChange={e=>setFailureStart(Number(e.target.value))}/></label><label>End hour<input type="number" min={1} max={72} value={failureEnd} onChange={e=>setFailureEnd(Number(e.target.value))}/></label><label>Resource availability %<input type="number" min={0} max={100} value={failureAvailability} onChange={e=>setFailureAvailability(Number(e.target.value))}/></label><button disabled={busy||agentBusy} onClick={()=>void changeFailure()}>Inject resource outage</button><button disabled={busy||agentBusy} onClick={()=>void changeFailure(true)}>Clear manual outages</button></div>
       <div className="adv-nodes">{input.plan.nodes.map(n=><article key={n.id}><small>{n.kind}</small><strong>{n.label}</strong><span>{Math.round((result.baseline.timeline[hour]?.availability[n.id]??0)*100)}% available</span><small>{n.depends_on.length?'Depends on '+n.depends_on.join(', '):'No recorded dependency'}</small>{n.kind==='resource'&&<button onClick={()=>setFailureResource(n.id)}>Select resource</button>}</article>)}</div>
       <RegionalPlot nodes={input.plan.nodes} availability={result.baseline.timeline[hour]?.availability??{}}/>
@@ -222,19 +223,3 @@ function RegionalPlot({nodes,availability}:{nodes:Node[];availability:Record<str
     </svg><p>Coordinate plot only; demo locations are fictional and not actual hospital sites. No road-route or travel-time inference.</p></div>
 }
 
-function DependencyPlot({nodes,availability}:{nodes:Node[];availability:Record<string,number>}){
-  const groups=['resource','provider','service'].map(kind=>nodes.filter(n=>n.kind===kind))
-  const h=Math.max(225,groups.reduce((m,g)=>Math.max(m,g.length),0)*55+58)
-  const positions=new Map<string,{x:number;y:number}>()
-  groups.forEach((g,i)=>g.forEach((n,j)=>positions.set(n.id,{x:20+i*235,y:46+j*55})))
-  const edges=nodes.flatMap(n=>[...n.depends_on.map(d=>[d,n.id]),...n.serves.map(s=>[n.id,s])])
-  return <div className="adv-dependency"><h4>Dependency propagation at selected hour</h4>
-    <svg viewBox={'0 0 720 '+h} role="img" aria-label="Resource to provider to service graph; low availability shown in red">
-      {['Resources','Providers','Services'].map((t,i)=><text key={t} x={20+i*235} y="22" fill="#b8cad8" fontSize="12">{t}</text>)}
-      {edges.map(([from,to],i)=>{const a=positions.get(from),z=positions.get(to);if(!a||!z)return null
-        const severe=(availability[from]??1)<.5
-        return <path key={i} d={'M '+(a.x+210)+' '+(a.y+19)+' C '+(a.x+224)+' '+(a.y+19)+' '+(z.x-14)+' '+(z.y+19)+' '+z.x+' '+(z.y+19)} stroke={severe?'#fb7185':'#456c86'} strokeWidth="1.8" fill="none"/>})}
-      {nodes.map(n=>{const p=positions.get(n.id)!;const av=availability[n.id]??0
-        return <g key={n.id}><rect x={p.x} y={p.y} width="210" height="39" rx="7" fill="#142b40" stroke={av<.5?'#fb7185':'#4f819c'}/><text x={p.x+9} y={p.y+15} fill="#eaf5fb" fontSize="11">{n.label.slice(0,31)}</text><text x={p.x+9} y={p.y+30} fill={av<.5?'#fb7185':'#67e8f9'} fontSize="10">{Math.round(av*100)}% resource availability</text></g>})}
-    </svg><p>Provider capacity is allocated by the network flow model. Service resource availability is not the same as actual appointment coverage.</p></div>
-}
