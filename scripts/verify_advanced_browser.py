@@ -1,0 +1,72 @@
+"""Deterministic Chromium integration checks; does not pretend to run live agents."""
+from pathlib import Path
+import subprocess
+import sys
+import time
+import urllib.request
+from playwright.sync_api import sync_playwright, expect
+from scripts.build_judge_demo import build
+
+ROOT=Path(__file__).resolve().parents[1]
+ART=ROOT/"artifacts"
+
+def wait_for(url):
+    for _ in range(120):
+        try:
+            with urllib.request.urlopen(url,timeout=2) as response:
+                if response.status==200:return
+        except Exception:
+            time.sleep(.5)
+    raise RuntimeError("Service did not start: "+url)
+
+def main():
+    ART.mkdir(exist_ok=True)
+    demo=build(ART/"index.html")
+    processes=[]
+    try:
+        processes.append(subprocess.Popen([sys.executable,"-m","uvicorn","backend.main:app","--host","127.0.0.1","--port","8080"],cwd=ROOT))
+        processes.append(subprocess.Popen(["npm","run","dev","--","--host","127.0.0.1","--port","5173","--strictPort"],cwd=ROOT/"frontend"))
+        wait_for("http://127.0.0.1:8080/api/health")
+        wait_for("http://127.0.0.1:5173")
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch()
+            page=browser.new_page(viewport={"width":1440,"height":1000},accept_downloads=True)
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto("http://127.0.0.1:5173",wait_until="domcontentloaded")
+            panel=page.locator("#winter-demo")
+            panel.get_by_role("button",name="Start Winter Crisis Demonstration").click()
+            expect(panel.get_by_role("heading",name="Winter disruption")).to_be_visible(timeout=90000)
+            panel.get_by_role("button",name="2. Shared-Fate X-Ray").click()
+            expect(panel.get_by_role("heading",name="Dependency propagation at selected hour")).to_be_visible(timeout=90000)
+            panel.screenshot(path=str(ART/"dependency-graph.png"))
+            panel.get_by_role("button",name="Clear manual outages").click()
+            expect(panel.get_by_role("heading",name="Dependency propagation at selected hour")).to_be_visible(timeout=90000)
+            panel.get_by_role("button",name="Inject resource outage").click()
+            expect(panel.get_by_role("heading",name="Dependency propagation at selected hour")).to_be_visible(timeout=90000)
+            panel.get_by_role("button",name="6. Outcome comparison").click()
+            expect(panel.get_by_role("heading",name="Budget / resilience frontier")).to_be_visible(timeout=90000)
+            panel.screenshot(path=str(ART/"budget-frontier.png"))
+            panel.get_by_role("button",name="7. Export assessment").click()
+            with page.expect_download(timeout=90000) as d:
+                panel.get_by_role("button",name="Download executive PDF").click()
+            assert d.value.path().read_bytes().startswith(b"%PDF-")
+            page.goto(demo.as_uri(),wait_until="domcontentloaded")
+            page.get_by_role("button",name="Start Winter Crisis Demonstration").click()
+            page.get_by_role("button",name="6. Compare outcomes").click()
+            expect(page.get_by_role("heading",name="Compare outcomes")).to_be_visible()
+            page.screenshot(path=str(ART/"portable-demo.png"))
+            page.get_by_role("button",name="7. Export brief").click()
+            with page.expect_download() as d:
+                page.get_by_role("button",name="Download default executive PDF").click()
+            assert d.value.path().read_bytes().startswith(b"%PDF-")
+            assert not errors,errors
+            browser.close()
+        print("PASS: advanced graph, outage injection, frontier, actual PDF download and portable browser fallback.")
+    finally:
+        for p in reversed(processes):
+            if p.poll() is None:
+                p.terminate()
+                try:p.wait(timeout=5)
+                except subprocess.TimeoutExpired:p.kill()
+if __name__=="__main__":main()
