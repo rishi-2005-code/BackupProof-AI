@@ -7,7 +7,7 @@ type Node={id:string;label:string;kind:string;slots:number}
 type Action={id:string;label:string;extra_slots:number;cost:number;lead_days:number}
 type Editable={nodes:Node[];actions:Action[];input_evidence?:InputEvidence[]}
 export type Sensitivity={tracked_fields:number;total_fields:number;source_counts:Record<Source,number>;cases:{case:string;status:string;cost:number|null;lead_days:number|null;stress_coverage:number|null}[];limitation:string}
-const fields:Field[]=['extra_slots','cost','lead_days']
+const fields:Exclude<Field,'slots'>[]=['extra_slots','cost','lead_days']
 const labels:Record<Field,string>={slots:'Daily slots',extra_slots:'Added daily slots',cost:'Cost (INR)',lead_days:'Lead time (days)'}
 const bounds:Record<Field,[number,number]>={slots:[0,10000],extra_slots:[1,10000],cost:[0,2000000],lead_days:[0,90]}
 const key=(r:InputEvidence)=>r.target+':'+r.field
