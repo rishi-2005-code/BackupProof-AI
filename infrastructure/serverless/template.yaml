@@ -1,0 +1,20 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: BackupProof AI synthetic winter simulation (local demo)
+Resources:
+  WinterSimulationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .aws-sam/local-package/
+      Handler: handler.lambda_handler
+      Runtime: python3.12
+      Architectures:
+        - arm64
+      MemorySize: 256
+      Timeout: 15
+      Events:
+        Simulation:
+          Type: Api
+          Properties:
+            Path: /simulation
+            Method: get

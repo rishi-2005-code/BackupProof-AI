@@ -7,6 +7,18 @@ import {
 import './App.css'
 import TwinPanel from './TwinPanel'
 import IndependencePanel from './IndependencePanel'
+import SimulationPanel from './SimulationPanel'
+import MonteCarloPanel from './MonteCarloPanel'
+import DecisionPanel from './DecisionPanel'
+import OptimizerPanel from './OptimizerPanel'
+import AgentPanel from './AgentPanel'
+import WarRoomPanel from './WarRoomPanel'
+import PatientImpactPanel from './PatientImpactPanel'
+import PlanIngestionPanel from './PlanIngestionPanel'
+import ArchivePanel from './ArchivePanel'
+import HistoricalPanel from './HistoricalPanel'
+import ExecutiveReportPanel from './ExecutiveReportPanel'
+import WinterPanel from './WinterPanel'
 
 const API = 'http://127.0.0.1:8080'
 
@@ -82,6 +94,15 @@ function App() {
         <div className="nav-heading">COMMAND CENTRE</div>
         <a className="selected" href="#overview"><Hospital size={19}/> Overview</a>
         <a href="#assessment"><ShieldCheck size={19}/> Resilience assessment</a>
+        <a href="#decision-intelligence"><Activity size={19}/> Decision intelligence</a>
+        <a href="#budget-optimizer"><Wallet size={19}/> Budget optimizer</a>
+        <a href="#strands-intelligence">Strands intelligence</a>
+        <a href="#winter-war-room">Winter crisis war room</a>
+        <a href="#patient-impact">Patient impact</a>
+        <a href="#plan-ingestion">Plan ingestion</a>
+        <a href="#assessment-archive">Assessment archive</a>
+        <a href="#historical-intelligence">Historical evidence</a>
+        <a href="#executive-report">Executive report</a>
         <a href="#modules"><Network size={19}/> Intelligence modules</a>
         <a href={`${API}/docs`} target="_blank" rel="noreferrer"><FileText size={19}/> API documentation</a>
 
@@ -118,7 +139,8 @@ function App() {
 
         {error && <div className="error" role="alert">{error}</div>}
 
-        <div className="section-heading">
+        <WinterPanel api={API}/>
+<div className="section-heading">
           <div><h2>Facility overview</h2><p>Synthetic hospital planning model</p></div>
           <button onClick={() => void refresh()} disabled={loading}>
             <RefreshCw size={16}/>{loading ? 'Loading…' : 'Refresh data'}
@@ -141,6 +163,17 @@ function App() {
 
         <TwinPanel api={API}/>
 <IndependencePanel api={API}/>
+<SimulationPanel api={API}/>
+<MonteCarloPanel api={API}/>
+        <DecisionPanel api={API}/>
+<OptimizerPanel api={API}/>
+<AgentPanel api={API}/>
+<WarRoomPanel api={API}/>
+<PatientImpactPanel api={API}/>
+<PlanIngestionPanel api={API}/>
+<ArchivePanel api={API}/>
+<HistoricalPanel api={API}/>
+<ExecutiveReportPanel api={API}/>
 
         <div className="section-heading" id="modules">
           <div><h2>Intelligence modules</h2><p>Designed for winter healthcare preparedness</p></div>
@@ -152,7 +185,7 @@ function App() {
               <div className="module-top"><Icon size={27}/><ArrowUpRight size={17}/></div>
               <h3>{name}</h3>
               <p>{text}</p>
-              <span className="pending">{['Shared-Fate X-Ray', 'Independence Score'].includes(name) ? 'Available' : 'Integration pending'}</span>
+              <span className="pending">{['Shared-Fate X-Ray', 'Independence Score', 'Winter Simulator', 'Plan vs. Reality', 'Budget Optimizer'].includes(name) ? 'Available' : 'Integration pending'}</span>
             </article>
           ))}
         </section>

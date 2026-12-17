@@ -32,7 +32,7 @@ def health():
         "status": "healthy",
         "mode": "local",
         "agent_framework": "AWS Strands Agents",
-        "agent_status": "integration_pending",
+        "agent_status": "configured_unverified",
         "model": "qwen3:4b"
     }
 
@@ -57,3 +57,44 @@ app.include_router(twin_router)
 from backend.api.independence import router as independence_router
 
 app.include_router(independence_router)
+
+from backend.api.winter import router as winter_router
+
+app.include_router(winter_router)
+
+from backend.api.simulation import router as simulation_router
+
+app.include_router(simulation_router)
+
+from backend.api.monte_carlo import router as monte_carlo_router
+
+app.include_router(monte_carlo_router)
+
+
+from backend.api.sensitivity import router as sensitivity_router
+
+app.include_router(sensitivity_router)
+
+from backend.api.optimizer import router as optimizer_router
+app.include_router(optimizer_router)
+
+from backend.api.agent import router as agent_router
+app.include_router(agent_router)
+
+from backend.api.tabletop import router as tabletop_router
+app.include_router(tabletop_router)
+
+from backend.api.patient_impact import router as patient_impact_router
+app.include_router(patient_impact_router)
+
+from backend.api.plan_ingestion import router as plan_ingestion_router
+app.include_router(plan_ingestion_router)
+
+from backend.api.assessment_archive import router as assessment_archive_router
+app.include_router(assessment_archive_router)
+
+from backend.api.historical import router as historical_router
+app.include_router(historical_router)
+
+from backend.api.executive_report import router as executive_report_router
+app.include_router(executive_report_router)
