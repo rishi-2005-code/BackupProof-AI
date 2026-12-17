@@ -33,6 +33,14 @@ Open Judge demo → What-if planning copilot, initialize, enter `budget 1.2 lakh
 
 **Data grounding:** the NHS [2024–25 outpatient summary](https://digital.nhs.uk/data-and-information/publications/statistical/hospital-outpatient-activity/2024-25/summary-reports) reports did-not-attend proportions of 6.2% (2019–20), 5.9% (2023–24) and 5.6% (2024–25). A selectable sensitivity applies these external rates to expected attendance demand and attended covered/uncovered slots; reserved capacity is unchanged. These England statistics are not Indian facility calibration. The CAG evidence module and blank input calibration register support further site-specific work.
 
+## Source-aware planning and uncertainty
+
+Open **Guided crisis demo → Load IPHS reference OPD scenario** for an explicitly hypothetical consultation-only scenario anchored to [IPHS 2022 SDH/DH, printed p. 50](https://nhm.gov.in/images/pdf/guidelines/iphs/iphs-revised-guidlines-2022/01-SDH_DH_IPHS_Guidelines-2022.pdf#page=80). The published workload norms are 75 outpatients/day for a medical officer and 60/day for a general medicine specialist; the mapping to available slots is a planning assumption, not a measurement. Staffing, contracts, demand, weather and prices remain hypothetical.
+
+Expand **Evidence-based input calibration and uncertainty** to enter reference values and ranges for every provider/service slot count and intervention cost, capacity increment and lead time. Record source and observation period for non-assumed inputs; the server checks references against the submitted plan. The fixed selected portfolio is evaluated at reference, conservative and favorable corners; infeasible cases are withheld rather than pretending an over-budget plan can run. This is scenario sensitivity, not a probabilistic confidence interval, robust optimum, or independently calibrated hospital outcome.
+
+[Actual verified benchmark/copilot recording and screenshots](https://github.com/rishi-2005-code/BackupProof-AI/actions/runs/50125452093/artifacts/17148148487) — browser-recorded release artifact; GitHub sign-in may be needed. 
+
 ## Two hero features
 
 - **Shared-Fate X-Ray** — expose when redundant providers depend on the same resource.
