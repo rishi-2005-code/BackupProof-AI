@@ -21,7 +21,7 @@ export function PremiumXRay({nodes,shared,availability,hour}:Props){
  const affected=nodes.filter(n=>n.kind==='provider'&&(availability[n.id]??1)<1)
  const critical=nodes.filter(n=>n.kind==='resource'&&(availability[n.id]??1)<.5)
  const focus=byId.get(selected)??byId.get(shared[0]?.resource??'')??nodes[0]
- const related=new Set([focus?.id,...(focus?.depends_on??[]),...(focus?.serves??[]),...nodes.filter(n=>n.depends_on.includes(focus?.id??'')||n.serves?.includes(focus?.id??'')).map(n=>n.id),...(shared.find(s=>s.resource===focus?.id)?.providers??[])])
+ const related=new Set([focus?.id??'',...(focus?.depends_on??[]),...(focus?.serves??[]),...nodes.filter(n=>n.depends_on.includes(focus?.id??'')||n.serves?.includes(focus?.id??'')).map(n=>n.id),...(shared.find(s=>s.resource===focus?.id)?.providers??[])])
  const groups=columns.map(k=>nodes.filter(n=>n.kind===k))
  const height=Math.max(360,Math.max(...groups.map(g=>g.length))*92+78)
  const positions=new Map<string,{x:number;y:number}>()
@@ -58,7 +58,7 @@ export function PremiumXRay({nodes,shared,availability,hour}:Props){
    <aside className="pxr-inspector" aria-label="Selected node details"><div className="pxr-kicker">NODE INSPECTOR</div>{focus&&<><span className={'pxr-state '+status(availability[focus.id])}>{focus.kind==='service'?'Service node':status(availability[focus.id])}</span><h5>{focus.label}</h5><small>{focus.kind==='service'?'Resource availability (not coverage)':'Modeled availability'}</small><div className="pxr-value">{pct(availability[focus.id])}</div><div className="pxr-meter"><i style={{width:Math.max(0,Math.min(100,(availability[focus.id]??0)*100))+'%'}}/></div>
     <dl><div><dt>Direct links</dt><dd>{direct.length}</dd></div><div><dt>Shared domain</dt><dd>{sharedIds.has(focus.id)||linkedProviders.has(focus.id)?'Yes':'No'}</dd></div>{linked&&<div><dt>Dependent providers</dt><dd>{linked.providers.length}</dd></div>}</dl>
     <p>{linked?'This resource is a common dependency of '+linked.providers.map(id=>byId.get(id)?.label??id).join(' and ')+'. A failure here may affect multiple backups simultaneously.':focus.kind==='provider'?'Inspect its upstream resources to understand the modeled availability.':focus.kind==='service'?'Actual covered appointments are computed separately by the capacity solver.':'No shared provider dependency was returned for this resource.'}</p>
-    <div className="pxr-related">{[...related].filter(id=>id&&id!==focus.id&&byId.has(id)).map(id=><button type="button" key={id} onClick={()=>setSelected(id)}>{byId.get(id)?.label}</button>)}</div></>}
+    <div className="pxr-related">{[...related].filter(id=>id&&id!==focus.id&&byId.has(id)).map(id=><button type="button" key={id} onClick={()=>setSelected(id)}>Inspect: {byId.get(id)?.label}</button>)}</div></>}
    </aside>
   </div>
   <p className="pxr-foot">Live view of a computed planning scenario, not real hospital telemetry. Availability is not appointment coverage. Red paths indicate upstream resource impairment, not a clinical safety classification.</p>
