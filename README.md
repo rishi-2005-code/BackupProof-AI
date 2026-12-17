@@ -9,6 +9,30 @@ Winter fog, pollution and seasonal demand can disrupt outpatient service deliver
 
 [![BackupProof verification](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml)
 
+## Live screenshots and demo video
+
+**[Launch the public dashboard](https://backup-proof-ai.vercel.app/?demo=lucknow#judge-demo)** — React frontend + hosted Python API, no local setup or AWS purchase required.
+
+**[Download the recorded walkthrough and screenshots from the verified premium release](https://github.com/rishi-2005-code/BackupProof-AI/actions/runs/50124062445/artifacts/17148747102)** (GitHub login may be required; contains the actual captioned WebM recording and screenshots, not generated mockups).
+
+The main-branch verification pipeline publishes the current screenshots and WebM to the dedicated [judge-media branch](https://github.com/rishi-2005-code/BackupProof-AI/tree/judge-media) **after all three checks succeed**. The following embeds become available after the first successful media publishing job; until then use the verified artifact above.
+
+| Shared-Fate X-Ray | Explainable Pareto frontier |
+| --- | --- |
+| ![Actual X-Ray screenshot](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/screenshots/shared-fate.png) | ![Actual Pareto screenshot](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/screenshots/pareto.png) |
+| **Live scenario copilot** | **Red vs Blue War Room** |
+| ![Actual what-if chat screenshot](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/screenshots/what-if.png) | ![Actual War Room screenshot](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/screenshots/war-room.png) |
+
+[▶ Watch or download the current captioned demo (WebM)](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/demo.webm). GitHub README embeds images but does not reliably play repository-hosted video inline; the link opens the actual video file. Media is recorded from the tested hosted-mode build on loopback, not independently captured from the external production URL.
+
+## Baseline benchmark and live what-if copilot
+
+The same 72-hour scenario, eligible actions, budget and lead-time constraint are used for a capacity-first heuristic, marginal stressed-gain-per-rupee greedy heuristic, and exact CP-SAT selection. The API returns all three portfolios, feasible count and percentage-point differences. Ties are reported. The comparison measures modeled solution quality rather than algorithm runtime or measured clinical benefit.
+
+Open Judge demo → What-if planning copilot, initialize, enter `budget 1.2 lakh`, approve the proposed change, and inspect the actual solver response and trace. This free hosted interface is a bounded deterministic tool orchestrator, not LLM inference. Optional genuine local Strands model-driven agents remain separate.
+
+**Data grounding:** the NHS [2024–25 outpatient summary](https://digital.nhs.uk/data-and-information/publications/statistical/hospital-outpatient-activity/2024-25/summary-reports) reports did-not-attend proportions of 6.2% (2019–20), 5.9% (2023–24) and 5.6% (2024–25). A selectable sensitivity applies these external rates to expected attendance demand and attended covered/uncovered slots; reserved capacity is unchanged. These England statistics are not Indian facility calibration. The CAG evidence module and blank input calibration register support further site-specific work.
+
 ## Two hero features
 
 - **Shared-Fate X-Ray** — expose when redundant providers depend on the same resource.
