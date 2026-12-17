@@ -11,13 +11,13 @@ export default function ScientificEvaluationPanel({api}:{api:string}){
  async function run(){
    setBusy(true);setError('');setResult(null)
    try{
-     for(const year of [2024,2025,2026]){
+     if(import.meta.env.VITE_HOSTED_DEMO !== 'true') for(const year of [2024,2025,2026]){
        setProgress('Retrieving '+year+' archive…')
        const res=await fetch(api+'/api/archive-data/window?city='+city+'&year='+year)
        if(!res.ok)throw Error('Archive request failed for '+year+' (HTTP '+res.status+')')
        await res.json()
      }
-     setProgress('Evaluating fixed portfolios against held-out windows…')
+     setProgress('Retrieving archives and evaluating fixed portfolios…')
      const res=await fetch(api+'/api/evaluation/benchmark?city='+city)
      if(!res.ok)throw Error('Evaluation unavailable (HTTP '+res.status+'). Retry if busy.')
      setResult(await res.json())

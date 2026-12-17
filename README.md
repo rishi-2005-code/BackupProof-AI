@@ -143,3 +143,8 @@ Step 52 adds on-demand 72-hour winter archives for all four cities, source-separ
 ## Scientific robustness laboratory
 
 Step 53 evaluates 2024-selected fixed preparedness strategies on held-out 2025–26 environmental windows. Seeded scenario perturbations and explicit sensitivity cases quantify modeled robustness; incomplete data are excluded. See [methodology](docs/scientific_evaluation.md). This is not empirical hospital validation.
+
+
+## Independent hosted workspace
+
+Vercel Hobby configuration and a request-based public FastAPI application are provided in app.py and vercel.json. See [hosted workspace](docs/hosted_workspace.md). A verified hosted URL will be listed after deployment. Local live Strands and continuously running monitor remain available in the Mac edition; the hosted version runs actual deterministic tools without requiring the Mac.

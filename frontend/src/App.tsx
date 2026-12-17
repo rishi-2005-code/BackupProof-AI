@@ -26,6 +26,7 @@ import HistoricalArchivePanel from './HistoricalArchivePanel'
 import ScientificEvaluationPanel from './ScientificEvaluationPanel'
 
 const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
+const HOSTED = import.meta.env.VITE_HOSTED_DEMO === 'true'
 const API = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8080'
 
 interface HospitalData {
@@ -149,7 +150,7 @@ function App() {
             <div className="eyebrow"><Snowflake size={15}/> WINTER RESILIENCE INTELLIGENCE</div>
             <h1>Prepared for<br/><em>the unexpected.</em></h1>
             <p>Because redundancy without independence is an illusion of safety.</p>
-            <div className="facility">{hospital?.name ?? 'Facility unavailable'} · {hospital?.city ?? 'India'}</div>
+            <div className="facility">{hospital?.name ?? 'Facility unavailable'} · {hospital?.city ?? 'India'}{HOSTED?' · Hosted research workspace':''}</div>
           </div>
           <Snowflake className="hero-snow" size={210}/>
         </section>
@@ -160,7 +161,7 @@ function App() {
           <div><small>ENVIRONMENTAL INTELLIGENCE</small><a href="#winter">Weather &amp; air quality ↗</a><span>Automatic refresh · every 5 min</span></div>
           <div><small>PLANNING WORKSPACE</small><strong>Scenario analysis</strong><span>Model-based capacity estimates</span></div>
         </section>
-        <details className="ops-method"><summary>Data provenance &amp; methodology</summary><p>Environmental inputs are current model estimates and forecasts from Open-Meteo and CAMS when available. Facility capacities, dependencies and intervention costs are illustrative planning inputs, not live hospital records. Outputs are planning estimates, not clinical validation. {PUBLIC_DEMO?'Public workspace: sample PDF and session-only archive; live guided AI review is rate limited.':'Local workspace: use non-identifiable inputs only.'}</p></details>
+        <details className="ops-method"><summary>Data provenance &amp; methodology</summary><p>Environmental inputs are current model estimates and forecasts from Open-Meteo and CAMS when available. Facility capacities, dependencies and intervention costs are illustrative planning inputs, not live hospital records. Outputs are planning estimates, not clinical validation. {HOSTED?'Hosted workspace: live deterministic analysis, sample PDF and session-only archive. Live Strands inference is available in the local edition.':PUBLIC_DEMO?'Public workspace: sample PDF and session-only archive; live guided AI review is rate limited.':'Local workspace: use non-identifiable inputs only.'}</p></details>
         {error && <div className="error" role="alert">{error}</div>}
 
         <LiveMonitorPanel api={API}/>

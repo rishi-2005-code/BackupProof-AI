@@ -1,0 +1,7 @@
+# Independent judge hosting (Vercel Hobby)
+
+Root app.py is a public FastAPI application with an allowlist of existing deterministic endpoints. Vercel builds the full React dashboard using VITE_PUBLIC_DEMO and VITE_HOSTED_DEMO; the same origin serves the API. No AWS resources, payment setup, secrets, local Ollama, DynamoDB, or SAM are required. Intended for non-commercial educational demonstration within Hobby limits. Keep local scripts intact.
+
+Hosted monitoring is request driven and instance-local, with five-minute refresh targets while visitors poll; no continuous worker or persistent alert history is guaranteed. Scientific evaluation retrieves all three windows within the same invocation. Unavailable external data is not invented. Local Strands execution, uploads and shared storage are excluded; the local Mac version continues to support them. Hosted PDF export and sample ingestion use the actual deterministic tools. Public limits are per instance, not a production DDoS guarantee. No patient records.
+
+Deployment must be verified before sharing. Inspect build logs and test the public root, /api/health, /api/advanced/demo, actual assessment and PDF, geographic and archive endpoints. Test in a private browser window with Mac server off. If free quotas are exhausted, availability may be restricted; do not upgrade plans. GitHub Pages portable fallback remains separate.

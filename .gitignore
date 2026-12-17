@@ -17,3 +17,6 @@ dist/
 # generated portable demonstration
 frontend/public/judge-demo.html
 artifacts/
+
+.vercel/
+/public/

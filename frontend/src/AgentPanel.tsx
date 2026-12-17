@@ -61,7 +61,7 @@ export default function AgentPanel({ api }: { api: string }) {
       <label>Winter scenario<select disabled={busy} value={scenario} onChange={e=>setScenario(e.target.value)}>{cities.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <label>Budget (INR)<input disabled={busy} type="number" min="0" max="2000000" step="1" value={budget} onChange={e=>setBudget(e.target.value === '' ? NaN : Number(e.target.value))}/></label>
       <label>Preparation days<input disabled={busy} type="number" min="0" max="90" step="1" value={days} onChange={e=>setDays(e.target.value === '' ? NaN : Number(e.target.value))}/></label>
-      {import.meta.env.VITE_PUBLIC_DEMO === "true"&&<p><a href="#winter-demo">Open live guided Strands review ↗</a></p>}<button disabled={import.meta.env.VITE_PUBLIC_DEMO === "true"||busy || !valid} onClick={()=>void run()}><Play size={16}/> {busy ? 'Assessment running' : 'Run Strands assessment'}</button>
+      {import.meta.env.VITE_PUBLIC_DEMO === "true"&&<p>{import.meta.env.VITE_HOSTED_DEMO === "true"?"Live inference is available in the local edition.":"Open live guided Strands review:"} <a href="#winter-demo">Guided assessment ↗</a></p>}<button disabled={import.meta.env.VITE_PUBLIC_DEMO === "true"||busy || !valid} onClick={()=>void run()}><Play size={16}/> {busy ? 'Assessment running' : 'Run Strands assessment'}</button>
     </div>
     {busy && <div className="ag-progress" role="status"><Clock size={20}/><div><strong>Local agent processing · {elapsed}s elapsed</strong><p>Awaiting the server response. Tool records appear after completion; no simulated progress.</p></div></div>}
     {error && <div className="ag-error" role="alert">{error}</div>}
