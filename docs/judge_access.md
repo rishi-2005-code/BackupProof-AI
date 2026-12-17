@@ -1,0 +1,24 @@
+# Judge access — BackupProof AI
+
+[Open the full dashboard](https://powder-guestbook-filter-grow.trycloudflare.com/)
+
+## Public interactive mode
+
+- Username: not required.
+- Password: not required.
+- Select Start Winter Crisis Demonstration or explore the complete dashboard using its sidebar.
+- Public mode runs the computational models, supports the bundled fictional PDF and session-only archive, and restricts live AI, arbitrary uploads and shared database access.
+
+The temporary URL depends on the host Mac and Cloudflare tunnel remaining online. External availability has not been independently verified. If the host has not yet switched to public mode, a login dialog can appear.
+
+## Private live-agent demonstration
+
+Username: `judge`. The temporary password is generated when the private demo server starts. Request it directly from the project presenter. It is deliberately not published in this public repository. Private mode allows live local AI and the other restricted workflows; use fictional data only.
+
+## Presenter setup
+
+Keep the Cloudflare tunnel running. Stop the old demo server and execute `python -m scripts.serve_full_demo --public` after updating the main branch and activating the virtual environment. Verify the URL in a private browser window before sharing it. No paid AWS resources are necessary.
+
+## Fallback
+
+[Portable static exercise](https://rishi-2005-code.github.io/BackupProof-AI/) (subject to Pages deployment availability). This is a precomputed exercise, not the full backend. See [full setup](full_site.md) for local execution.
