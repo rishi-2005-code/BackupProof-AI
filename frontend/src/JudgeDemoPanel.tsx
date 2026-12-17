@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import './JudgeProof.css'
 import {XRayTimeline} from './PremiumXRay'
 import {JudgeGuide,Evidence} from './PremiumExperience'
-import WhatIfChat,{BenchmarkPanel} from './WhatIfChat'
+import WhatIfChat,{BenchmarkPanel,AttendanceSensitivity} from './WhatIfChat'
 import type {Benchmark} from './WhatIfChat'
 
 type Node={id:string;label:string;kind:string;depends_on:string[];serves?:string[];slots?:number}
@@ -125,6 +125,7 @@ export default function JudgeDemoPanel({api}:{api:string}){
    <p><strong>Residual risk:</strong> {pct(100-proof.result.selected.stress_coverage)} of worst-case modeled demand remains uncovered. This is not a hospital safety certification.</p>
    <details><summary>Inspect exact scenario inputs and solver output</summary><pre>{JSON.stringify(proof,null,2)}</pre></details>
    <BenchmarkPanel data={proof.result.benchmark}/>
+   <AttendanceSensitivity demand={proof.result.improved.demand} covered={proof.result.improved.covered}/>
    <h3>3. Verify the evidence</h3>
    <p>Hosted review executes real AWS Strands SDK tools directly; it does not use LLM inference. Local edition additionally supports two genuine model-driven role agents.</p>
    <div className="jp-actions"><button disabled={!!busy} onClick={()=>void review()}>{busy==='audit'?'Executing tools…':'Verify five Strands tools'}</button><button disabled={!!busy||hosted} onClick={()=>void live()}>{busy==='agent'?'Running local role agents…':'Run genuine Red + Blue agents'}</button></div>
