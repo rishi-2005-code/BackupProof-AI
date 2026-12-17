@@ -30,3 +30,10 @@ The official Lucknow district directory identifies several actual facilities; th
 For a forecast-based planning alert, run python -m scripts.check_preparedness --city lucknow --threshold 70 (dry run). An authenticated scheduled ECS task or equivalent may invoke this command with --publish and BACKUPPROOF_ALERT_TOPIC_ARN after configuring IAM restricted to sns:Publish on that topic and confirming subscribers. EventBridge scheduling, SNS delivery and deduplication must be configured and tested in the AWS account; no messages are sent by default and no services have been provisioned.
 
 The advanced role workflow streams actual role start/completion events over NDJSON, with a 330-second subprocess bound. It does not stream model private reasoning. The deterministic model is available without agent calls.
+
+
+## Portable judge demo and AWS static hosting
+
+Generate a self-contained HTML file: python -m scripts.build_judge_demo --output artifacts/index.html. The same file is uploaded by GitHub Actions as portable-judge-demo. Open the generated file directly in a browser without Docker or Ollama. It uses actual precomputed deterministic model output, not live inference. It contains an embedded default-budget PDF and an interactive portfolio selector.
+
+Optional AWS hosting: infrastructure/judge-site.yaml creates a private S3 origin with a public read-only CloudFront distribution. This is a paid-resource template and has not been deployed. Review charges and configure billing alerts first. With your own authenticated AWS CLI and explicit approval to incur charges, deploy a uniquely named stack with aws cloudformation deploy --template-file infrastructure/judge-site.yaml --stack-name backupproof-judge-site, retrieve the Bucket and URL outputs using aws cloudformation describe-stacks, and upload the generated index.html to that bucket using aws s3 cp. Verify the returned HTTPS URL. The distribution exposes only the precomputed demo, not uploads, LLM calls or the full application. Empty the bucket before deleting the stack when no longer required. The full authenticated cloud product remains separate and unverified.
