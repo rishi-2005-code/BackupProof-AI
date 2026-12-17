@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import './JudgeProof.css'
 import {XRayTimeline} from './PremiumXRay'
+import {JudgeGuide,Evidence} from './PremiumExperience'
 
 type Node={id:string;label:string;kind:string;depends_on:string[];serves?:string[];slots?:number}
 type Action={id:string;label:string;provider:string;cost:number;lead_days:number;extra_slots:number}
@@ -101,6 +102,7 @@ export default function JudgeDemoPanel({api}:{api:string}){
   <p>Discover why two backup providers can fail together, then see how an affordable independent alternative changes modeled continuity. No login, live weather or database needed.</p>
   <button disabled={!!busy} onClick={()=>void run()}>{busy==='scenario'?'Running actual solver…':'Run judge scenario'}</button>
   {error&&<p role="alert">{error}</p>}
+  <JudgeGuide/>
   {proof&&<>
    <h3>Computed shared dependencies</h3>
    <XRayTimeline nodes={proof.input.plan.nodes} shared={proof.result.shared} frames={proof.result.baseline.timeline} initialHour={failure?.start??8}/>
@@ -108,7 +110,7 @@ export default function JudgeDemoPanel({api}:{api:string}){
     <p>Both providers inherit the same failed dependency. A second provider is not necessarily a second failure domain.</p>
     {selected.filter(a=>!shared.providers.includes(a.provider)).map(a=><article className="jp-good" key={a.id}><strong>{a.label} → {labels.get(a.provider)}</strong><span>+{a.extra_slots} modeled capacity units · {money(a.cost)} · {a.lead_days} days lead time</span></article>)}
    </div>:<p>No matching explicit common outage returned by the solver.</p>}
-   <h3>2. Compare like for like</h3>
+   <h3>2. Compare like for like</h3><Evidence kind="model"/>
    <p>Same fictional hospital, 72 hourly signals, outage schedule, budget and preparation window. Only the selected interventions change.</p>
    <div className="jp-metrics">
     <article><small>Original worst-case coverage</small><strong>{pct(proof.result.baseline_stress)}</strong></article>
