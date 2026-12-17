@@ -26,6 +26,7 @@ import RegionalNetworkPanel from './RegionalNetworkPanel'
 import HistoricalArchivePanel from './HistoricalArchivePanel'
 import ScientificEvaluationPanel from './ScientificEvaluationPanel'
 import AssurancePanel from './AssurancePanel'
+import JudgeDemoPanel from './JudgeDemoPanel'
 
 const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
 const HOSTED = import.meta.env.VITE_HOSTED_DEMO === 'true'
@@ -44,7 +45,7 @@ interface HospitalData {
 }
 
 const groups = [
- {title:'Overview',icon:LayoutDashboard,items:[{id:'overview',label:'Overview',description:'Command centre and quick access'},{id:'modules',label:'Module directory',description:'Browse all intelligence tools'}]},
+ {title:'Overview',icon:LayoutDashboard,items:[{id:'overview',label:'Overview',description:'Command centre and quick access'},{id:'judge-demo',label:'Judge demo',description:'Focused three-minute innovation walkthrough'},{id:'modules',label:'Module directory',description:'Browse all intelligence tools'}]},
  {title:'Monitoring',icon:Activity,items:[{id:'live-monitor',label:'Live monitor',description:'72-hour resilience outlook'},{id:'predictive-alerts',label:'Predictive alerts',description:'Risk windows and alert history'},{id:'winter',label:'Weather & air quality',description:'Environmental intelligence'}]},
  {title:'Regional intelligence',icon:Map,items:[{id:'geo-intelligence',label:'Geography',description:'Facility locations and road corridors'},{id:'regional-network',label:'Hospital network',description:'Regional capacity and shared resources'}]},
  {title:'Resilience planning',icon:ShieldCheck,items:[{id:'winter-demo',label:'Guided crisis demo',description:'Seven-stage winter scenario'},{id:'shared-fate',label:'Shared-Fate X-Ray',description:'Dependency graph'},{id:'independence',label:'Independence score',description:'Measure backup independence'},{id:'simulation',label:'Simulator',description:'Service continuity scenarios'},{id:'monte-carlo',label:'Monte Carlo',description:'Uncertainty analysis'},{id:'decision-intelligence',label:'Decision intelligence',description:'Sensitivity and plan versus reality'},{id:'budget-optimizer',label:'Budget optimizer',description:'Affordable interventions'}]},
@@ -201,6 +202,7 @@ function App() {
         {route==='historical-intelligence'&&<HistoricalPanel api={API}/>}
         {route==='executive-report'&&<ExecutiveReportPanel api={API}/>}
         {route==='assurance-validation'&&<AssurancePanel api={API}/>}
+        {route==='judge-demo'&&<JudgeDemoPanel api={API}/>}
         </div>
         <footer>BackupProof AI · Research prototype · Synthetic data · Not a hospital safety certification.</footer>
       </main>

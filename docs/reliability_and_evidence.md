@@ -1,0 +1,9 @@
+# Reliability and independent evidence upgrade
+
+The official HHS state daily time series is linked at https://healthdata.gov/Hospital/COVID-19-Reported-Patient-Impact-and-Hospital-Capa/sgxm-t72h ; NHS winter bed statistics are at https://www.england.nhs.uk/statistics/statistical-work-areas/bed-availability-and-occupancy/ . These are reported inpatient data, not matched Indian outpatient outcomes. Public capacity evidence queries a fixed January 2024 window in NY/MA/IL, validates counts and reporting coverage, compares earlier fixed weekday means to earlier overall mean on held-out dates, and exports source rows and a content hash. No numerical result is generated if retrieval or validation fails. Test fixtures are synthetic and not evidence.
+
+The local adaptive review command is python -m backend.agents.adaptive_review. It uses the installed Qwen/Ollama model and AWS Strands Agent loop, bounded to six model requests, with exposure inspection, model-selected stress or equity tool(s), and a final human gate. The regional equity tool is a separate illustrative scenario, not the submitted single-facility model. Tests exercise tool gates via explicitly labeled test runners; real model execution must be verified separately. No public hosted LLM endpoint or cloud model charges are enabled.
+
+CI runs a bounded loopback reliability test with three waves of four concurrent requests, recording actual mixed-endpoint p50/p95, response codes, invalid-input rejection and health recovery. JSON evidence is uploaded with browser artifacts. This is not production-scale load testing, Vercel latency or an SLA. Production smoke remains separately manual. No large load sent to the public service.
+
+The judge demo makes actual solver calls and links to deeper workspaces. See judge_pitch.md for the pitch and consent-based outreach draft. Genuine reviewers and authorized matched outcomes remain necessary. No fictitious external evidence.

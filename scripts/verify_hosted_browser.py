@@ -23,6 +23,11 @@ def main():
         result=verify(BASE)
         (ART/"hosted-release.json").write_text(json.dumps(result,indent=2))
         assert result["failed"]==0,result
+        from scripts.verify_reliability import benchmark
+        reliability=benchmark(BASE)
+        (ART/"reliability.json").write_text(json.dumps(reliability,indent=2))
+        print("RELIABILITY",json.dumps(reliability),flush=True)
+        assert reliability["passed"],reliability
         with sync_playwright() as pw:
             browser=pw.chromium.launch()
             page=browser.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
@@ -31,6 +36,10 @@ def main():
             # Keep external feeds out of this deterministic integration test; real API smoke is separate.
             page.route("**/api/live/monitor?*",lambda route:route.fulfill(status=503,content_type="application/json",body='{"detail":"External forecast intentionally excluded from local release test"}'))
             page.goto(BASE,wait_until="domcontentloaded")
+            page.goto(BASE+"#judge-demo",wait_until="domcontentloaded")
+            judge=page.locator("#judge-demo")
+            judge.get_by_role("button",name="Run judge scenario").click()
+            expect(judge.get_by_role("heading",name="Computed shared dependencies")).to_be_visible(timeout=90000)
             page.goto(BASE+"#predictive-alerts",wait_until="domcontentloaded")
             expect(page.locator("#predictive-alerts").get_by_role("heading",name="Predictive alert intelligence")).to_be_visible(timeout=30000)
             page.goto(BASE+"#regional-network",wait_until="domcontentloaded")

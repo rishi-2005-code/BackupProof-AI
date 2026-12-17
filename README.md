@@ -169,3 +169,8 @@ The dashboard uses six grouped workspaces with dedicated module views, deep-link
 ## Equity and operational assurance
 
 The Validation & equity workspace compares fixed-throughput max-min allocation, modeled appointment-hours and control evidence; evaluates supplied aggregate historical outcomes on a held-out period against an earlier-coverage baseline; and provides a consent-based administrator feedback export. No real hospital outcome data or completed external reviews are bundled. See [assurance methodology](docs/assurance.md).
+
+
+## Judge-ready evidence and reliability
+
+[Focused judge demo](https://backup-proof-ai.vercel.app/#judge-demo) runs the real solver. Independent public inpatient occupancy evidence, bounded CI reliability testing, and optional genuine local adaptive Strands review are described in [reliability and evidence](docs/reliability_and_evidence.md). See [three-minute pitch and reviewer invitation](docs/judge_pitch.md). No hospital outcome calibration or completed interviews claimed.

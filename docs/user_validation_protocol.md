@@ -21,3 +21,6 @@ For empirical calibration, obtain non-identifiable daily aggregate requested slo
 
 
 The Validation & equity workspace now supports the administrator review form and local JSON export. Reviewers must provide their own feedback and consent; exported records are self-reported and do not establish independently verified approval. The aggregate validation tab accepts only four daily fields and evaluates supplied predictions; provenance and authorization must be confirmed outside the tool.
+
+
+A reviewer invitation draft and concise demo are available in [judge_pitch.md](judge_pitch.md). Public HHS inpatient data are evaluated separately; they are not matched outpatient outcomes. No invitation has been sent.
