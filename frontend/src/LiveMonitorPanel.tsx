@@ -1,10 +1,12 @@
 import {useEffect,useState} from 'react'
 import './LiveMonitorPanel.css'
+import PredictiveAlertsPanel from './PredictiveAlertsPanel'
+import type {AlertReport} from './PredictiveAlertsPanel'
 
 type Point={time:string;baseline:number;optimized:number;visibility_m:number|null;temperature_c:number|null;us_aqi:number|null}
 type Snapshot={city_name:string;retrieved_at:string;forecast_start:string;forecast_end:string;source:string;missing_hours:Record<string,number>;baseline:number;optimized:number;stressed_optimized:number;budget:number;cost:number;actions:string[];points:Point[];risk_hours:number;next_risk:string|null;severity:string;threshold:number;limitation:string}
 type Event={city:string;time:string;severity:string;risk_hours:number;next_risk:string|null}
-type Status={city:string;status:string;worker_running:boolean;age_seconds:number|null;refresh_interval_seconds:number;attempted_at:string|null;snapshot:Snapshot|null;history:Event[];error:string|null}
+type Status={city:string;status:string;worker_running:boolean;age_seconds:number|null;refresh_interval_seconds:number;attempted_at:string|null;snapshot:Snapshot|null;history:Event[];error:string|null;alert_intelligence?:AlertReport}
 const fmt=(s:string)=>new Date(s).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
 const rupee=(n:number)=>'₹'+n.toLocaleString('en-IN')
 const HOSTED=import.meta.env.VITE_HOSTED_DEMO === 'true'
@@ -43,6 +45,7 @@ export default function LiveMonitorPanel({api}:{api:string}){
    <div className="lm-grid"><article><h3>Preparedness signals</h3><strong>{data.severity==='elevated'?data.risk_hours+' hours below '+data.threshold+'%':'No modeled threshold breach'}</strong><p>{data.next_risk?'First projected breach: '+fmt(data.next_risk)+' IST':'No breach identified in the modeled horizon.'}</p>{status.status!=='available'&&<p>Stale result: do not interpret as current conditions.</p>}<h4>Recent threshold transitions</h4>{status.history.length?status.history.map(e=><p key={e.time+e.severity}>{fmt(e.time)} · {e.severity==='elevated'?'Elevated planning risk':'Below alert threshold'} · {e.risk_hours} hours</p>):<p>No recorded transitions this server session.</p>}</article><article><h3>Recommended portfolio</h3><strong>{rupee(data.cost)} / {rupee(data.budget)}</strong>{data.actions.length?data.actions.map(a=><p key={a}>↳ {a}</p>):<p>No additional intervention selected.</p>}<p>Calculated by the existing robust portfolio optimizer.</p></article></div>
    <details><summary>Forecast provenance &amp; coverage</summary><p>{data.source} · retrieved {fmt(data.retrieved_at)} IST · {fmt(data.forecast_start)} to {fmt(data.forecast_end)} IST.</p><p>Missing hourly values: {Object.entries(data.missing_hours).map(([k,v])=>k+' '+v+'/72').join(' · ')}. Missing values do not imply safety.</p><p>{data.limitation}</p></details>
   </>}
+  <PredictiveAlertsPanel report={status?.alert_intelligence} city={city}/>
   <p className="lm-foot">Browser checks every 30 seconds. {HOSTED?'Hosted refresh is request-driven; history is instance-local, not continuous background monitoring. ':''}Alerts are planning signals, not emergency dispatch. The monitored facility is an illustrative reference plan.</p>
  </section>
 }

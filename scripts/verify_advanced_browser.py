@@ -34,6 +34,9 @@ def main():
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto("http://127.0.0.1:5173",wait_until="domcontentloaded")
+            alert=page.locator("#predictive-alerts")
+            expect(alert.get_by_role("heading",name="Predictive alert intelligence")).to_be_visible(timeout=30000)
+            expect(alert.get_by_role("heading",name="Alert transition history")).to_be_visible()
             geo=page.locator("#geo-intelligence")
             expect(geo.get_by_role("heading",name="Regional geographic intelligence")).to_be_visible(timeout=30000)
             expect(geo.get_by_role("button",name="Compare road corridors")).to_be_enabled(timeout=30000)

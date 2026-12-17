@@ -106,6 +106,7 @@ function App() {
 
         <div className="nav-heading">COMMAND CENTRE</div>
         <a href="#live-monitor"><Activity size={19}/> Autonomous monitoring</a>
+        <a href="#predictive-alerts">Predictive alerts</a>
         <a href="#geo-intelligence"><Network size={19}/> Geographic intelligence</a>
         <a href="#winter-demo">Start winter crisis demo</a>
         <a className="selected" href="#overview"><Hospital size={19}/> Overview</a>

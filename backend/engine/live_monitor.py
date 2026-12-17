@@ -5,6 +5,7 @@ from threading import Lock, Event, Thread
 import time
 from backend.engine.advanced import Assessment, demo_plan, weather_signals, assess
 from backend.engine.winter import CITIES
+from backend.engine.alert_intelligence import build_alerts
 
 INTERVAL = 300
 STALE_AFTER = 900
@@ -89,7 +90,8 @@ class LiveMonitor:
         return {"city":city, "status":status, "worker_running":running,
                 "age_seconds":age, "refresh_interval_seconds":INTERVAL,
                 "attempted_at":state.get("attempted_at"), "snapshot":data,
-                "history":events, "error":state.get("error")}
+                "history":events, "error":state.get("error"),
+                "alert_intelligence":build_alerts(city,data,status,self.clock())}
 
     def _loop(self):
         while not self.stop_event.is_set():

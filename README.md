@@ -139,3 +139,8 @@ Step 53 evaluates 2024-selected fixed preparedness strategies on held-out 2025â€
 ## Independent hosted workspace
 
 Vercel Hobby configuration and a request-based public FastAPI application are provided in app.py and vercel.json. See [hosted workspace](docs/hosted_workspace.md). [Open the deployed dashboard](https://backup-proof-ai.vercel.app/). Local live Strands and continuously running monitor remain available in the Mac edition; the hosted version runs actual deterministic tools without requiring the Mac.
+
+
+## Predictive alert intelligence
+
+Step 54 adds severity-classified future operating-hour risk windows, lead times, actionable preparedness guidance, stale-data safeguards and browser-local alert transition history for all four cities. See [alert policy and limitations](docs/predictive_alerts.md). No external notifications or paid AWS services are enabled.
