@@ -4,8 +4,8 @@
 
 ## Public interactive mode
 
-- Username: not required.
-- Password: not required.
+- Username: judge.
+- Password: fCrqbCmzW0fGseSBwYjL5oeym_k1Zvob.
 - Select Start Winter Crisis Demonstration or explore the complete dashboard using its sidebar.
 - Public mode runs the computational models, supports the bundled fictional PDF and session-only archive, and restricts live AI, arbitrary uploads and shared database access.
 
