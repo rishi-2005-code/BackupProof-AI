@@ -34,6 +34,10 @@ def main():
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto("http://127.0.0.1:5173",wait_until="domcontentloaded")
+            geo=page.locator("#geo-intelligence")
+            expect(geo.get_by_role("heading",name="Regional geographic intelligence")).to_be_visible(timeout=30000)
+            expect(geo.get_by_role("button",name="Compare road corridors")).to_be_enabled(timeout=30000)
+            geo.screenshot(path=str(ART/"geographic-catalog.png"))
             panel=page.locator("#winter-demo")
             panel.get_by_role("button",name="Start Winter Crisis Demonstration").click()
             expect(panel.get_by_role("heading",name="Winter disruption")).to_be_visible(timeout=90000)

@@ -128,3 +128,8 @@ The command centre shows actual connection checks, a clock, current environmenta
 ## Autonomous forecast monitoring
 
 The full preview starts a host-side forecast monitor automatically. See [Step 50 monitoring architecture and verification](docs/live_monitor.md). Current environmental model forecasts feed the reference-plan solver, with a live risk timeline, data freshness and threshold transition history. No paid AWS services are required.
+
+
+## Regional geographic intelligence
+
+Step 51 adds four sourced Lucknow facilities, an optional OpenStreetMap basemap, real road-network comparisons through OSRM, alternative routes and a transparent geographic route-diversity index. See [data sources and limitations](docs/geographic_intelligence.md). All candidate backup relationships are hypothetical; no AWS purchase is needed.

@@ -23,7 +23,7 @@ PUBLIC_GET = frozenset({"/api/health","/api/hospital","/api/twin","/api/independ
     "/api/monte-carlo","/api/sensitivity","/api/plan-reality","/api/optimizer",
     "/api/tabletop","/api/patient-impact","/api/historical-events","/api/executive-report",
     "/api/advanced/demo","/api/advanced/forecast","/api/advanced/regional-context",
-    "/api/advanced/historical-fog","/api/public/sample-plan","/api/live/monitor"})
+    "/api/advanced/historical-fog","/api/public/sample-plan","/api/live/monitor","/api/geo/facilities","/api/geo/compare"})
 PUBLIC_POST = frozenset({"/api/advanced/assess","/api/advanced/report","/api/advanced/agent/stream"})
 
 

@@ -21,6 +21,7 @@ import ExecutiveReportPanel from './ExecutiveReportPanel'
 import WinterPanel from './WinterPanel'
 import AdvancedPanel from './AdvancedPanel'
 import LiveMonitorPanel from './LiveMonitorPanel'
+import GeographyPanel from './GeographyPanel'
 
 const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
 const API = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8080'
@@ -102,6 +103,7 @@ function App() {
 
         <div className="nav-heading">COMMAND CENTRE</div>
         <a href="#live-monitor"><Activity size={19}/> Autonomous monitoring</a>
+        <a href="#geo-intelligence"><Network size={19}/> Geographic intelligence</a>
         <a href="#winter-demo">Start winter crisis demo</a>
         <a className="selected" href="#overview"><Hospital size={19}/> Overview</a>
         <a href="#assessment"><ShieldCheck size={19}/> Resilience assessment</a>
@@ -158,6 +160,7 @@ function App() {
         {error && <div className="error" role="alert">{error}</div>}
 
         <LiveMonitorPanel api={API}/>
+        <GeographyPanel api={API}/>
         <AdvancedPanel api={API}/>
         <WinterPanel api={API}/>
 <div className="section-heading">
