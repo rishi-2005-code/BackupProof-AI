@@ -38,6 +38,10 @@ def main():
             expect(geo.get_by_role("heading",name="Regional geographic intelligence")).to_be_visible(timeout=30000)
             expect(geo.get_by_role("button",name="Compare road corridors")).to_be_enabled(timeout=30000)
             geo.screenshot(path=str(ART/"geographic-catalog.png"))
+            for city,name in [("delhi","AIIMS New Delhi"),("shimla","Indira Gandhi Medical College and Hospital"),("mumbai","King Edward Memorial Hospital"),("lucknow","King George’s Medical University")]:
+                geo.get_by_label("Geographic city").select_option(city)
+                expect(geo.get_by_role("button",name=name,exact=True)).to_be_visible(timeout=30000)
+                expect(geo.get_by_role("button",name="Compare road corridors")).to_be_enabled(timeout=30000)
             panel=page.locator("#winter-demo")
             panel.get_by_role("button",name="Start Winter Crisis Demonstration").click()
             expect(panel.get_by_role("heading",name="Winter disruption")).to_be_visible(timeout=90000)

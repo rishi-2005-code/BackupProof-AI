@@ -132,4 +132,4 @@ The full preview starts a host-side forecast monitor automatically. See [Step 50
 
 ## Regional geographic intelligence
 
-Step 51 adds four sourced Lucknow facilities, an optional OpenStreetMap basemap, real road-network comparisons through OSRM, alternative routes and a transparent geographic route-diversity index. See [data sources and limitations](docs/geographic_intelligence.md). All candidate backup relationships are hypothetical; no AWS purchase is needed.
+Step 51 adds 15 sourced facilities across Lucknow, Delhi, Shimla and Mumbai, an optional OpenStreetMap basemap, real road-network comparisons through OSRM, alternative routes and a transparent geographic route-diversity index. See [data sources and limitations](docs/geographic_intelligence.md). All candidate backup relationships are hypothetical; no AWS purchase is needed.

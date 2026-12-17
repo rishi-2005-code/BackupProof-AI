@@ -51,3 +51,27 @@ def test_public_geo_routes(tmp_path):
         assert c.get("/api/geo/compare?origin=kgmu&a=kgmu&b=civil").status_code==422
         assert c.get("/api/geo/compare?origin=unknown").status_code==422
         assert c.post("/api/geo/compare").status_code==403
+
+def test_all_city_catalogs_and_cross_city_rejection():
+    from backend.engine.geography import REGIONS
+    assert len(FACILITIES)==15
+    for city,region in REGIONS.items():
+        data=catalog(city)
+        ids={f["id"] for f in data["facilities"]}
+        assert len(ids)>=3 and set(region["defaults"])<=ids
+        assert all(f["city"]==city and f["coordinate_note"] for f in data["facilities"])
+    client=TestClient(app)
+    for city in REGIONS:
+        assert client.get("/api/geo/facilities",params={"city":city}).json()["city"]==city
+    assert client.get("/api/geo/facilities?city=unknown").status_code==422
+    assert client.get("/api/geo/compare?city=delhi&origin=kgmu").status_code==422
+    assert client.get("/api/geo/compare?origin=kgmu&a=aiims&b=civil").status_code==422
+
+def test_default_city_comparisons_no_live_network(monkeypatch):
+    from backend.engine.geography import REGIONS
+    import backend.api.geography as geo
+    monkeypatch.setattr(geo,"compare",lambda origin,a,b:{"ids":[origin,a,b]})
+    client=TestClient(app)
+    for city,region in REGIONS.items():
+        r=client.get("/api/geo/compare",params={"city":city})
+        assert r.status_code==200 and r.json()["ids"]==region["defaults"]

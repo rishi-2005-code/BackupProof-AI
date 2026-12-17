@@ -13,14 +13,158 @@ FACILITIES={
     "balrampur":{"name":"Balrampur Hospital","short":"Balrampur","lat":26.8572923,"lon":80.9259393,"locality":"Golaganj, Lucknow","directory":"https://lucknow.nic.in/health/","coordinate_source":"https://www.latlong.net/poi/balrampur-hospital-lucknow-district-hospital-382038"},
     "sgpgi":{"name":"Sanjay Gandhi Postgraduate Institute of Medical Sciences","short":"SGPGI","lat":26.74908,"lon":80.93746,"locality":"Raebareli Road, Lucknow","directory":DIRECTORY,"coordinate_source":"https://mapcarta.com/W214823970","osm":"https://www.openstreetmap.org/way/214823970"},
 }
+for entry in FACILITIES.values():
+    entry.update(city="lucknow",coordinate_note="Approximate campus reference point; not verified vehicle entrance.")
+FACILITIES.update({
+    "aiims": {
+        "name": "AIIMS New Delhi",
+        "short": "AIIMS",
+        "lat": 28.56478,
+        "lon": 77.21217,
+        "locality": "Ansari Nagar, Delhi",
+        "directory": "https://delhi.gov.in/page/hospitals-delhi",
+        "coordinate_source": "https://mapcarta.com/34821086",
+        "osm": "https://www.openstreetmap.org/way/1413244686",
+        "city": "delhi",
+        "coordinate_note": "Approximate campus reference point; not verified vehicle entrance."
+    },
+    "safdarjung": {
+        "name": "Safdarjung Hospital",
+        "short": "Safdarjung",
+        "lat": 28.56725,
+        "lon": 77.20509,
+        "locality": "Ring Road, Delhi",
+        "directory": "https://vmmc-sjh.mohfw.gov.in/location-citizens-charter",
+        "coordinate_source": "https://mapcarta.com/W454523330",
+        "osm": "https://www.openstreetmap.org/way/454523330",
+        "city": "delhi",
+        "coordinate_note": "Approximate campus reference point; not verified vehicle entrance."
+    },
+    "rml": {
+        "name": "Dr Ram Manohar Lohia Hospital",
+        "short": "RML",
+        "lat": 28.62606,
+        "lon": 77.20075,
+        "locality": "Baba Kharak Singh Marg, Delhi",
+        "directory": "https://hospital.iitd.ac.in/content/government-hospitals-0",
+        "coordinate_source": "https://mapcarta.com/W34404757",
+        "osm": "https://www.openstreetmap.org/way/34404757",
+        "city": "delhi",
+        "coordinate_note": "Approximate campus reference point; not verified vehicle entrance."
+    },
+    "gtb": {
+        "name": "Guru Tegh Bahadur Hospital",
+        "short": "GTB",
+        "lat": 28.6855,
+        "lon": 77.30801,
+        "locality": "Dilshad Garden, Delhi",
+        "directory": "https://gtbh.delhi.gov.in/gtbh/location",
+        "coordinate_source": "https://mapcarta.com/W479716409",
+        "osm": "https://www.openstreetmap.org/way/479716409",
+        "city": "delhi",
+        "coordinate_note": "Approximate campus reference point; not verified vehicle entrance."
+    },
+    "igmc": {
+        "name": "Indira Gandhi Medical College and Hospital",
+        "short": "IGMC",
+        "lat": 31.10742,
+        "lon": 77.183,
+        "locality": "Snowdon, Shimla",
+        "directory": "https://www.igmcshimla.edu.in/meta/contact.html",
+        "coordinate_source": "https://mapcarta.com/N6896397677",
+        "osm": "https://www.openstreetmap.org/node/6896397677",
+        "city": "shimla",
+        "coordinate_note": "Mapped campus-area blood bank reference point; not hospital entrance."
+    },
+    "ddu": {
+        "name": "Deen Dayal Upadhyaya Zonal Hospital",
+        "short": "DDU (Ripon)",
+        "lat": 31.10357,
+        "lon": 77.17165,
+        "locality": "Lower Bazaar, Shimla",
+        "directory": "https://dduzhshimla.hp.gov.in/rogi-kalyan-samiti/",
+        "coordinate_source": "https://mapcarta.com/N1838479423",
+        "osm": "https://www.openstreetmap.org/node/1838479423",
+        "city": "shimla",
+        "coordinate_note": "Approximate campus reference point; not verified vehicle entrance."
+    },
+    "knh": {
+        "name": "Kamla Nehru State Hospital for Women and Children",
+        "short": "Kamla Nehru",
+        "lat": 31.09663,
+        "lon": 77.1752,
+        "locality": "Shimla",
+        "directory": "https://www.igmcshimla.edu.in/citizen_charter.jsp",
+        "coordinate_source": "https://mapcarta.com/N6896397679",
+        "osm": "https://www.openstreetmap.org/node/6896397679",
+        "city": "shimla",
+        "coordinate_note": "Mapped campus-area blood bank reference point; specialty hospital; not a verified general-service substitute."
+    },
+    "kem": {
+        "name": "King Edward Memorial Hospital",
+        "short": "KEM",
+        "lat": 19.0009926,
+        "lon": 72.8421403,
+        "locality": "Parel, Mumbai",
+        "directory": "https://mumbaicity.gov.in/en/public-utility/k-e-m-hospital/",
+        "coordinate_source": "https://in.near-place.com/department-of-orthopaedics-6th-floor-new-building-kem-hospital-parel-mumbai",
+        "city": "mumbai",
+        "coordinate_note": "Orthopaedics building reference point; not hospital entrance."
+    },
+    "jj": {
+        "name": "Grant Medical College and Sir JJ Group of Hospitals",
+        "short": "JJ Hospital",
+        "lat": 18.96386,
+        "lon": 72.83479,
+        "locality": "Nagpada, Mumbai",
+        "directory": "https://mumbaicity.gov.in/en/public-utility/j-j-hospital/",
+        "coordinate_source": "https://mapcarta.com/W803325198",
+        "osm": "https://www.openstreetmap.org/way/803325198",
+        "city": "mumbai",
+        "coordinate_note": "Approximate campus reference point; not verified vehicle entrance."
+    },
+    "nair": {
+        "name": "BYL Nair Charitable Hospital",
+        "short": "Nair",
+        "lat": 18.97422,
+        "lon": 72.82192,
+        "locality": "Mumbai Central, Mumbai",
+        "directory": "https://www.bmchealth.in/en/health-facilites",
+        "coordinate_source": "https://mapcarta.com/N7225067284",
+        "osm": "https://www.openstreetmap.org/node/7225067284",
+        "city": "mumbai",
+        "coordinate_note": "Approximate campus reference point; not verified vehicle entrance."
+    },
+    "sion": {
+        "name": "Lokmanya Tilak Municipal General Hospital",
+        "short": "Sion",
+        "lat": 19.03636,
+        "lon": 72.85921,
+        "locality": "Sion, Mumbai",
+        "directory": "https://www.bmchealth.in/en/health-facilites",
+        "coordinate_source": "https://mapcarta.com/W49681498",
+        "osm": "https://www.openstreetmap.org/way/49681498",
+        "city": "mumbai",
+        "coordinate_note": "Approximate campus reference point; not verified vehicle entrance."
+    }
+})
+REGIONS={
+    "lucknow":{"name":"Lucknow, Uttar Pradesh, India","center":[80.94,26.808],"zoom":12,"defaults":["kgmu","civil","sgpgi"],"directory":DIRECTORY},
+    "delhi":{"name":"Delhi, India","center":[77.255,28.625],"zoom":11,"defaults":["aiims","rml","gtb"],"directory":"https://delhi.gov.in/page/hospitals-delhi"},
+    "shimla":{"name":"Shimla, Himachal Pradesh, India","center":[77.176,31.102],"zoom":14,"defaults":["igmc","ddu","knh"],"directory":"https://www.igmcshimla.edu.in/citizen_charter.jsp"},
+    "mumbai":{"name":"Mumbai, Maharashtra, India","center":[72.84,19.001],"zoom":12,"defaults":["kem","jj","sion"],"directory":"https://www.bmchealth.in/en/health-facilites"},
+}
 SOURCE="OSRM / OpenStreetMap (FOSSGIS)"
 ENDPOINT="https://routing.openstreetmap.de/routed-car/route/v1/driving/"
 TTL=86400
 FAIL_TTL=120
 # Campus reference points are approximate, not verified vehicle entrance coordinates.
-def catalog():
-    return {"facilities":[{"id":k,**v} for k,v in FACILITIES.items()],
-            "region":"Lucknow, Uttar Pradesh, India","reviewed_on":"2026-12-17",
+def catalog(city="lucknow"):
+    region=REGIONS[city]
+    return {"facilities":[{"id":k,**v} for k,v in FACILITIES.items() if v["city"]==city],
+            "city":city,"region":region["name"],"map_center":region["center"],"map_zoom":region["zoom"],
+            "defaults":region["defaults"],"directory":region["directory"],
+            "reviewed_on":"2026-12-17",
             "attribution":"© OpenStreetMap contributors · ODbL",
             "limitation":"Public geographic reference points; no verified backup agreement, capacity or service suitability."}
 
@@ -72,6 +216,7 @@ class RouteCache:
         self.last_request=None
     def routes(self,origin,destination):
         if origin==destination or origin not in FACILITIES or destination not in FACILITIES:raise ValueError("Distinct known facilities required")
+        if FACILITIES[origin]["city"]!=FACILITIES[destination]["city"]:raise ValueError("Select facilities in the same city")
         key=(origin,destination)
         with self.lock:
             now=self.clock()
@@ -100,6 +245,7 @@ cache=RouteCache()
 
 def compare(origin,a,b,route_cache=None):
     if len({origin,a,b})!=3 or not all(x in FACILITIES for x in (origin,a,b)):raise ValueError("Choose three distinct facilities")
+    if len({FACILITIES[x]["city"] for x in (origin,a,b)})!=1:raise ValueError("Select facilities in the same city")
     route_cache=route_cache or cache
     first,second=route_cache.routes(origin,a),route_cache.routes(origin,b)
     combinations=[]
