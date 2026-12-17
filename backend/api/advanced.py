@@ -91,7 +91,20 @@ async def agent_stream(body: Assessment):
             while True:
                 remaining=deadline-asyncio.get_running_loop().time()
                 if remaining<=0: raise TimeoutError
-                line=await asyncio.wait_for(process.stdout.readline(),timeout=remaining)
+                task=asyncio.create_task(process.stdout.readline())
+                try:
+                    while not task.done():
+                        remaining=deadline-asyncio.get_running_loop().time()
+                        if remaining<=0: raise TimeoutError
+                        done,_=await asyncio.wait({task},timeout=min(15,remaining))
+                        if not done:
+                            # Transport keepalive only: never claims tool progress.
+                            yield json.dumps({"event":"heartbeat"})+"\n"
+                    line=task.result()
+                finally:
+                    if not task.done():
+                        task.cancel()
+                        await asyncio.gather(task,return_exceptions=True)
                 if not line: break
                 try:
                     event=json.loads(line)

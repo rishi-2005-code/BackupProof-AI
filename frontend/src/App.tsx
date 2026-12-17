@@ -50,6 +50,8 @@ function App() {
   const [online, setOnline] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [now,setNow]=useState(new Date())
+  const [checked,setChecked]=useState<Date|null>(null)
 
   const refresh = useCallback(async () => {
     setLoading(true)
@@ -63,6 +65,7 @@ function App() {
       const status = await health.json()
       setHospital(await facility.json())
       setOnline(status.status === 'healthy')
+      setChecked(new Date())
     } catch {
       setOnline(false)
       setHospital(null)
@@ -74,7 +77,10 @@ function App() {
 
   useEffect(() => {
     void refresh()
+    const timer=window.setInterval(()=>void refresh(),60000)
+    return ()=>window.clearInterval(timer)
   }, [refresh])
+  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),1000);return ()=>window.clearInterval(timer)},[])
 
   const metrics = [
     { name: 'Hospital beds', value: hospital?.total_beds, icon: Hospital },
@@ -140,7 +146,13 @@ function App() {
           <Snowflake className="hero-snow" size={210}/>
         </section>
 
-        {PUBLIC_DEMO && <p role="status" style={{padding:16,border:"1px solid #36637a",borderRadius:10,color:"#bde8f1"}}><strong>Public interactive demo · No sign-in.</strong> Fictional planning inputs only. Live AI calls and server storage are private; use the built-in sample document and browser-session archive. All calculations are modeled, not clinical validation.</p>}
+        <section className="ops-status" aria-label="Operational status">
+          <div><small>COMMAND CENTRE · IST</small><strong>{now.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})}</strong><span>{now.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})}</span></div>
+          <div><small>COMPUTE ENGINE</small><strong className={online?'ops-online':''}>{online?'Connected':'Unavailable'}</strong><span>{checked?'Last response '+checked.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}):'Checking connection'}</span></div>
+          <div><small>ENVIRONMENTAL INTELLIGENCE</small><a href="#winter">Weather &amp; air quality ↗</a><span>Automatic refresh · every 5 min</span></div>
+          <div><small>PLANNING WORKSPACE</small><strong>Scenario analysis</strong><span>Model-based capacity estimates</span></div>
+        </section>
+        <details className="ops-method"><summary>Data provenance &amp; methodology</summary><p>Environmental inputs are current model estimates and forecasts from Open-Meteo and CAMS when available. Facility capacities, dependencies and intervention costs are illustrative planning inputs, not live hospital records. Outputs are planning estimates, not clinical validation. {PUBLIC_DEMO?'Public workspace: sample PDF and session-only archive; live guided AI review is rate limited.':'Local workspace: use non-identifiable inputs only.'}</p></details>
         {error && <div className="error" role="alert">{error}</div>}
 
         <AdvancedPanel api={API}/>

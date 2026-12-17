@@ -24,7 +24,7 @@ PUBLIC_GET = frozenset({"/api/health","/api/hospital","/api/twin","/api/independ
     "/api/tabletop","/api/patient-impact","/api/historical-events","/api/executive-report",
     "/api/advanced/demo","/api/advanced/forecast","/api/advanced/regional-context",
     "/api/advanced/historical-fog","/api/public/sample-plan"})
-PUBLIC_POST = frozenset({"/api/advanced/assess","/api/advanced/report"})
+PUBLIC_POST = frozenset({"/api/advanced/assess","/api/advanced/report","/api/advanced/agent/stream"})
 
 
 class DemoGuard:
@@ -34,6 +34,8 @@ class DemoGuard:
         self.expected = None if public else b"Basic " + base64.b64encode(("judge:" + password).encode())
         self.active = 0
         self.requests = deque()
+        self.review_active = False
+        self.review_last = None
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -109,12 +111,21 @@ class DemoGuard:
             if len(self.requests) >= 180 or self.active >= 12:
                 await reject(429, "Public demo busy; retry shortly.", {"Retry-After": "10"})
                 return
+            review = path == '/api/advanced/agent/stream'
+            if review and (self.review_active or (self.review_last is not None and now-self.review_last<120)):
+                await reject(429, 'Live review busy or cooling down.', {'Retry-After':'120'})
+                return
+            if review:
+                self.review_active = True
+                self.review_last = now
             self.requests.append(now)
             self.active += 1
             try:
                 await self.app(scope, receive, protected_send)
             finally:
                 self.active -= 1
+                if review:
+                    self.review_active = False
         else:
             await self.app(scope, receive, protected_send)
 
@@ -164,7 +175,7 @@ def main():
     app = create_app(password, ROOT / "frontend" / "dist", public=args.public)
     print("\nFull dashboard: http://127.0.0.1:8090/", flush=True)
     if args.public:
-        print("PUBLIC DEMO: no login; live AI, arbitrary uploads and server archive disabled.", flush=True)
+        print("PUBLIC WORKSPACE: no login; guided live AI rate limited; arbitrary uploads and server archive disabled.", flush=True)
     else:
         print("Username: judge", flush=True)
         print("Temporary password (share privately, never commit): " + password, flush=True)

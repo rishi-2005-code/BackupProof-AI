@@ -44,6 +44,7 @@ export default function WinterPanel({ api }: { api: string }) {
   const [data, setData] = useState<WinterData | null>(null)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
+  const [retrieved,setRetrieved]=useState<Date|null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -56,15 +57,19 @@ export default function WinterPanel({ api }: { api: string }) {
         )
         if (!response.ok) throw new Error()
         setData(await response.json())
+        setRetrieved(new Date())
+        setError('')
       } catch {
         if (!controller.signal.aborted) {
-          setError('Environmental data is unavailable.')
+          setError('Environmental data is unavailable. Retrying automatically.')
+          setData(null)
         }
       }
     }
 
     void load()
-    return () => controller.abort()
+    const timer=window.setInterval(()=>void load(),300000)
+    return () => {window.clearInterval(timer);controller.abort()}
   }, [api, city, retry])
 
   function refresh() {
@@ -94,7 +99,7 @@ export default function WinterPanel({ api }: { api: string }) {
             <Snowflake size={17}/> SEASONAL INTELLIGENCE / 03
           </div>
           <h2>Winter Intelligence</h2>
-          <p>Environmental context for seasonal preparedness.</p>
+          <p>Current environmental estimates and seasonal preparedness · refreshes every 5 minutes.</p>
         </div>
 
         <div className="winter-controls">
@@ -187,6 +192,7 @@ export default function WinterPanel({ api }: { api: string }) {
 
           <div className="winter-source">
             <p>Source: {data.source}</p>
+            <p>Last retrieved: {retrieved?.toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}) ?? 'Unavailable'} (IST) · {data.status==='available'?'Both feeds available':data.status==='partial'?'Partial feed':'Feeds unavailable'}</p>
             <p>Weather timestamp: {weather?.time ?? 'Unavailable'} (IST)</p>
             <p>Air quality timestamp: {air?.time ?? 'Unavailable'} (IST)</p>
             <p>{data.limitation}</p>

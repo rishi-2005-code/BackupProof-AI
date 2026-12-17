@@ -22,7 +22,7 @@ If a login dialog appears, the host is still running private mode and must switc
 
 Temporary HTTPS preview of the actual React dashboard and Python APIs, served from the developer's Mac using Cloudflare Quick Tunnel. Tunnel creation was observed on 17 December 2026; independent external end-to-end availability has not yet been verified. The address works only while the local services and tunnel are running, and may change after a restart.
 
-The host can run the no-login public mode (`python -m scripts.serve_full_demo --public`) or the private mode (username `judge`, password supplied privately). Public mode provides the full dashboard with deterministic simulations, sample PDF extraction and session-only archive; live inference, arbitrary uploads and shared database access are restricted. Never publish passwords in this repository. Use fictional planning inputs only; do not upload patient records. No AWS cloud resources are required.
+The host can run the no-login public mode (`python -m scripts.serve_full_demo --public`) or the private mode (username `judge`, password supplied privately). Public mode provides the full dashboard with deterministic simulations, sample PDF extraction and session-only archive; guided live Strands review is rate limited; arbitrary uploads and shared database access are restricted. Never publish passwords in this repository. Use fictional planning inputs only; do not upload patient records. No AWS cloud resources are required.
 
 If the temporary preview is offline, use the [portable static demonstration](https://rishi-2005-code.github.io/BackupProof-AI/) (subject to Pages deployment availability), or follow the [full local setup and sharing instructions](docs/full_site.md). The static demonstration is not the full live application.
 
@@ -118,3 +118,8 @@ Start all local services before running full QA. Omit `--live-agents` for shorte
 ## Limitations and responsible use
 
 This is a hackathon research prototype for fictional operational planning, not a medical device, clinical decision aid or production hospital system. Historical IMD and government AQI observations establish scenario relevance only; no hospital records calibrate demand, availability or outcome estimates. Extracted PDF candidates require human review and do not automatically modify the simulator. Local QA is not a penetration test, security certification or clinical validation. Do not upload identifiable patient records. Authentication, authorization, deployment security, real-world validation and public hosting require additional work.
+
+
+### Live public workflow
+
+The command centre shows actual connection checks, a clock, current environmental estimates refreshed every five minutes, and an explicit 72-hour forecast assessment. The advanced guided review invokes genuine local Strands tools with a global concurrency limit and two-minute request cooldown; stream heartbeats are transport signals, not agent progress. The scripted winter exercise remains selectable. Facility data and capacity outcomes are planning assumptions, not measured hospital operations. Public file uploads and shared database writes remain blocked. No paid AWS services are required.

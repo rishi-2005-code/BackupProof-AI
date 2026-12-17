@@ -46,10 +46,15 @@ export default function AdvancedPanel({api}:{api:string}){
     setInput(next)
     setResult(await request('/api/advanced/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)}))
   }
-  async function start(){
+  async function start(live=false){
     setBusy(true);setError('');setResult(null);setAgent(null);setStep(0);setSource('Illustrative fog scenario');setCandidate(null);setApproved([])
     try{
-      const value:Input=await request('/api/advanced/demo')
+      let value:Input=await request('/api/advanced/demo')
+      if(live){
+        const forecast=await request('/api/advanced/forecast?city='+city)
+        value={...value,signals:forecast.signals,failures:[]}
+        setSource(forecast.source+' · '+city+' · retrieved '+new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST')
+      }
       setInput(value);setDraft(JSON.stringify(value.plan,null,2))
       setResult(await request('/api/advanced/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)}))
     }catch(e){setError(String(e))}finally{setBusy(false)}
@@ -62,7 +67,7 @@ export default function AdvancedPanel({api}:{api:string}){
       if(forecast||historical){
         const data=await request(historical?'/api/advanced/historical-fog':'/api/advanced/forecast?city='+city)
         value={...input,signals:data.signals,failures:[]}
-        setSource(data.source+' · '+(historical?'Lucknow historical replay':city)+' · uncalibrated rules')
+        setSource(data.source+' · '+(historical?'Lucknow historical replay':city)+' · retrieved '+new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST')
       }
       await run(value)
     }catch(e){setError(String(e))}finally{setBusy(false)}
@@ -116,7 +121,7 @@ export default function AdvancedPanel({api}:{api:string}){
     try{
       setProgress({})
       const response=await fetch(api+'/api/advanced/agent/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
-      if(!response.ok||!response.body)throw new Error('Live agent stream unavailable')
+      if(!response.ok||!response.body)throw new Error(response.status===429?'Live review is busy or cooling down. Retry after two minutes.':'Live agent stream unavailable')
       const reader=response.body.getReader()
       const decoder=new TextDecoder()
       let buffer='', finished=false
@@ -160,7 +165,7 @@ export default function AdvancedPanel({api}:{api:string}){
     <div className="adv-kicker">BACKUPPROOF / GUIDED WINTER EXERCISE</div>
     <h2>When both backup plans fail together.</h2>
     <p>Inspect a fictional hospital's dependencies, trigger a shared failure, and compare affordable responses.</p>
-    <button className="adv-primary" disabled={busy||agentBusy} onClick={()=>void start()}>Start Winter Crisis Demonstration</button>
+    <div className="adv-controls"><label>Forecast city <select value={city} disabled={busy||agentBusy} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label><button className="adv-primary" disabled={busy||agentBusy} onClick={()=>void start(true)}>Start live forecast assessment</button><button disabled={busy||agentBusy} onClick={()=>void start()}>Start Winter Crisis Demonstration</button></div>
     {error&&<p role="alert" className="adv-message">{error}</p>}
     {busy&&<p role="status">Computing the planning model…</p>}
     {input&&<>
@@ -172,7 +177,7 @@ export default function AdvancedPanel({api}:{api:string}){
         <button disabled={busy||agentBusy} onClick={()=>void update()}>Recalculate</button>
       </div>
       <p className="adv-source">Signal source: {source}. Hospital inputs are fictional unless independently verified.</p>
-      {step===0&&<><p>A shared transport corridor can become unavailable while independent resources remain accessible.</p><label>Forecast city <select value={city} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label> <button disabled={busy||agentBusy} onClick={()=>void update(true)}>Use 72-hour forecast</button> <button disabled={busy||agentBusy} onClick={()=>void update(false,true)}>Replay documented 2024 fog</button><p>Forecast mode removes the scripted road outage and applies transparent, unvalidated weather rules.</p><p><a href="https://lucknow.nic.in/public-utility-category/hospitals/" target="_blank" rel="noreferrer">Official Lucknow hospital directory</a> · <a href="https://dgmh.up.gov.in/" target="_blank" rel="noreferrer">UP medical reports (regional OPD context)</a>. No actual backup contracts or facility capacities inferred.</p></>}
+      {step===0&&<><p>A shared transport corridor can become unavailable while independent resources remain accessible.</p><label>Forecast city <select value={city} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label> <button disabled={busy||agentBusy} onClick={()=>void update(true)}>Use 72-hour forecast</button> <button disabled={busy||agentBusy} onClick={()=>void update(false,true)}>Replay documented 2024 fog</button><p>Forecast assessment uses retrieved weather inputs and explicit planning rules; manual outages are separate stress scenarios.</p><p><a href="https://lucknow.nic.in/public-utility-category/hospitals/" target="_blank" rel="noreferrer">Official Lucknow hospital directory</a> · <a href="https://dgmh.up.gov.in/" target="_blank" rel="noreferrer">UP medical reports (regional OPD context)</a>. No actual backup contracts or facility capacities inferred.</p></>}
       {step===1&&result&&<><label>Hour {hour}<input type="range" min={0} max={71} value={hour} onChange={e=>setHour(Number(e.target.value))}/></label>
       <DependencyPlot nodes={input.plan.nodes} availability={result.baseline.timeline[hour]?.availability??{}}/>
       <div className="adv-controls"><label>Resource to stress<select value={failureResource} onChange={e=>setFailureResource(e.target.value)}>{input.plan.nodes.filter(n=>n.kind==='resource').map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label><label>Start hour<input type="number" min={0} max={71} value={failureStart} onChange={e=>setFailureStart(Number(e.target.value))}/></label><label>End hour<input type="number" min={1} max={72} value={failureEnd} onChange={e=>setFailureEnd(Number(e.target.value))}/></label><label>Resource availability %<input type="number" min={0} max={100} value={failureAvailability} onChange={e=>setFailureAvailability(Number(e.target.value))}/></label><button disabled={busy||agentBusy} onClick={()=>void changeFailure()}>Inject resource outage</button><button disabled={busy||agentBusy} onClick={()=>void changeFailure(true)}>Clear manual outages</button></div>
@@ -180,7 +185,7 @@ export default function AdvancedPanel({api}:{api:string}){
       <RegionalPlot nodes={input.plan.nodes} availability={result.baseline.timeline[hour]?.availability??{}}/>
       {result.shared.map(s=><p key={s.resource}>Shared resource <b>{s.resource}</b> affects {s.providers.join(', ')}.</p>)}</>}
       {step===2&&result&&<><div className="adv-kpis"><article><small>Demand</small><strong>{result.baseline.demand}</strong></article><article><small>Covered slots</small><strong>{result.baseline.covered}</strong></article><article><small>Coverage</small><strong>{result.baseline.coverage}%</strong></article></div><p>{result.baseline.alerts.length} modeled operating hours below 70% coverage. This is a planning threshold, not an official alert.</p></>}
-      {step===3&&result&&<><p>Deterministic red-team stress case: additional demand +20% and susceptible resource availability −20%.</p><strong>Compound stress baseline: {result.baseline_stress}% coverage.</strong><p>Run the optional genuine Strands agent to audit this exact model. Without it, the results remain deterministic calculations.</p>{PUBLIC_DEMO&&<p>Live AI is private; the deterministic stress case remains interactive.</p>}<button disabled={PUBLIC_DEMO||agentBusy||busy} onClick={()=>void liveAgent()}>{agentBusy?'Executing live agents…':'Run genuine Strands review'}</button>{Object.entries(progress).map(([role,status])=><p key={role} role="status">{role}: {status}</p>)}{agentError&&<p role="alert">{agentError}</p>}{agent&&<pre>{JSON.stringify(agent,null,2)}</pre>}</>}
+      {step===3&&result&&<><p>Deterministic red-team stress case: additional demand +20% and susceptible resource availability −20%.</p><strong>Compound stress baseline: {result.baseline_stress}% coverage.</strong><p>Run the optional genuine Strands agent to audit this exact model. Without it, the results remain deterministic calculations.</p>{PUBLIC_DEMO&&<p>Live local Strands review · one review at a time. Computational results remain available while the AI is busy.</p>}<button disabled={agentBusy||busy} onClick={()=>void liveAgent()}>{agentBusy?'Executing live agents…':'Run genuine Strands review'}</button>{Object.entries(progress).map(([role,status])=><p key={role} role="status">{role}: {status}</p>)}{agentError&&<p role="alert">{agentError}</p>}{agent&&<pre>{JSON.stringify(agent,null,2)}</pre>}</>}
       {step===4&&result&&<><p>CP-SAT selected robust actions: {currency(result.selected.cost)} of {currency(input.budget)}.</p>{input.plan.actions.filter(a=>result.selected.ids.includes(a.id)).map(a=><p key={a.id}><b>{a.label}</b> · {currency(a.cost)} · {a.lead_days} days · removal changes coverage by {result.counterfactuals.find(c=>c.action===a.id)?.coverage_loss_pp} percentage points.</p>)}</>}
       {step===5&&result&&<><div className="adv-kpis"><article><small>Original</small><strong>{result.baseline.coverage}%</strong></article><article><small>Optimized</small><strong>{result.improved.coverage}%</strong></article><article><small>Stressed optimized</small><strong>{result.selected.stress_coverage}%</strong></article></div>
       <h4>Budget / resilience frontier</h4><div className="adv-frontier">{result.frontier.map((c,i)=><div key={i}><span>{currency(c.cost)}</span><meter min={0} max={100} value={c.stress_coverage}/><span>{c.stress_coverage}% stressed · {c.coverage}% nominal</span></div>)}</div></>}
