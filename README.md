@@ -13,7 +13,7 @@ The main branch includes a single workflow: load a fictional hospital plan, insp
 
 See [advanced setup, evidence boundaries and cloud staging notes](docs/advanced_upgrade.md). A portable read-only HTML demo can be generated with python -m scripts.build_judge_demo; verified workflow artifacts and browser screenshots are available from the [GitHub Actions workflow](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml) when its checks pass. The advanced integration passed 133 backend tests, frontend compilation and Chromium checks before merging; the 119 backend and 24 QA results below describe the earlier local baseline.
 
-**Free judge-site hosting:** see [GitHub Pages publishing instructions](docs/judge_site.md). No AWS account or paid AWS resources are required. The static site is a precomputed, synthetic demonstration, not the full live backend.
+**Free judge-site hosting:** see [GitHub Pages publishing instructions](docs/judge_site.md). No AWS account or paid AWS resources are required. The static site is a precomputed, synthetic demonstration, not the full live backend. To share the entire interactive dashboard and actual local APIs without AWS charges, follow [the temporary authenticated full-stack preview instructions](docs/full_site.md).
 
 ## What makes it different
 
