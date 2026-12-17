@@ -63,10 +63,11 @@ export default function AdvancedPanel({api}:{api:string}){
       setInput(next);setDraft(JSON.stringify(plan,null,2));setResult(response);setStep(4)
     }catch(e){setError(String(e))}finally{setBusy(false)}
   }
-  async function start(live=false){
+  async function start(live=false,iphs=false){
     setBusy(true);setError('');setResult(null);setAgent(null);setStep(0);setSource('Illustrative fog scenario');setCandidate(null);setApproved([])
     try{
-      let value:Input=await request('/api/advanced/demo')
+      let value:Input=await request('/api/advanced/demo'+(iphs?'?profile=iphs':''))
+      if(iphs)setSource('IPHS 2022 normative consultation reference; fictional staffing, demand, costs and weather')
       if(live){
         const forecast=await request('/api/advanced/forecast?city='+city)
         value={...value,signals:forecast.signals,failures:[]}
@@ -182,7 +183,7 @@ export default function AdvancedPanel({api}:{api:string}){
     <div className="adv-kicker">BACKUPPROOF / GUIDED WINTER EXERCISE</div>
     <h2>When both backup plans fail together.</h2>
     <p>Inspect a fictional hospital's dependencies, trigger a shared failure, and compare affordable responses.</p>
-    <div className="adv-controls"><label>Forecast city <select value={city} disabled={busy||agentBusy} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label><button className="adv-primary" disabled={busy||agentBusy} onClick={()=>void start(true)}>Start live forecast assessment</button><button disabled={busy||agentBusy} onClick={()=>void start()}>Start Winter Crisis Demonstration</button></div>
+    <div className="adv-controls"><label>Forecast city <select value={city} disabled={busy||agentBusy} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label><button className="adv-primary" disabled={busy||agentBusy} onClick={()=>void start(true)}>Start live forecast assessment</button><button disabled={busy||agentBusy} onClick={()=>void start()}>Start Winter Crisis Demonstration</button><button disabled={busy||agentBusy} onClick={()=>void start(false,true)}>Load IPHS reference OPD scenario</button></div><p><a href="https://nhm.gov.in/images/pdf/guidelines/iphs/iphs-revised-guidlines-2022/01-SDH_DH_IPHS_Guidelines-2022.pdf#page=80" target="_blank" rel="noreferrer">IPHS 2022, printed p. 50</a> · 75 patients/day for a medical officer and 60 for general medicine as published workload norms. Optional consultation-only model, not verified site capacity.</p>
     {error&&<p role="alert" className="adv-message">{error}</p>}
     {busy&&<p role="status">Computing the planning model…</p>}
     {input&&<>
