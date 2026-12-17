@@ -154,6 +154,12 @@ def main():
             page.screenshot(path=str(ART/"hosted-mobile.png"))
             assert not errors,errors
             browser.close()
+        from scripts.verify_burst import burst
+        burst_result=burst(BASE)
+        (ART/"health-burst.json").write_text(json.dumps(burst_result,indent=2))
+        print("HEALTH BURST",json.dumps(burst_result),flush=True)
+        assert burst_result["passed"],burst_result
+
     finally:
         process.terminate()
         try:process.wait(timeout=5)
