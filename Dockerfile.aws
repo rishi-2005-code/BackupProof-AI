@@ -1,0 +1,9 @@
+FROM public.ecr.aws/lambda/python:3.12
+COPY requirements.txt ${LAMBDA_TASK_ROOT}/requirements.txt
+RUN pip install --no-cache-dir -r ${LAMBDA_TASK_ROOT}/requirements.txt mangum==0.19.0 --target ${LAMBDA_TASK_ROOT}
+COPY app.py ${LAMBDA_TASK_ROOT}/
+COPY backend ${LAMBDA_TASK_ROOT}/backend
+COPY scripts ${LAMBDA_TASK_ROOT}/scripts
+COPY data ${LAMBDA_TASK_ROOT}/data
+COPY aws/hosted_handler.py ${LAMBDA_TASK_ROOT}/hosted_handler.py
+CMD ["hosted_handler.handler"]
