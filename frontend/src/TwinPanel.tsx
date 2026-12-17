@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import '@xyflow/react/dist/style.css'
 import './TwinPanel.css'
+import XRayScenario from './PremiumXRay'
 
 type Plan = 'baseline' | 'improved'
 
@@ -180,7 +181,7 @@ export default function TwinPanel({ api }: { api: string }) {
             <Network size={15}/> SIGNATURE INTELLIGENCE
           </div>
           <h2>Shared-Fate X-Ray</h2>
-          <p>Explore overlapping resource commitments.</p>
+          <p>Reveal common failure domains in the 72-hour Lucknow exercise, then compare the separate daily commitment model below.</p>
         </div>
         <div className="plan-switch">
           <button
@@ -198,6 +199,9 @@ export default function TwinPanel({ api }: { api: string }) {
         </div>
       </div>
 
+      <XRayScenario api={api}/>
+      <h3>Daily resource commitments</h3>
+      <p className="graph-hint">Original/improved controls compare the separate commitment graph below; the X-Ray above uses the advanced winter scenario.</p>
       <div className="twin-metrics">
         <div>
           <small>Requested capacity</small>
