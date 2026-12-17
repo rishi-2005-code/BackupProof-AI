@@ -135,6 +135,8 @@ def main():
             page=context.new_page(); page.set_default_timeout(20000)
             page.on('pageerror', lambda error: browser_errors.append(str(error)))
             def panel(id):
+                if page.evaluate('location.hash') != '#'+id:
+                    page.goto(WEB.rstrip('/')+'/#'+id,wait_until='domcontentloaded',timeout=30000)
                 loc=page.locator('#'+id)
                 expect(loc).to_be_visible(); loc.scroll_into_view_if_needed()
                 return loc
