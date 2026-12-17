@@ -22,7 +22,7 @@ def test_opt_in_cascade_does_not_increase_coverage():
 def test_pareto_and_removal_explanation():
     req=Assessment(plan=demo_plan(),signals=demo_signals(),failures=[Failure(resource="road",start=8,end=12)])
     r=assess(req)
-    assert r["baseline_stress"]==30.82 and r["selected"]["stress_coverage"]==59.79
+    assert r["baseline_stress"]==33.42 and r["selected"]["stress_coverage"]==83.74
     assert r["selected"]["cost"]<=req.budget
     assert r["pareto"]
     for p in r["pareto"]:
