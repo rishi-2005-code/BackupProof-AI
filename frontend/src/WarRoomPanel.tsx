@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ShieldAlert, ShieldCheck, Activity, Play, Clock } from 'lucide-react'
 import './WarRoomPanel.css'
+import {Evidence} from './PremiumExperience'
 import LiveStress from './LiveStress'
 
 type Case = { id: string; label: string; coverage: number; requested_slots: number; covered_slots: number }
@@ -58,7 +59,7 @@ export default function WarRoomPanel({api}: {api:string}) {
   }
   return <section id="winter-war-room" className="wr-panel">
     <div className="wr-kicker"><Activity size={17}/> MULTI-AGENT INTELLIGENCE / 09</div>
-    <h2>Winter Crisis War Room</h2><p className="wr-muted">Challenge the plan. Compare defenses. Inspect the evidence.</p>
+    <h2>Winter Crisis War Room</h2><div className="pe-duel"><article><ShieldAlert size={26}/><small>RED TEAM / ATTACK</small><b>Expose shared failure domains</b></article><article><ShieldCheck size={26}/><small>BLUE TEAM / DEFENCE</small><b>Optimize resilient interventions</b></article></div><Evidence kind="model"/><p className="wr-muted">Challenge the plan. Compare defenses. Inspect the evidence.</p>
     <div className="wr-controls">
       <label>Winter scenario<select disabled={!!busy} value={scenario} onChange={e=>{setScenario(e.target.value);reset()}}>{scenarios.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
       <label>Budget (INR)<input disabled={!!busy} type="number" min="0" max="2000000" step="1" value={budget} onChange={e=>{setBudget(e.target.value);reset()}}/></label>
