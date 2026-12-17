@@ -5,16 +5,18 @@ import {Pareto,Evidence} from './PremiumExperience'
 import {BenchmarkPanel} from './WhatIfChat'
 import type {Benchmark} from './WhatIfChat'
 import SpecialistReview from './SpecialistReview'
+import {InputEditor,SensitivityPanel} from './InputCalibration'
+import type {InputEvidence,Sensitivity} from './InputCalibration'
 
 type Node = {id:string; label:string; kind:string; tag:string; slots:number; priority:number; depends_on:string[]; serves:string[];latitude?:number|null;longitude?:number|null}
 type Action = {id:string; label:string; provider:string; extra_slots:number; cost:number; lead_days:number}
-type Plan = {name:string; nodes:Node[]; actions:Action[]}
+type Plan = {name:string; nodes:Node[]; actions:Action[];input_evidence?:InputEvidence[]}
 type Signal = {time:string; visibility_m:number|null; temperature_c:number|null; us_aqi:number|null}
 type Failure = {resource:string; start:number; end:number; availability:number}
 type Input = {plan:Plan; signals:Signal[]; failures:Failure[]; budget:number; prep_days:number}
 type Choice = {cost:number; ids:string[]; coverage:number; stress_coverage:number; lead_days:number}
 type Run = {coverage:number; covered:number; demand:number; alerts:{hour:number;time:string;coverage:number}[]; timeline:{hour:number;availability:Record<string,number>;covered:number;demand:number}[]}
-type Result = {benchmark:Benchmark;baseline:Run; improved:Run; baseline_stress:number; selected:Choice; frontier:Choice[]; pareto:Choice[]; shared:{resource:string;providers:string[]}[]; counterfactuals:{action:string;coverage_loss_pp:number; stress_loss_pp:number; cost:number; stress_pp_per_1000_inr:number|null}[]; limitation:string}
+type Result = {input_sensitivity?:Sensitivity|null;benchmark:Benchmark;baseline:Run; improved:Run; baseline_stress:number; selected:Choice; frontier:Choice[]; pareto:Choice[]; shared:{resource:string;providers:string[]}[]; counterfactuals:{action:string;coverage_loss_pp:number; stress_loss_pp:number; cost:number; stress_pp_per_1000_inr:number|null}[]; limitation:string}
 type Candidate = {nodes:{id:string;label:string}[];edges:{id:string;source:string;target:string;evidence:{page:number;quote:string}[]}[]}
 const currency=(v:number)=>'₹'+v.toLocaleString('en-IN')
 const steps=['Winter disruption','Shared-Fate X-Ray','Capacity loss','Red Team challenge','Blue Team recommendations','Outcome comparison','Export assessment']
@@ -52,10 +54,20 @@ export default function AdvancedPanel({api}:{api:string}){
     setInput(next)
     setResult(await request('/api/advanced/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)}))
   }
-  async function start(live=false){
+  async function applyEvidence(plan:Plan){
+    if(!input)return
+    setBusy(true);setError('');setResult(null);setAgent(null)
+    try{
+      const next={...input,plan}
+      const response:Result=await request('/api/advanced/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)})
+      setInput(next);setDraft(JSON.stringify(plan,null,2));setResult(response);setStep(4)
+    }catch(e){setError(String(e))}finally{setBusy(false)}
+  }
+  async function start(live=false,iphs=false){
     setBusy(true);setError('');setResult(null);setAgent(null);setStep(0);setSource('Illustrative fog scenario');setCandidate(null);setApproved([])
     try{
-      let value:Input=await request('/api/advanced/demo')
+      let value:Input=await request('/api/advanced/demo'+(iphs?'?profile=iphs':''))
+      if(iphs)setSource('IPHS 2022 normative consultation reference; fictional staffing, demand, costs and weather')
       if(live){
         const forecast=await request('/api/advanced/forecast?city='+city)
         value={...value,signals:forecast.signals,failures:[]}
@@ -171,7 +183,7 @@ export default function AdvancedPanel({api}:{api:string}){
     <div className="adv-kicker">BACKUPPROOF / GUIDED WINTER EXERCISE</div>
     <h2>When both backup plans fail together.</h2>
     <p>Inspect a fictional hospital's dependencies, trigger a shared failure, and compare affordable responses.</p>
-    <div className="adv-controls"><label>Forecast city <select value={city} disabled={busy||agentBusy} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label><button className="adv-primary" disabled={busy||agentBusy} onClick={()=>void start(true)}>Start live forecast assessment</button><button disabled={busy||agentBusy} onClick={()=>void start()}>Start Winter Crisis Demonstration</button></div>
+    <div className="adv-controls"><label>Forecast city <select value={city} disabled={busy||agentBusy} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label><button className="adv-primary" disabled={busy||agentBusy} onClick={()=>void start(true)}>Start live forecast assessment</button><button disabled={busy||agentBusy} onClick={()=>void start()}>Start Winter Crisis Demonstration</button><button disabled={busy||agentBusy} onClick={()=>void start(false,true)}>Load IPHS reference OPD scenario</button></div><p><a href="https://nhm.gov.in/images/pdf/guidelines/iphs/iphs-revised-guidlines-2022/01-SDH_DH_IPHS_Guidelines-2022.pdf#page=80" target="_blank" rel="noreferrer">IPHS 2022, printed p. 50</a> · 75 patients/day for a medical officer and 60 for general medicine as published workload norms. Optional consultation-only model, not verified site capacity.</p>
     {error&&<p role="alert" className="adv-message">{error}</p>}
     {busy&&<p role="status">Computing the planning model…</p>}
     {input&&<>
@@ -197,6 +209,10 @@ export default function AdvancedPanel({api}:{api:string}){
       <h4>Cost / worst-case coverage / lead time Pareto frontier</h4><p>Non-dominated portfolios within the preparation window, including those above the current budget. Lead time is the longest parallel action.</p><div className="adv-frontier">{result.pareto?.map((p,i)=><div key={i}><span>{currency(p.cost)} · {p.lead_days} days{p.cost>input.budget?' · above budget':''}</span><meter min={0} max={100} value={p.stress_coverage}/><span>{p.stress_coverage}% stressed · {p.ids.map(id=>input.plan.actions.find(a=>a.id===id)?.label??id).join(', ')||'No actions'}</span></div>)}</div><h4>Budget / resilience frontier</h4><div className="adv-frontier">{result.frontier.map((c,i)=><div key={i}><span>{currency(c.cost)}</span><meter min={0} max={100} value={c.stress_coverage}/><span>{c.stress_coverage}% stressed · {c.coverage}% nominal</span></div>)}</div></>}
       {step===6&&result&&<><p>Export the actual modeled comparison and assumptions from this run.</p><button disabled={busy} onClick={exportResult}>Download assessment JSON</button> <button disabled={busy} onClick={()=>void exportPdf()}>Download executive PDF</button></>}
       <div className="adv-navigation"><button disabled={step===0} onClick={()=>setStep(s=>s-1)}>Previous</button><button disabled={step===6} onClick={()=>setStep(s=>s+1)}>Next step</button></div>
+      {result?.input_sensitivity&&<SensitivityPanel data={result.input_sensitivity}/>}
+      <details><summary>Evidence-based input calibration and uncertainty</summary>
+        <InputEditor key={JSON.stringify(input.plan)} plan={input.plan} onApply={p=>void applyEvidence(p)} disabled={busy||agentBusy}/>
+      </details>
       <details><summary>Customize hospital model or import a reviewed PDF</summary>
         <p>Use a text-based PDF with explicit dependency statements. Approve edges, then confirm roles and capacity values in the editable plan. Never upload identifiable patient records.</p>
         <input type="file" accept="application/pdf" disabled={PUBLIC_DEMO} onChange={e=>setFile(e.target.files?.[0]??null)}/><button disabled={(!file&&!PUBLIC_DEMO)||busy} onClick={()=>void upload()}>{PUBLIC_DEMO?"Extract fictional sample relationships":"Extract candidate relationships"}</button>

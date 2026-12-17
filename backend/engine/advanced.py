@@ -27,10 +27,28 @@ class Action(BaseModel):
     cost: int = Field(ge=0, le=2000000)
     lead_days: int = Field(ge=0, le=90)
 
+class InputEvidence(BaseModel):
+    target: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,48}$")
+    field: Literal["slots","extra_slots","cost","lead_days"]
+    lower: int = Field(ge=0,le=2000000,strict=True)
+    reference: int = Field(ge=0,le=2000000,strict=True)
+    upper: int = Field(ge=0,le=2000000,strict=True)
+    source_type: Literal["assumption","published_reference","site_supplied"] = "assumption"
+    source_reference: str = Field(default="",max_length=160)
+    observation_period: str = Field(default="",max_length=80)
+    @model_validator(mode="after")
+    def validate_range(self):
+        if not self.lower<=self.reference<=self.upper:
+            raise ValueError("Input range must contain its reference")
+        if self.source_type!="assumption" and (not self.source_reference.strip() or not self.observation_period.strip()):
+            raise ValueError("Sourced inputs require a source reference and observation period")
+        return self
+
 class Plan(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     nodes: list[Node] = Field(min_length=2, max_length=40)
     actions: list[Action] = Field(default_factory=list, max_length=5)
+    input_evidence: list[InputEvidence] = Field(default_factory=list,max_length=55)
     @model_validator(mode="after")
     def validate_graph(self):
         nodes = {n.id:n for n in self.nodes}
@@ -62,6 +80,19 @@ class Plan(BaseModel):
             raise ValueError("Duplicate action ID")
         if any(a.provider not in nodes or nodes[a.provider].kind!="provider" for a in self.actions):
             raise ValueError("Actions must reference providers")
+        keys=set()
+        actions={a.id:a for a in self.actions}
+        for row in self.input_evidence:
+            key=(row.target,row.field)
+            if key in keys:raise ValueError("Duplicate input evidence")
+            keys.add(key)
+            obj=nodes.get(row.target) if row.field=="slots" else actions.get(row.target)
+            if obj is None or (row.field=="slots" and obj.kind not in ("service","provider")):
+                raise ValueError("Evidence must reference a capacity, demand or intervention field")
+            limits={"slots":(0,10000),"extra_slots":(1,10000),"cost":(0,2000000),"lead_days":(0,90)}
+            lo,hi=limits[row.field]
+            if row.lower<lo or row.upper>hi or row.reference!=getattr(obj,row.field):
+                raise ValueError("Evidence bounds or reference do not match plan field")
         return self
 
 class Signal(BaseModel):
@@ -114,6 +145,25 @@ def demo_plan():
         Action(id="staffing",label="Add standby staffing capacity",provider="c",extra_slots=25,cost=120000,lead_days=5),
         Action(id="reschedule",label="Reallocate provider A capacity",provider="a",extra_slots=5,cost=0,lead_days=1),
     ])
+
+IPHS_SOURCE="IPHS 2022 SDH/DH, printed p. 50; minimum performance standards"
+
+def iphs_reference_plan():
+    """Separate hypothetical consultation-only plan anchored to published workload norms."""
+    plan=demo_plan().model_dump()
+    plan["name"]="Hypothetical OPD consultation plan (IPHS 2022 reference)"
+    for node in plan["nodes"]:
+        if node["id"]=="a":
+            node.update(label="Hypothetical medical officer",slots=75)
+        elif node["id"]=="b":
+            node.update(label="Hypothetical general medicine specialist",slots=60)
+        elif node["id"]=="diagnostics":
+            node.update(label="General OPD consultations")
+        elif node["id"]=="followup":
+            node.update(label="Routine OPD follow-up consultations")
+    plan["input_evidence"]=[dict(target=target,field="slots",lower=value,reference=value,upper=value,
+        source_type="published_reference",source_reference=IPHS_SOURCE,observation_period="2022 normative reference; not measured") for target,value in (("a",75),("b",60))]
+    return Plan.model_validate(plan)
 
 def demo_signals():
     start=datetime(2026,12,17,0,tzinfo=timezone(timedelta(hours=5,minutes=30)))
@@ -249,6 +299,38 @@ def evaluate(req, chosen=(), stress=False, detail=False):
             "covered":served/scale,"demand":requested/scale,"timeline":rows,"alerts":alerts,
             "services":{k:{field:value/scale for field,value in v.items()} for k,v in service_totals.items()}}
 
+def input_sensitivity(req,selected):
+    """Three deterministic reference/corner scenarios; not a confidence interval or robust optimum."""
+    rows=req.plan.input_evidence
+    if not rows:return None
+    nodes={n.id:n for n in req.plan.nodes}
+    chosen=set(selected["ids"])
+    cases=[]
+    for name in ("conservative","reference","favorable"):
+        plan=req.plan.model_dump()
+        plan["input_evidence"]=[]
+        for row in rows:
+            is_demand=row.field=="slots" and nodes[row.target].kind=="service"
+            adverse_high=is_demand or row.field in ("cost","lead_days")
+            value=row.reference if name=="reference" else (row.upper if (name=="conservative")==adverse_high else row.lower)
+            target=next(x for x in plan["nodes" if row.field=="slots" else "actions"] if x["id"]==row.target)
+            target[row.field]=value
+        # Never evaluate a zero-demand corner or silently activate an infeasible portfolio.
+        if not any(n["kind"]=="service" and n["slots"]>0 for n in plan["nodes"]):
+            cases.append({"case":name,"status":"no_demand","cost":None,"lead_days":None,"stress_coverage":None})
+            continue
+        variant=req.model_copy(update={"plan":Plan.model_validate(plan)})
+        actions=[a for a in variant.plan.actions if a.id in chosen]
+        cost=sum(a.cost for a in actions)
+        lead=max((a.lead_days for a in actions),default=0)
+        feasible=cost<=req.budget and lead<=req.prep_days
+        cases.append({"case":name,"status":"feasible" if feasible else "infeasible","cost":cost,"lead_days":lead,
+                      "stress_coverage":evaluate(variant,chosen,True)["coverage"] if feasible else None})
+    fields=sum(n.kind in ("provider","service") for n in req.plan.nodes)+3*len(req.plan.actions)
+    return {"tracked_fields":len(rows),"total_fields":fields,
+            "source_counts":{s:sum(r.source_type==s for r in rows) for s in ("assumption","published_reference","site_supplied")},
+            "cases":cases,"limitation":"Selected reference portfolio held fixed. Simultaneous directional corners are illustrative, not guaranteed bounds, probabilities, calibrated predictions or independently verified inputs. Untracked fields and weather-to-capacity rules remain assumptions."}
+
 def assess(req):
     eligible=[a for a in req.plan.actions if a.lead_days<=req.prep_days]
     candidates=[]
@@ -326,6 +408,6 @@ def assess(req):
             providers=[p.id for p in req.plan.nodes if p.kind=="provider" and p.id in descendants]
             if len(providers)>1: shared.append({"resource":n.id,"providers":providers})
     return {"baseline":baseline,"improved":improved,"baseline_stress":evaluate(req,stress=True)["coverage"],
-            "selected":best,"benchmark":benchmark,"frontier":sorted(frontier,key=lambda c:(c["cost"],c["coverage"])),
+            "selected":best,"input_sensitivity":input_sensitivity(req,best),"benchmark":benchmark,"frontier":sorted(frontier,key=lambda c:(c["cost"],c["coverage"])),
             "shared":shared,"counterfactuals":explanations,"pareto":sorted(pareto,key=lambda c:(c["cost"],c["lead_days"],-c["stress_coverage"])),"cascade_enabled":req.cascade,"data_type":"synthetic_capacity_model",
             "limitation":"Forecast-to-capacity rules and costs are uncalibrated planning assumptions. Priority is an operational tie-break, not clinical triage. Missing signals do not imply safety."}
