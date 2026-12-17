@@ -22,6 +22,7 @@ import WinterPanel from './WinterPanel'
 import AdvancedPanel from './AdvancedPanel'
 import LiveMonitorPanel from './LiveMonitorPanel'
 import GeographyPanel from './GeographyPanel'
+import HistoricalArchivePanel from './HistoricalArchivePanel'
 
 const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
 const API = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8080'
@@ -114,6 +115,7 @@ function App() {
         <a href="#patient-impact">Patient impact</a>
         <a href="#plan-ingestion">Plan ingestion</a>
         <a href="#assessment-archive">Assessment archive</a>
+        <a href="#historical-archive-data">Historical datasets</a>
         <a href="#historical-intelligence">Historical evidence</a>
         <a href="#executive-report">Executive report</a>
         <a href="#modules"><Network size={19}/> Intelligence modules</a>
@@ -195,6 +197,7 @@ function App() {
 <PatientImpactPanel api={API}/>
 <PlanIngestionPanel api={API}/>
 <ArchivePanel api={API}/>
+<HistoricalArchivePanel api={API}/>
 <HistoricalPanel api={API}/>
 <ExecutiveReportPanel api={API}/>
 

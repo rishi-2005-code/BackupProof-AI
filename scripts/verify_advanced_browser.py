@@ -42,6 +42,12 @@ def main():
                 geo.get_by_label("Geographic city").select_option(city)
                 expect(geo.get_by_role("button",name=name,exact=True)).to_be_visible(timeout=30000)
                 expect(geo.get_by_role("button",name="Compare road corridors")).to_be_enabled(timeout=30000)
+            hist=page.locator("#historical-archive-data")
+            expect(hist.get_by_role("heading",name="Historical environmental evidence")).to_be_visible(timeout=30000)
+            for city in ("delhi","shimla","mumbai","lucknow"):
+                hist.get_by_label("Archive city").select_option(city)
+                expect(hist.get_by_role("table")).to_be_visible(timeout=30000)
+            hist.screenshot(path=str(ART/"historical-healthcare.png"))
             panel=page.locator("#winter-demo")
             panel.get_by_role("button",name="Start Winter Crisis Demonstration").click()
             expect(panel.get_by_role("heading",name="Winter disruption")).to_be_visible(timeout=90000)

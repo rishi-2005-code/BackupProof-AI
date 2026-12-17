@@ -133,3 +133,8 @@ The full preview starts a host-side forecast monitor automatically. See [Step 50
 ## Regional geographic intelligence
 
 Step 51 adds 15 sourced facilities across Lucknow, Delhi, Shimla and Mumbai, an optional OpenStreetMap basemap, real road-network comparisons through OSRM, alternative routes and a transparent geographic route-diversity index. See [data sources and limitations](docs/geographic_intelligence.md). All candidate backup relationships are hypothetical; no AWS purchase is needed.
+
+
+## Historical environmental evidence
+
+Step 52 adds on-demand 72-hour winter archives for all four cities, source-separated ERA5/archived visibility/CAMS inputs, missing-data coverage, CSV/JSON exports, published healthcare statistics and a gated reference-plan replay. See [historical datasets and provenance](docs/historical_datasets.md). No paid AWS services.

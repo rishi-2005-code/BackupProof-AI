@@ -119,3 +119,6 @@ def stop_live_monitor():
 
 from backend.api.geography import router as geography_router
 app.include_router(geography_router)
+
+from backend.api.historical_archive import router as historical_archive_router
+app.include_router(historical_archive_router)
