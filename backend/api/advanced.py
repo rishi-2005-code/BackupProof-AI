@@ -1,13 +1,13 @@
 from fastapi import APIRouter, HTTPException
 from typing import Literal
 import httpx
-from backend.engine.advanced import Assessment, Failure, assess, demo_plan, demo_signals, weather_signals
+from backend.engine.advanced import Assessment, Failure, assess, demo_plan, iphs_reference_plan, demo_signals, weather_signals
 
 router=APIRouter(prefix="/api/advanced",tags=["Advanced planning"])
 
 @router.get("/demo")
-def demo():
-    return Assessment(plan=demo_plan(),signals=demo_signals(),failures=[Failure(resource="road",start=8,end=12)]).model_dump(mode="json")
+def demo(profile: Literal['fictional','iphs']='fictional'):
+    return Assessment(plan=iphs_reference_plan() if profile=='iphs' else demo_plan(),signals=demo_signals(),failures=[Failure(resource="road",start=8,end=12)]).model_dump(mode="json")
 
 @router.get("/forecast")
 def forecast(city: Literal["lucknow","delhi","shimla","mumbai"]="lucknow"):
