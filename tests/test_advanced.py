@@ -50,3 +50,28 @@ def test_api_roundtrip():
     assert len(r.json()["baseline"]["timeline"])==72
     body["signals"].pop()
     assert c.post("/api/advanced/assess",json=body).status_code==422
+
+def test_report():
+    c=TestClient(app)
+    r=c.post("/api/advanced/report",json=c.get("/api/advanced/demo").json())
+    assert r.status_code==200 and r.content.startswith(b"%PDF-")
+
+def test_roles_use_exact_model():
+    from backend.agents.advanced import review
+    def fake(role,prompt,fn):
+        fn()
+        return "completed"
+    r=review(request(budget=40000),runner=fake)
+    assert set(r["tools"])=={"red","blue"}
+    assert r["tools"]["blue"]["selected"]["cost"]<=40000
+
+def test_incomplete_agent_is_rejected():
+    from backend.agents.advanced import review
+    with pytest.raises(RuntimeError):
+        review(request(),runner=lambda *args:"completed")
+
+def test_historical_missing_not_fabricated():
+    r=TestClient(app).get("/api/advanced/historical-fog").json()
+    assert len(r["signals"])==72
+    assert sum(s["visibility_m"] is not None for s in r["signals"])==2
+    assert r["calibrated"] is False

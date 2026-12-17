@@ -48,15 +48,15 @@ export default function AdvancedPanel({api}:{api:string}){
       setResult(await request('/api/advanced/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)}))
     }catch(e){setError(String(e))}finally{setBusy(false)}
   }
-  async function update(forecast=false){
+  async function update(forecast=false,historical=false){
     if(!input)return
     setBusy(true);setError('');setResult(null);setAgent(null)
     try{
       let value=input
-      if(forecast){
-        const data=await request('/api/advanced/forecast?city='+city)
+      if(forecast||historical){
+        const data=await request(historical?'/api/advanced/historical-fog':'/api/advanced/forecast?city='+city)
         value={...input,signals:data.signals,failures:[]}
-        setSource(data.source+' · '+city+' · uncalibrated rules')
+        setSource(data.source+' · '+(historical?'Lucknow historical replay':city)+' · uncalibrated rules')
       }
       await run(value)
     }catch(e){setError(String(e))}finally{setBusy(false)}
@@ -135,13 +135,13 @@ export default function AdvancedPanel({api}:{api:string}){
         <button disabled={busy||agentBusy} onClick={()=>void update()}>Recalculate</button>
       </div>
       <p className="adv-source">Signal source: {source}. Hospital inputs are fictional unless independently verified.</p>
-      {step===0&&<><p>A shared transport corridor can become unavailable while independent resources remain accessible.</p><label>Forecast city <select value={city} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label> <button disabled={busy||agentBusy} onClick={()=>void update(true)}>Use 72-hour forecast</button><p>Forecast mode removes the scripted road outage and applies transparent, unvalidated weather rules.</p></>}
+      {step===0&&<><p>A shared transport corridor can become unavailable while independent resources remain accessible.</p><label>Forecast city <select value={city} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label> <button disabled={busy||agentBusy} onClick={()=>void update(true)}>Use 72-hour forecast</button> <button disabled={busy||agentBusy} onClick={()=>void update(false,true)}>Replay documented 2024 fog</button><p>Forecast mode removes the scripted road outage and applies transparent, unvalidated weather rules.</p></>}
       {step===1&&result&&<><label>Hour {hour}<input type="range" min={0} max={71} value={hour} onChange={e=>setHour(Number(e.target.value))}/></label>
       <div className="adv-nodes">{input.plan.nodes.map(n=><article key={n.id}><small>{n.kind}</small><strong>{n.label}</strong><span>{Math.round((result.baseline.timeline[hour]?.availability[n.id]??0)*100)}% available</span><small>{n.depends_on.length?'Depends on '+n.depends_on.join(', '):'No recorded dependency'}</small></article>)}</div>
       {result.shared.map(s=><p key={s.resource}>Shared resource <b>{s.resource}</b> affects {s.providers.join(', ')}.</p>)}</>}
       {step===2&&result&&<><div className="adv-kpis"><article><small>Demand</small><strong>{result.baseline.demand}</strong></article><article><small>Covered slots</small><strong>{result.baseline.covered}</strong></article><article><small>Coverage</small><strong>{result.baseline.coverage}%</strong></article></div><p>{result.baseline.alerts.length} modeled operating hours below 70% coverage. This is a planning threshold, not an official alert.</p></>}
-      {step===3&&result&&<><p>Deterministic red-team stress case: additional demand +20% and susceptible resource availability −20%.</p><strong>Worst-case comparison input: {result.baseline_stress}% coverage.</strong><p>Run the optional genuine Strands agent to audit this exact model. Without it, the results remain deterministic calculations.</p><button disabled={agentBusy||busy} onClick={()=>void liveAgent()}>{agentBusy?'Executing live agents…':'Run genuine Strands review'}</button>{agentError&&<p role="alert">{agentError}</p>}{agent&&<pre>{JSON.stringify(agent,null,2)}</pre>}</>}
-      {step===4&&result&&<><p>Selected robust actions: {currency(result.selected.cost)} of {currency(input.budget)}.</p>{input.plan.actions.filter(a=>result.selected.ids.includes(a.id)).map(a=><p key={a.id}><b>{a.label}</b> · {currency(a.cost)} · {a.lead_days} days · removal changes coverage by {result.counterfactuals.find(c=>c.action===a.id)?.coverage_loss_pp} percentage points.</p>)}</>}
+      {step===3&&result&&<><p>Deterministic red-team stress case: additional demand +20% and susceptible resource availability −20%.</p><strong>Compound stress baseline: {result.baseline_stress}% coverage.</strong><p>Run the optional genuine Strands agent to audit this exact model. Without it, the results remain deterministic calculations.</p><button disabled={agentBusy||busy} onClick={()=>void liveAgent()}>{agentBusy?'Executing live agents…':'Run genuine Strands review'}</button>{agentError&&<p role="alert">{agentError}</p>}{agent&&<pre>{JSON.stringify(agent,null,2)}</pre>}</>}
+      {step===4&&result&&<><p>CP-SAT selected robust actions: {currency(result.selected.cost)} of {currency(input.budget)}.</p>{input.plan.actions.filter(a=>result.selected.ids.includes(a.id)).map(a=><p key={a.id}><b>{a.label}</b> · {currency(a.cost)} · {a.lead_days} days · removal changes coverage by {result.counterfactuals.find(c=>c.action===a.id)?.coverage_loss_pp} percentage points.</p>)}</>}
       {step===5&&result&&<><div className="adv-kpis"><article><small>Original</small><strong>{result.baseline.coverage}%</strong></article><article><small>Optimized</small><strong>{result.improved.coverage}%</strong></article><article><small>Stressed optimized</small><strong>{result.selected.stress_coverage}%</strong></article></div>
       <h4>Budget / resilience frontier</h4><div className="adv-frontier">{result.frontier.map((c,i)=><div key={i}><span>{currency(c.cost)}</span><meter min={0} max={100} value={c.stress_coverage}/><span>{c.stress_coverage}% stressed · {c.coverage}% nominal</span></div>)}</div></>}
       {step===6&&result&&<><p>Export the actual modeled comparison and assumptions from this run.</p><button disabled={busy} onClick={exportResult}>Download assessment JSON</button> <button disabled={busy} onClick={()=>void exportPdf()}>Download executive PDF</button></>}

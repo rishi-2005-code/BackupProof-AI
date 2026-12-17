@@ -212,7 +212,21 @@ def assess(req):
             severe=evaluate(req,ids,True)
             candidates.append({"cost":cost,"ids":list(ids),"coverage":normal["coverage"],"stress_coverage":severe["coverage"]})
     feasible=[c for c in candidates if c["cost"]<=req.budget]
-    best=max(feasible,key=lambda c:(c["stress_coverage"],c["coverage"],-c["cost"]))
+    # CP-SAT selects one pre-evaluated feasible intervention portfolio.
+    from ortools.sat.python import cp_model
+    model=cp_model.CpModel()
+    flags=[model.NewBoolVar(f"portfolio_{i}") for i in range(len(feasible))]
+    model.AddExactlyOne(flags)
+    # Lexicographic objective: stress coverage, nominal coverage, then lower cost.
+    cost_weight=2000001
+    model.Maximize(sum((round(c["stress_coverage"]*100)*10001*cost_weight+
+                        round(c["coverage"]*100)*cost_weight-c["cost"])*x
+                       for c,x in zip(feasible,flags)))
+    solver=cp_model.CpSolver()
+    solver.parameters.num_search_workers=1
+    if solver.Solve(model)!=cp_model.OPTIMAL:
+        raise RuntimeError("Portfolio optimization failed")
+    best=next(c for c,x in zip(feasible,flags) if solver.Value(x))
     frontier=[c for c in candidates if not any(d["cost"]<=c["cost"] and d["coverage"]>=c["coverage"] and d["stress_coverage"]>=c["stress_coverage"] and
         (d["cost"]<c["cost"] or d["coverage"]>c["coverage"] or d["stress_coverage"]>c["stress_coverage"]) for d in candidates)]
     baseline=evaluate(req,detail=True)
@@ -220,9 +234,12 @@ def assess(req):
     explanations=[{"action":a,"coverage_loss_pp":round(improved["coverage"]-evaluate(req,[x for x in best["ids"] if x!=a])["coverage"],2)}
                   for a in best["ids"]]
     shared=[]
+    dependency_graph=nx.DiGraph()
+    dependency_graph.add_nodes_from(n.id for n in req.plan.nodes)
+    dependency_graph.add_edges_from((d,n.id) for n in req.plan.nodes for d in n.depends_on)
     for n in req.plan.nodes:
         if n.kind=="resource":
-            descendants=nx.descendants(nx.DiGraph([(d,k.id) for k in req.plan.nodes for d in k.depends_on]+[(n.id,n.id)]),n.id)
+            descendants=nx.descendants(dependency_graph,n.id)
             providers=[p.id for p in req.plan.nodes if p.kind=="provider" and p.id in descendants]
             if len(providers)>1: shared.append({"resource":n.id,"providers":providers})
     return {"baseline":baseline,"improved":improved,"baseline_stress":evaluate(req,stress=True)["coverage"],

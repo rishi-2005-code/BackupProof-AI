@@ -73,3 +73,16 @@ def agent_review(body: Assessment):
         return review(body)
     except Exception:
         raise HTTPException(503,"Live Strands review unavailable. Deterministic assessment remains available.")
+
+@router.get("/historical-fog")
+def historical_fog():
+    from datetime import datetime,timedelta,timezone
+    from backend.engine.advanced import Signal
+    from backend.engine.historical_events import EVENTS
+    start=datetime(2024,1,14,tzinfo=timezone(timedelta(hours=5,minutes=30)))
+    # The two half-hour observations are assigned to the containing hourly bins.
+    # Unobserved hours are unknown, not fabricated observations.
+    rows=[Signal(time=start+timedelta(hours=h),visibility_m={5:50,8:25}.get(h)) for h in range(72)]
+    return {"signals":[s.model_dump(mode="json") for s in rows],
+            "source":"IMD observations 14 Jan 2024; 2 observed bins, 70 unknown; missing inputs use neutral planning assumptions",
+            "event":EVENTS["lucknow_fog_2024"],"calibrated":False}
