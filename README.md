@@ -24,6 +24,10 @@ Winter fog, pollution and seasonal demand can disrupt outpatient service deliver
 
 **One-command demo:** `make demo` (Python 3.12 and Node). See [AWS deployment runbook](docs/aws_hosted.md) for optional actual cloud deployment; not yet deployed. CI captures the captioned video and screenshots in `advanced-browser-evidence/judge-recording/` after successful browser checks on pull requests or manual runs. No video is claimed until the artifact exists.
 
+## Premium judge experience
+
+[Final pitch, Q&A and release checklist](docs/final_judge_release.md). Explore the command centre, synchronized historical charts, cascade playback, interactive Pareto inspector and guided judge path. All graphical values come from the solver or returned datasets; published input, model output and planning assumptions are distinguished. External feedback is still pending. No paid AWS deployment.
+
 ## Try the full application
 
 **[🚀 Open BackupProof AI — live Vercel dashboard](https://backup-proof-ai.vercel.app/)**
