@@ -142,6 +142,25 @@ def main():
             frontier.get_by_role("button",name="Inspect recommended plan").click()
             expect(frontier.get_by_text("Recommended portfolio",exact=True)).to_be_visible()
             frontier.screenshot(path=str(ART/"premium-pareto.png"))
+            page.goto(BASE+"#assurance-validation",wait_until="domcontentloaded")
+            assurance=page.locator("#assurance-validation")
+            assurance.get_by_role("button",name="Real-world pilot evidence").click()
+            pilot=assurance.get_by_role("region",name="Real-world evidence and pilot measurement")
+            expect(pilot.get_by_text("9.2%",exact=True)).to_be_visible()
+            expect(pilot.get_by_role("button",name="Evaluate observed pilot change")).to_be_disabled()
+            # Synthetic test rows verify arithmetic only, never submitted as real reviewer evidence.
+            from datetime import date
+            lines=["day,phase,requested,completed,disruption_minutes"]
+            for i in range(14):
+                lines.append(f"{date(2025,1,1)+timedelta(days=i)},{'before' if i<7 else 'after'},100,{80 if i<7 else 90},{60 if i<7 else 30}")
+            pilot.get_by_label("Pilot aggregate CSV").fill("\n".join(lines))
+            pilot.get_by_role("checkbox").check()
+            pilot.get_by_role("button",name="Evaluate observed pilot change").click()
+            expect(pilot.get_by_text("10.00 pp",exact=True)).to_be_visible()
+            expect(pilot.get_by_text("Self-reported aggregate before/after association only.",exact=False)).to_be_visible()
+            with page.expect_download() as export:
+                pilot.get_by_role("button",name="Download pilot summary").click()
+            assert json.loads(export.value.path().read_text())["status"]=="self_reported_not_independently_verified"
             page.set_viewport_size({"width":390,"height":844})
             page.goto(BASE+"#shared-fate",wait_until="domcontentloaded")
             xray=page.get_by_role("region",name="Interactive dependency X-Ray")
