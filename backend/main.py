@@ -128,3 +128,6 @@ app.include_router(scientific_evaluation_router)
 
 from backend.api.regional_network import router as regional_network_router
 app.include_router(regional_network_router)
+
+from backend.api.assurance import router as assurance_router
+app.include_router(assurance_router)

@@ -24,7 +24,7 @@ PUBLIC_GET = frozenset({"/api/health","/api/hospital","/api/twin","/api/independ
     "/api/tabletop","/api/patient-impact","/api/historical-events","/api/executive-report",
     "/api/advanced/demo","/api/advanced/forecast","/api/advanced/regional-context",
     "/api/advanced/historical-fog","/api/public/sample-plan","/api/live/monitor","/api/geo/facilities","/api/geo/compare","/api/archive-data/catalog","/api/archive-data/window","/api/evaluation/benchmark"})
-PUBLIC_POST = frozenset({"/api/advanced/assess","/api/advanced/report","/api/advanced/agent/stream","/api/advanced/specialists","/api/regional/optimize"})
+PUBLIC_POST = frozenset({"/api/advanced/assess","/api/advanced/report","/api/advanced/agent/stream","/api/advanced/specialists","/api/regional/optimize","/api/assurance/equity","/api/assurance/aggregate"})
 
 
 class DemoGuard:

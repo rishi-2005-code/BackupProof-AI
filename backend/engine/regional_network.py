@@ -35,7 +35,7 @@ SCENARIOS={
 EDGE_COST={("A","B"):1,("B","A"):1,("A","C"):3,("C","A"):3,("B","C"):2,("C","B"):2}
 LIMITATION="All capacity, dependencies, compatibility, disruption factors and transfer corridors are fictional planning assumptions. No actual referrals, patient routing, hospital capacity or agreements are verified."
 
-def allocate_day(req,scenario,day,chosen=()):
+def allocate_day(req,scenario,day,chosen=(),equitable=False):
     road,staff,grid,quota,surge=SCENARIOS[scenario][day]
     resources={"shared_road":road,"staff_pool":min(staff,road),"grid":grid,"independent":100}
     demand={k:(v["demand"]*(surge+req.demand_surge)+99)//100 for k,v in FACILITIES.items()}
@@ -60,6 +60,24 @@ def allocate_day(req,scenario,day,chosen=()):
     for (a,b),cost in EDGE_COST.items():
         graph.add_edge("origin_"+a,"dest_"+b,capacity=deficit[a],weight=cost)
     flow=nx.max_flow_min_cost(graph,"source","sink")
+    if equitable:
+        # Keep the exact maximum throughput, then maximize the minimum origin
+        # coverage (basis points). Local allocations remain reserved.
+        from ortools.sat.python import cp_model
+        m=cp_model.CpModel()
+        x={(a,b):m.NewIntVar(0,min(deficit[a],spare[b]),f"x_{a}_{b}") for a,b in EDGE_COST}
+        m.Add(sum(x.values())==flow["source"]["gate"])
+        floor=m.NewIntVar(0,10000,"minimum_coverage_bp")
+        for k in FACILITIES:
+            out=sum(v for (a,b),v in x.items() if a==k)
+            inc=sum(v for (a,b),v in x.items() if b==k)
+            m.Add(out<=deficit[k]);m.Add(inc<=spare[k])
+            m.Add(10000*(local[k]+out)>=floor*demand[k])
+        m.Maximize(floor*10000-sum(EDGE_COST[k]*v for k,v in x.items()))
+        solver=cp_model.CpSolver()
+        solver.parameters.num_search_workers=1
+        if solver.Solve(m)!=cp_model.OPTIMAL:raise RuntimeError("Equity allocation not proven optimal")
+        for (a,b),v in x.items():flow["origin_"+a]["dest_"+b]=solver.Value(v)
     transfers=[]
     outgoing={k:0 for k in FACILITIES};incoming=outgoing.copy()
     for (a,b),cost in EDGE_COST.items():
@@ -73,8 +91,8 @@ def allocate_day(req,scenario,day,chosen=()):
     return {"day":day+1,"demand":total,"covered":served,"uncovered":total-served,"coverage":round(100*served/total,2),
             "resources":resources,"transfer_limit":transfer_limit,"transferred":sum(outgoing.values()),"facilities":rows,"transfers":transfers}
 
-def simulate(req,scenario,chosen=()):
-    days=[allocate_day(req,scenario,d,chosen) for d in range(3)]
+def simulate(req,scenario,chosen=(),equitable=False):
+    days=[allocate_day(req,scenario,d,chosen,equitable) for d in range(3)]
     total=sum(d["demand"] for d in days);covered=sum(d["covered"] for d in days)
     return {"scenario":scenario,"coverage":round(100*covered/total,2),"demand":total,"covered":covered,"uncovered":total-covered,
             "transferred":sum(d["transferred"] for d in days),"days":days}

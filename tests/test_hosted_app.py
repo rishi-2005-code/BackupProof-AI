@@ -12,6 +12,8 @@ def test_hosted_dashboard_and_safe_routes(tmp_path,monkeypatch):
         assert c.get("/api/geo/facilities?city=delhi").status_code==200
         regional=c.post("/api/regional/optimize",json={"city":"delhi","scenario":"compound"})
         assert regional.status_code==200 and regional.json()["optimized_worst"]>=regional.json()["baseline_worst"]
+        audit=c.post("/api/assurance/equity",json={"scenario":"compound"})
+        assert audit.status_code==200 and audit.json()["throughput_preserved"]
         assert c.get("/api/public/sample-plan").status_code==200
         req=c.get("/api/advanced/demo").json()
         assert c.post("/api/advanced/assess",json=req).status_code==200

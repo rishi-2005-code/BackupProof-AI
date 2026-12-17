@@ -164,3 +164,8 @@ Step 57 adds production-mode React/ASGI integration checks and a manually trigge
 ## Workspace navigation
 
 The dashboard uses six grouped workspaces with dedicated module views, deep-link-compatible hash navigation and browser Back/Forward support. Only the active module mounts, so unrelated tools do not poll the backend. Unsaved in-memory scenario inputs reset when leaving a module; existing download and archive functions are preserved. Browser-local predictive alert history persists.
+
+
+## Equity and operational assurance
+
+The Validation & equity workspace compares fixed-throughput max-min allocation, modeled appointment-hours and control evidence; evaluates supplied aggregate historical outcomes on a held-out period against an earlier-coverage baseline; and provides a consent-based administrator feedback export. No real hospital outcome data or completed external reviews are bundled. See [assurance methodology](docs/assurance.md).

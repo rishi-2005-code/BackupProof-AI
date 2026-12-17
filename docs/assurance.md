@@ -1,0 +1,9 @@
+# Equity and operational assurance
+
+The equity solver keeps the existing regional intervention portfolio and maximum daily transfer throughput fixed, then maximizes the minimum origin-level coverage in integer basis points, followed by minimizing fictional transfer costs. It reserves local appointments first. This is facility-origin fairness only; demographic accessibility, individual needs and clinical suitability are not inferred. The dashboard reports daily minimum coverage, maximum daily disparity and modeled appointment-hours (slots × assumed duration). Control statuses distinguish computational constraints from external verification. This is not a legal or regulatory certification.
+
+The outcome validation endpoint accepts authorized, non-identifiable daily aggregates only: day, requested, covered, predicted_covered. No real records are shipped. At least three earlier and three held-out days and unique dates are required. It evaluates supplied predictions against supplied outcomes and compares with the demand-weighted earlier coverage baseline; MAE/RMSE/bias are daily coverage percentage points. It does not fit a model, authenticate data, or prove prediction timing. The existing environmental archive evaluation remains separate. Actual matched outcomes and independent review are still required.
+
+The administrator form collects consent, role, self-reported checks, three ratings and non-identifying feedback, with local JSON export only. No fabricated reviews, automatic sign-off, central storage or paid AWS resources. Reviewers must be genuine and authorized. Do not upload confidential or patient-identifiable information. Public endpoints are bounded and subject to existing guard controls.
+
+Tests cover fixed throughput, daily coverage floor, capacity conservation, appointment-hours, held-out metric computation, invalid fields and hosted access. Production and real-world validation remain separate.

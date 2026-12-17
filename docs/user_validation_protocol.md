@@ -18,3 +18,6 @@ For empirical calibration, obtain non-identifiable daily aggregate requested slo
 1:25–1:55 — show the approved document workflow and genuine Strands tool milestones (record separately if slow, clearly label the run).
 1:55–2:20 — export the report, show historical and official source context and distinguish modeled from measured outcomes.
 2:20–2:40 — show AWS local integration evidence, repository checks, and describe what is not deployed or validated.
+
+
+The Validation & equity workspace now supports the administrator review form and local JSON export. Reviewers must provide their own feedback and consent; exported records are self-reported and do not establish independently verified approval. The aggregate validation tab accepts only four daily fields and evaluates supplied predictions; provenance and authorization must be confirmed outside the tool.
