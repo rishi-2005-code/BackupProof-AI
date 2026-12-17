@@ -146,6 +146,25 @@ def demo_plan():
         Action(id="reschedule",label="Reallocate provider A capacity",provider="a",extra_slots=5,cost=0,lead_days=1),
     ])
 
+IPHS_SOURCE="IPHS 2022 SDH/DH, printed p. 50; minimum performance standards"
+
+def iphs_reference_plan():
+    """Separate hypothetical consultation-only plan anchored to published workload norms."""
+    plan=demo_plan().model_dump()
+    plan["name"]="Hypothetical OPD consultation plan (IPHS 2022 reference)"
+    for node in plan["nodes"]:
+        if node["id"]=="a":
+            node.update(label="Hypothetical medical officer",slots=75)
+        elif node["id"]=="b":
+            node.update(label="Hypothetical general medicine specialist",slots=60)
+        elif node["id"]=="diagnostics":
+            node.update(label="General OPD consultations")
+        elif node["id"]=="followup":
+            node.update(label="Routine OPD follow-up consultations")
+    plan["input_evidence"]=[dict(target=target,field="slots",lower=value,reference=value,upper=value,
+        source_type="published_reference",source_reference=IPHS_SOURCE,observation_period="2022 normative reference; not measured") for target,value in (("a",75),("b",60))]
+    return Plan.model_validate(plan)
+
 def demo_signals():
     start=datetime(2026,12,17,0,tzinfo=timezone(timedelta(hours=5,minutes=30)))
     return [Signal(time=start+timedelta(hours=h),visibility_m=50 if 6<=h%24<13 else 1500,
