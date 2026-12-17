@@ -26,6 +26,7 @@ import RegionalNetworkPanel from './RegionalNetworkPanel'
 import HistoricalArchivePanel from './HistoricalArchivePanel'
 import ScientificEvaluationPanel from './ScientificEvaluationPanel'
 import AssurancePanel from './AssurancePanel'
+import JudgeProof from './JudgeProof'
 
 const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
 const HOSTED = import.meta.env.VITE_HOSTED_DEMO === 'true'
@@ -44,7 +45,7 @@ interface HospitalData {
 }
 
 const groups = [
- {title:'Overview',icon:LayoutDashboard,items:[{id:'overview',label:'Overview',description:'Command centre and quick access'},{id:'modules',label:'Module directory',description:'Browse all intelligence tools'}]},
+ {title:'Overview',icon:LayoutDashboard,items:[{id:'overview',label:'Overview',description:'Command centre and quick access'},{id:'judge-proof',label:'Judge demonstration',description:'Prove shared failure and inspect real tool evidence'},{id:'modules',label:'Module directory',description:'Browse all intelligence tools'}]},
  {title:'Monitoring',icon:Activity,items:[{id:'live-monitor',label:'Live monitor',description:'72-hour resilience outlook'},{id:'predictive-alerts',label:'Predictive alerts',description:'Risk windows and alert history'},{id:'winter',label:'Weather & air quality',description:'Environmental intelligence'}]},
  {title:'Regional intelligence',icon:Map,items:[{id:'geo-intelligence',label:'Geography',description:'Facility locations and road corridors'},{id:'regional-network',label:'Hospital network',description:'Regional capacity and shared resources'}]},
  {title:'Resilience planning',icon:ShieldCheck,items:[{id:'winter-demo',label:'Guided crisis demo',description:'Seven-stage winter scenario'},{id:'shared-fate',label:'Shared-Fate X-Ray',description:'Dependency graph'},{id:'independence',label:'Independence score',description:'Measure backup independence'},{id:'simulation',label:'Simulator',description:'Service continuity scenarios'},{id:'monte-carlo',label:'Monte Carlo',description:'Uncertainty analysis'},{id:'decision-intelligence',label:'Decision intelligence',description:'Sensitivity and plan versus reality'},{id:'budget-optimizer',label:'Budget optimizer',description:'Affordable interventions'}]},
@@ -141,6 +142,7 @@ function App() {
             <div className="eyebrow"><Snowflake size={15}/> WINTER RESILIENCE INTELLIGENCE</div>
             <h1>Prepared for<br/><em>the unexpected.</em></h1>
             <p>Because redundancy without independence is an illusion of safety.</p>
+            <a className="quick-link" href="#judge-proof"><strong>Run the judge demonstration</strong><ArrowUpRight size={16}/></a>
             <div className="facility">{hospital?.name ?? 'Facility unavailable'} · {hospital?.city ?? 'India'}{HOSTED?' · Hosted research workspace':''}</div>
           </div>
           <Snowflake className="hero-snow" size={210}/>
@@ -179,6 +181,7 @@ function App() {
         </>}
         {route!=='overview'&&error&&<div className="error" role="alert">{error}</div>}
         {route==='modules'&&<section className="module-directory">{groups.slice(1).map(g=><div key={g.title}><h2>{g.title}</h2><div className="modules">{g.items.map(t=><a href={'#'+t.id} className="module" key={t.id}><div className="module-top"><g.icon size={23}/><ArrowUpRight size={15}/></div><h3>{t.label}</h3><p>{t.description}</p></a>)}</div></div>)}</section>}
+        {route==='judge-proof'&&<JudgeProof api={API}/>}
         {route==='live-monitor'&&<LiveMonitorPanel api={API}/>}
         {route==='predictive-alerts'&&<LiveMonitorPanel api={API} alertsOnly/>}
         {route==='winter'&&<WinterPanel api={API}/>}
