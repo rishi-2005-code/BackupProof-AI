@@ -1,0 +1,63 @@
+"""Test the production-mode build with the hosted ASGI app on loopback."""
+import subprocess,sys,time
+from pathlib import Path
+import httpx
+from playwright.sync_api import sync_playwright,expect
+from scripts.verify_hosted_release import verify
+import json
+
+ROOT=Path(__file__).resolve().parents[1]
+ART=ROOT/"artifacts"
+BASE="http://127.0.0.1:8091"
+
+def main():
+    ART.mkdir(exist_ok=True)
+    process=subprocess.Popen([sys.executable,"-m","uvicorn","app:app","--host","127.0.0.1","--port","8091"],cwd=ROOT)
+    try:
+        for i in range(120):
+            try:
+                if httpx.get(BASE+"/api/health",timeout=2).status_code==200:break
+            except httpx.HTTPError:pass
+            time.sleep(.5)
+        else:raise RuntimeError("Hosted app startup failed")
+        result=verify(BASE)
+        (ART/"hosted-release.json").write_text(json.dumps(result,indent=2))
+        assert result["failed"]==0,result
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch()
+            page=browser.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            # Keep external feeds out of this deterministic integration test; real API smoke is separate.
+            page.route("**/api/live/monitor?*",lambda route:route.fulfill(status=503,content_type="application/json",body='{"detail":"External forecast intentionally excluded from local release test"}'))
+            page.goto(BASE,wait_until="domcontentloaded")
+            expect(page.locator("#predictive-alerts").get_by_role("heading",name="Predictive alert intelligence")).to_be_visible(timeout=30000)
+            region=page.locator("#regional-network")
+            region.get_by_role("button",name="Run regional network optimization").click()
+            expect(region.get_by_role("heading",name="Three-day allocation")).to_be_visible(timeout=60000)
+            with page.expect_download(timeout=30000) as d:
+                region.get_by_role("button",name="Download regional assessment JSON").click()
+            assert json.loads(d.value.path().read_text())["city"]=="lucknow"
+            panel=page.locator("#winter-demo")
+            panel.get_by_role("button",name="Start Winter Crisis Demonstration").click()
+            expect(panel.get_by_role("heading",name="Winter disruption")).to_be_visible(timeout=90000)
+            panel.get_by_role("button",name="4. Red Team challenge").click()
+            expect(panel.get_by_role("button",name="Run genuine Strands review")).to_be_disabled()
+            panel.get_by_role("button",name="Run five specialist tools").click()
+            expect(panel.get_by_text("5 specialist tools completed",exact=False)).to_be_visible(timeout=90000)
+            page.screenshot(path=str(ART/"hosted-specialists.png"))
+            panel.get_by_role("button",name="7. Export assessment").click()
+            with page.expect_download(timeout=90000) as d:
+                panel.get_by_role("button",name="Download executive PDF").click()
+            assert d.value.path().read_bytes().startswith(b"%PDF-")
+            page.set_viewport_size({"width":390,"height":844})
+            page.goto(BASE+"#regional-network",wait_until="domcontentloaded")
+            expect(page.locator("#regional-network").get_by_role("heading",name="Multi-hospital regional intelligence")).to_be_visible(timeout=30000)
+            page.screenshot(path=str(ART/"hosted-mobile.png"))
+            assert not errors,errors
+            browser.close()
+    finally:
+        process.terminate()
+        try:process.wait(timeout=5)
+        except subprocess.TimeoutExpired:process.kill();process.wait()
+if __name__=="__main__":main()

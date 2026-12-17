@@ -154,3 +154,8 @@ Step 55 adds a hosted five-specialist AWS Strands SDK direct-tool review with so
 ## Regional hospital network
 
 Step 56 adds fictional three-hospital shared-resource cascades, bounded appointment redistribution, robust regional portfolio selection and separate public geographic context for four cities. See [regional network methodology](docs/regional_network.md). No real referrals or validated hospital capacities.
+
+
+## Release verification
+
+Step 57 adds production-mode React/ASGI integration checks and a manually triggered public production smoke test. See [release validation](docs/release_validation.md). External forecast availability is reported separately; no test results are invented.

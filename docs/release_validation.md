@@ -1,0 +1,7 @@
+# Step 57 — final integration and release validation
+
+The existing three CI jobs remain. The browser job now builds the exact hosted Vite configuration, launches the hosted ASGI app on loopback, verifies static entry assets and real API calls, then uses Chromium on the production-mode bundle. It checks specialist execution, local-only agent denial, regional allocation, JSON and PDF downloads and a mobile viewport screenshot. The loopback test is not a Vercel CDN or external network test.
+
+Run the separate **Production smoke verification** workflow manually after the latest deployment is Ready. It uses the public Vercel URL, no credentials, fictional demo input and no cloud resource provisioning. It checks HTML/JS/CSS, health, solver, five Strands tools, real PDF, sample parsing, four-city network and directory endpoints, public restrictions and invalid/cross-origin inputs. Live forecasts are optional external checks; a failure is marked unverified rather than silently counted as pass. No scheduled polling or paid AWS API is enabled. A workflow may consume GitHub Actions and Vercel free quotas.
+
+Download the JSON report artifact for exact counts and observations. A passing local integration test is not proof of public availability. Verify deployment commit, production smoke results, geographic routes and archive/evaluation retrieval separately. Real clinical or administrative validation remains outside these checks. No clinical claims or real patient records.
