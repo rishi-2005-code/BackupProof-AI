@@ -87,6 +87,7 @@ class Assessment(BaseModel):
     prep_days: int = Field(default=14, ge=0, le=90)
     signals: list[Signal] = Field(min_length=72, max_length=72)
     failures: list[Failure] = Field(default_factory=list, max_length=20)
+    cascade: bool = False
     @model_validator(mode="after")
     def validate_inputs(self):
         for i,s in enumerate(self.signals):
@@ -150,6 +151,42 @@ def risk(s,tag,stress=False):
         a=1.
     return a * (.8 if stress and tag in ("transport","staff","power") else 1.)
 
+def cascade_capacity(capacities, providers, service_demand, nominal, threshold=1.10, derating=.75):
+    """Bounded per-hour overload model, not empirically calibrated.
+    Normal demand is split by nominal provider share, then displaced load is
+    reassigned to available alternatives proportional to remaining capacity.
+    A provider receiving >110% of available capacity derates once by 25%.
+    """
+    caps=dict(capacities)
+    overloaded=set()
+    history=[]
+    for wave in range(len(caps)+1):
+        offered={k:0.0 for k in caps}
+        for sid,need in service_demand.items():
+            peers=[k for k in caps if sid in providers[k]]
+            total=sum(nominal[k] for k in peers)
+            if not total:continue
+            for k in peers:offered[k]+=need*nominal[k]/total
+        # Reassign the unmet share from unavailable or saturated providers
+        # to other providers of the same service (no unlinked referrals).
+        for sid,need in service_demand.items():
+            peers=[k for k in caps if sid in providers[k]]
+            total=sum(nominal[k] for k in peers)
+            if not total:continue
+            displaced=sum((need*nominal[k]/total)*max(0,1-caps[k]/offered[k]) for k in peers if offered[k]>0)
+            survivors=[k for k in peers if caps[k]>0 and offered[k]<caps[k]]
+            total_spare=sum(caps[k]-offered[k] for k in survivors)
+            if total_spare:
+                for k in survivors:offered[k]+=displaced*(caps[k]-offered[k])/total_spare
+        hit=[k for k in caps if k not in overloaded and caps[k]>0 and offered[k]>threshold*caps[k]]
+        if not hit:break
+        for k in hit:
+            before=caps[k]
+            caps[k]=round(before*derating)
+            overloaded.add(k)
+            history.append({"wave":wave+1,"provider":k,"offered":round(offered[k]/100,2),"capacity_before":before/100,"capacity_after":caps[k]/100})
+    return caps,history
+
 def evaluate(req, chosen=(), stress=False, detail=False):
     nodes={n.id:n for n in req.plan.nodes}
     graph=nx.DiGraph()
@@ -179,9 +216,16 @@ def evaluate(req, chosen=(), stress=False, detail=False):
         sink=("sink",)
         flow.add_nodes_from([source,sink])
         demand=0
+        provider_nodes=[n for n in nodes.values() if n.kind=="provider"]
+        capacities={n.id:round(scale*(n.slots+extra[n.id])*availability[n.id]/8) if active else 0 for n in provider_nodes}
+        events=[]
+        if req.cascade and active:
+            capacities,events=cascade_capacity(capacities,{n.id:n.serves for n in provider_nodes},
+                {n.id:round(scale*n.slots*surge/8) for n in nodes.values() if n.kind=="service"},
+                {n.id:n.slots+extra[n.id] for n in provider_nodes})
         for n in nodes.values():
             if n.kind=="provider":
-                cap=round(scale*(n.slots+extra[n.id])*availability[n.id]/8) if active else 0
+                cap=capacities[n.id]
                 flow.add_edge(source,n.id,capacity=cap,weight=0)
                 for dest in n.serves:
                     flow.add_edge(n.id,dest,capacity=cap,weight=0)
@@ -198,7 +242,7 @@ def evaluate(req, chosen=(), stress=False, detail=False):
         served+=covered
         if detail:
             rows.append({"hour":h,"time":s.time.isoformat(),"demand":demand/scale,"covered":covered/scale,
-                         "availability":availability})
+                         "availability":availability,"cascade_events":events})
             if active and demand and covered/demand<.7:
                 alerts.append({"hour":h,"time":s.time.isoformat(),"coverage":round(100*covered/demand,2)})
     return {"coverage":round(100*served/requested,2) if requested else 0,
@@ -214,7 +258,7 @@ def assess(req):
             ids=tuple(a.id for a in subset)
             normal=evaluate(req,ids)
             severe=evaluate(req,ids,True)
-            candidates.append({"cost":cost,"ids":list(ids),"coverage":normal["coverage"],"stress_coverage":severe["coverage"]})
+            candidates.append({"cost":cost,"ids":list(ids),"coverage":normal["coverage"],"stress_coverage":severe["coverage"],"lead_days":max((a.lead_days for a in subset),default=0)})
     feasible=[c for c in candidates if c["cost"]<=req.budget]
     # CP-SAT selects one pre-evaluated feasible intervention portfolio.
     from ortools.sat.python import cp_model
@@ -235,8 +279,17 @@ def assess(req):
         (d["cost"]<c["cost"] or d["coverage"]>c["coverage"] or d["stress_coverage"]>c["stress_coverage"]) for d in candidates)]
     baseline=evaluate(req,detail=True)
     improved=evaluate(req,best["ids"],detail=True)
-    explanations=[{"action":a,"coverage_loss_pp":round(improved["coverage"]-evaluate(req,[x for x in best["ids"] if x!=a])["coverage"],2)}
-                  for a in best["ids"]]
+    explanations=[]
+    for a in best["ids"]:
+        action=next(x for x in eligible if x.id==a)
+        remaining=[x for x in best["ids"] if x!=a]
+        nominal_loss=round(improved["coverage"]-evaluate(req,remaining)["coverage"],2)
+        stress_loss=round(best["stress_coverage"]-evaluate(req,remaining,True)["coverage"],2)
+        explanations.append({"action":a,"coverage_loss_pp":nominal_loss,"stress_loss_pp":stress_loss,
+                             "cost":action.cost,"stress_pp_per_1000_inr":round(stress_loss*1000/action.cost,5) if action.cost else None})
+    pareto=[c for c in candidates if not any(
+        d["cost"]<=c["cost"] and d["lead_days"]<=c["lead_days"] and d["stress_coverage"]>=c["stress_coverage"] and
+        (d["cost"]<c["cost"] or d["lead_days"]<c["lead_days"] or d["stress_coverage"]>c["stress_coverage"]) for d in candidates)]
     shared=[]
     dependency_graph=nx.DiGraph()
     dependency_graph.add_nodes_from(n.id for n in req.plan.nodes)
@@ -248,5 +301,5 @@ def assess(req):
             if len(providers)>1: shared.append({"resource":n.id,"providers":providers})
     return {"baseline":baseline,"improved":improved,"baseline_stress":evaluate(req,stress=True)["coverage"],
             "selected":best,"frontier":sorted(frontier,key=lambda c:(c["cost"],c["coverage"])),
-            "shared":shared,"counterfactuals":explanations,"data_type":"synthetic_capacity_model",
+            "shared":shared,"counterfactuals":explanations,"pareto":sorted(pareto,key=lambda c:(c["cost"],c["lead_days"],-c["stress_coverage"])),"cascade_enabled":req.cascade,"data_type":"synthetic_capacity_model",
             "limitation":"Forecast-to-capacity rules and costs are uncalibrated planning assumptions. Priority is an operational tie-break, not clinical triage. Missing signals do not imply safety."}

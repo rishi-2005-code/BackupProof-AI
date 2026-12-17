@@ -106,12 +106,16 @@ def verify(base,external=False):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--base",default=PRODUCTION)
+    p.add_argument("--aws-cloudfront",action="store_true",help="permit explicit CloudFront deployment smoke target")
     p.add_argument("--external",action="store_true",help="also retrieve actual live forecasts; unavailable feeds reported separately")
     p.add_argument("--output",default="artifacts/hosted-release.json")
     args=p.parse_args()
     u=urlsplit(args.base)
-    if args.base.rstrip("/")!=PRODUCTION and not (u.scheme=="http" and u.hostname=="127.0.0.1" and not u.username and not u.password and not u.path.strip("/") and not u.query and not u.fragment):
-        p.error("Only the project production URL or loopback HTTP is supported")
+    import re
+    root_only=not u.username and not u.password and not u.path.strip("/") and not u.query and not u.fragment
+    aws_target=args.aws_cloudfront and root_only and u.scheme=="https" and u.port in (None,443) and bool(re.fullmatch(r"[a-z0-9]+\\.cloudfront\\.net",u.hostname or ""))
+    if args.base.rstrip("/")!=PRODUCTION and not aws_target and not (u.scheme=="http" and u.hostname=="127.0.0.1" and root_only):
+        p.error("Only the project production URL, loopback HTTP, or explicit CloudFront target is supported")
     result=verify(args.base.rstrip("/"),args.external)
     out=Path(args.output);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(result,indent=2))
     print(json.dumps({k:v for k,v in result.items() if k!="checks"}),flush=True)

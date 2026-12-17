@@ -3,6 +3,9 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: verification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -65,6 +68,9 @@ jobs:
       - run: python -m scripts.verify_advanced_browser
       - run: npm run vercel-build
       - run: python -m scripts.verify_hosted_browser
+      - name: Record captioned judge walkthrough
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        run: python -m scripts.record_judge_demo
       - uses: actions/upload-artifact@v4
         if: always()
         with:

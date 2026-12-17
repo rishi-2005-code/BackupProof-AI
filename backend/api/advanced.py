@@ -128,6 +128,11 @@ def regional_context():
     from backend.engine.regional_evidence import regional_context
     return regional_context()
 
+@router.get("/event-replay")
+def event_replay():
+    from backend.engine.imd_replay import replay
+    return replay()
+
 @router.get("/historical-fog")
 def historical_fog():
     from datetime import datetime,timedelta,timezone

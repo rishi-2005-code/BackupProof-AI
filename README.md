@@ -1,11 +1,28 @@
 # BackupProof AI
 
 **Winter resilience intelligence for healthcare appointment continuity**  
-Winter Hacks 2026 · Local AWS-powered prototype
+Winter Hacks 2026 · AWS Strands SDK prototype; cloud deployment optional
 
 > Redundancy without independence is an illusion of safety.
 
 Winter fog, pollution and seasonal demand can disrupt outpatient service delivery. Two apparently independent backup providers may share a staff pool or transportation resource. BackupProof AI helps a hospital operations planner identify shared dependencies, compare contingency plans and allocate a limited preparedness budget before a disruption.
+
+[![BackupProof verification](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml)
+
+## Two hero features
+
+- **Shared-Fate X-Ray** — expose when redundant providers depend on the same resource.
+- **Winter Crisis War Room** — attack the original plan, compare robust alternatives, inspect trade-offs and secondary overloads.
+
+**Who uses this?** A fictional district hospital operations administrator preparing for a 72-hour winter disruption. Load the Lucknow plan, verify shared resources, adjust the outage, choose an affordable portfolio, review residual risks and export evidence for human approval.
+
+**[Open pre-loaded Lucknow judge demo](https://backup-proof-ai.vercel.app/?demo=lucknow#judge-demo)** (auto-load requires the upgraded revision to be deployed).
+
+[Three-minute demo script](docs/judge_pitch.md) · [CI browser evidence and screenshots](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml) · [Judge proof guide](docs/judge_proof.md).
+
+**New advanced judge reference:** 33.42% → 83.74% modeled stressed coverage (+50.32 pp) in the observed Chromium run of the fixed 72-hour shared-corridor exercise, at ₹160,000 preparation spend. This is distinct from the older tabletop example below.
+
+**One-command demo:** `make demo` (Python 3.12 and Node). See [AWS deployment runbook](docs/aws_hosted.md) for optional actual cloud deployment; not yet deployed. CI captures the captioned video and screenshots in `advanced-browser-evidence/judge-recording/` after successful browser checks on pull requests or manual runs. No video is claimed until the artifact exists.
 
 ## Try the full application
 
@@ -25,7 +42,7 @@ See [advanced setup, evidence boundaries and cloud staging notes](docs/advanced_
 
 **Free judge-site hosting:** see [GitHub Pages publishing instructions](docs/judge_site.md). No AWS account or paid AWS resources are required. The static site is a precomputed, synthetic demonstration, not the full live backend. For the full hosted dashboard, use [Vercel](https://backup-proof-ai.vercel.app/); for live local Strands inference, follow [local setup](docs/full_site.md).
 
-## What makes it different
+## Also included — supporting intelligence
 
 - Shared-Fate X-Ray: graph-based inspection of common dependencies and overlapping commitments.
 - Independence Score and 72-hour winter simulation: compare nominal and improved service capacity.
@@ -37,7 +54,7 @@ See [advanced setup, evidence boundaries and cloud staging notes](docs/advanced_
 - PDF-to-graph: extract explicit dependencies from text-based plans, review evidence by page and export approved relationships.
 - DynamoDB Local: save and retrieve synthetic assessments; historical winter evidence and executive PDF reports support the demonstration.
 
-## Demonstration result
+## Earlier tabletop demonstration result
 
 Example: synthetic Lucknow cold/fog scenario, 72 hours, INR 200,000 budget and 14 preparation days.
 
@@ -172,5 +189,7 @@ The Validation & equity workspace compares fixed-throughput max-min allocation, 
 
 
 ## Judge-ready evidence and reliability
+
+The historical datasets workspace includes an event-anchored counterfactual for the official IMD bulletin of 6 January 2025 ([source](https://internal.imd.gov.in/press_release/20250106_pr_3530.pdf), page 1), using fixed interventions and explicit 1/4/8-hour duration assumptions, not measured hospital outcomes. The War Room offers a separate optional overload model; the advanced Blue Team shows intervention-removal explanations and cost/coverage/lead-time Pareto portfolios.
 
 [Focused judge demo](https://backup-proof-ai.vercel.app/#judge-demo) runs the real solver. Independent public inpatient occupancy evidence, bounded CI reliability testing, and optional genuine local adaptive Strands review are described in [reliability and evidence](docs/reliability_and_evidence.md). See [three-minute pitch and reviewer invitation](docs/judge_pitch.md). No hospital outcome calibration or completed interviews claimed.

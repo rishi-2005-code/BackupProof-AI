@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ShieldAlert, ShieldCheck, Activity, Play, Clock } from 'lucide-react'
 import './WarRoomPanel.css'
+import LiveStress from './LiveStress'
 
 type Case = { id: string; label: string; coverage: number; requested_slots: number; covered_slots: number }
 type Plan = { cases: Case[]; worst_coverage: number }
@@ -78,6 +79,7 @@ export default function WarRoomPanel({api}: {api:string}) {
       {agent&&<div className="wr-card"><h3>Recorded Strands execution</h3><p className="wr-muted">Actual tool durations exclude model generation. Repeated tool requests may be deduplicated by the backend.</p>{agent.trace.map((t,i)=><details key={`${t.role}-${i}`} className="wr-trace"><summary>{t.role} · {t.tool} <span>{t.status} · {t.duration_ms.toFixed(2)} ms</span></summary><pre>{JSON.stringify(t.role==='Red Team'?agent.red:agent.blue,null,2)}</pre></details>)}<p className="wr-muted">Model completion: Red {agent.role_status?.red??'unknown'} · Blue {agent.role_status?.blue??'unknown'}</p></div>}
       <details className="wr-card"><summary>Methodology and limitations</summary><p>{result.method}</p><p>{result.limitation}</p><p>Robust optimization covers only the four predefined stress cases and eligible catalogue actions. It is not a guarantee of hospital safety.</p></details>
     </>}
+    <LiveStress api={api}/>
     <p className="wr-muted">Synthetic planning exercise · local computation · no Bedrock invocation.</p>
   </section>
 }
