@@ -6,6 +6,7 @@ from threading import Lock
 from typing import Literal
 from fastapi import FastAPI, HTTPException
 from starlette.staticfiles import StaticFiles
+from starlette.responses import FileResponse, HTMLResponse, RedirectResponse
 
 # Never select cloud AWS integrations in this anonymous deployment.
 os.environ["AWS_EC2_METADATA_DISABLED"]="true"
@@ -16,7 +17,7 @@ from backend.engine.live_monitor import LiveMonitor, INTERVAL
 from backend.engine.historical_archive import cache, YEARS
 from backend.engine.scientific_evaluation import benchmark
 from backend.engine.plan_ingestion import ingest_pdf
-from scripts.serve_full_demo import DemoGuard, PUBLIC_GET, PUBLIC_POST
+from scripts.serve_full_demo import DemoGuard
 
 ROOT=Path(__file__).resolve().parent
 City=Literal["lucknow","delhi","shimla","mumbai"]
@@ -26,15 +27,6 @@ evaluation_lock=Lock()
 
 def create_hosted_app(directory=ROOT/"public"):
     app=FastAPI(title="BackupProof AI · Hosted workspace")
-    # Only known public routes; never mount local archive, file uploads or agent endpoints.
-    blocked={"/api/live/monitor","/api/evaluation/benchmark","/api/health",
-             "/api/public/sample-plan","/api/advanced/agent/stream"}
-    allowed=(PUBLIC_GET|PUBLIC_POST)-blocked
-    for route in original.routes:
-        path=getattr(route,"path",None)
-        if path in allowed or path=="/api/historical-events/{event_id}":
-            app.router.routes.append(route)
-
     @app.get("/api/health")
     def health():
         return {"status":"healthy","mode":"hosted","agent_framework":"AWS Strands Agents",
@@ -65,9 +57,35 @@ def create_hosted_app(directory=ROOT/"public"):
     def sample():
         return ingest_pdf((ROOT/"data/sample_contingency_plan.pdf").read_bytes())
 
+    # FastAPI may retain included routers as nested route objects. Reuse them
+    # wholesale, as the tested local public demo does. The outer guard blocks
+    # private routes before dispatch; explicit hosted routes above take precedence.
+    app.router.routes.extend(route for route in original.routes
+                             if getattr(route,"path",None)!="/")
+
+    @app.post("/api/advanced/agent/stream")
+    def hosted_agent_unavailable():
+        raise HTTPException(403,"Live Strands inference runs in the local edition.")
+
+    # Put the local-only agent denial ahead of the original router objects.
+    app.router.routes.insert(0,app.router.routes.pop())
+
+    directory=Path(directory)
+
+    @app.get("/",include_in_schema=False)
+    def dashboard():
+        index=directory/"index.html"
+        if index.is_file():
+            return FileResponse(index)
+        # Vercel serves public build output through its CDN; it need not be
+        # bundled inside the Python function. Do not raise a missing-dir 500.
+        if os.getenv("VERCEL")=="1":
+            return RedirectResponse("/index.html",status_code=307)
+        return HTMLResponse("Dashboard assets missing. Run the frontend build.",status_code=503)
+
+    if directory.is_dir():
+        app.mount("/",StaticFiles(directory=directory,html=True),name="dashboard")
     app.add_middleware(DemoGuard,password=None,public=True)
-    # Build command produces public/ from the actual React app.
-    app.mount("/",StaticFiles(directory=directory,html=True,check_dir=False),name="dashboard")
     return app
 
 app=create_hosted_app()

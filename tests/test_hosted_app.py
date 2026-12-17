@@ -18,7 +18,7 @@ def test_hosted_dashboard_and_safe_routes(tmp_path,monkeypatch):
         assert c.get("/api/live/monitor").json()["mode"]=="request_driven"
         assert c.get("/api/assessment-archive").status_code==403
         assert c.post("/api/plan-ingestion").status_code==403
-        assert c.post("/api/advanced/agent/stream",json=req).status_code in (404,405)
+        assert c.post("/api/advanced/agent/stream",json=req).status_code ==403
         assert c.get("/api/unknown").status_code==403
 
 def test_hosted_evaluation_loads_all_inputs(tmp_path,monkeypatch):
@@ -29,3 +29,14 @@ def test_hosted_evaluation_loads_all_inputs(tmp_path,monkeypatch):
         r=c.get("/api/evaluation/benchmark?city=mumbai")
         assert r.status_code==200 and r.json()["status"]=="incomplete"
     assert calls==[("mumbai",2024),("mumbai",2025),("mumbai",2026)]
+
+
+def test_missing_static_directory_does_not_raise(tmp_path,monkeypatch):
+    missing=tmp_path/"not-built"
+    monkeypatch.delenv("VERCEL",raising=False)
+    with TestClient(hosted.create_hosted_app(missing)) as c:
+        assert c.get("/").status_code==503
+        assert c.get("/api/geo/facilities?city=delhi").status_code==200
+    monkeypatch.setenv("VERCEL","1")
+    with TestClient(hosted.create_hosted_app(missing)) as c:
+        assert c.get("/",follow_redirects=False).headers["location"]=="/index.html"
