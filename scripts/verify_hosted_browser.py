@@ -55,6 +55,16 @@ def main():
             assert len(evidence["specialist_audit"]["records"])==5
             assert evidence["live_agent_review"] is None
             page.screenshot(path=str(ART/"judge-proof.png"))
+            page.goto(BASE+"/?demo=lucknow#judge-demo",wait_until="domcontentloaded")
+            expect(page.locator("#judge-demo").get_by_text("28.97 pp",exact=True)).to_be_visible(timeout=90000)
+            page.goto(BASE+"/#winter-war-room",wait_until="domcontentloaded")
+            lab=page.get_by_role("region",name="Live attack lab")
+            lab.get_by_role("button",name="Load live stress laboratory").click()
+            expect(lab.get_by_text("Red · stressed original",exact=True)).to_be_visible(timeout=90000)
+            slider=lab.get_by_role("slider",name="Resource loss")
+            slider.fill("100")
+            expect(lab.get_by_text("Resource loss: 100%",exact=False)).to_be_visible()
+            expect(lab.get_by_text("Red · stressed original",exact=True)).to_be_visible(timeout=90000)
             page.goto(BASE+"#predictive-alerts",wait_until="domcontentloaded")
             expect(page.locator("#predictive-alerts").get_by_role("heading",name="Predictive alert intelligence")).to_be_visible(timeout=30000)
             page.goto(BASE+"#regional-network",wait_until="domcontentloaded")
