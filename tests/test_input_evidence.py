@@ -39,3 +39,14 @@ def test_site_metadata_is_explicitly_user_declared():
     out=assess(Assessment(plan=p,signals=demo_signals()))
     assert out["input_sensitivity"]["source_counts"]["site_supplied"]==1
     assert "independently verified" in out["input_sensitivity"]["limitation"]
+
+def test_iphs_normative_plan_is_separate():
+    from backend.engine.advanced import iphs_reference_plan
+    p=iphs_reference_plan()
+    assert {n.id:n.slots for n in p.nodes}["a"]==75
+    assert {n.id:n.slots for n in p.nodes}["b"]==60
+    assert {n.id:n.slots for n in demo_plan().nodes}["a"]==50
+    assert len(p.input_evidence)==2
+    assert all(r.source_type=="published_reference" for r in p.input_evidence)
+    assert "Hypothetical" in p.name
+    assert all("diagnostic" not in n.label.lower() for n in p.nodes if n.kind=="service")
