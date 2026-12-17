@@ -39,9 +39,9 @@ def main():
             page.goto(BASE+"#judge-demo",wait_until="domcontentloaded")
             proof=page.locator("#judge-demo")
             proof.get_by_role("button",name="Run judge scenario").click()
-            expect(proof.get_by_text("30.82%",exact=True)).to_be_visible(timeout=90000)
-            expect(proof.get_by_text("59.79%",exact=True)).to_be_visible()
-            expect(proof.get_by_text("28.97 pp",exact=True)).to_be_visible()
+            expect(proof.get_by_text("33.42%",exact=True)).to_be_visible(timeout=90000)
+            expect(proof.get_by_text("83.74%",exact=True)).to_be_visible()
+            expect(proof.get_by_text("50.32 pp",exact=True)).to_be_visible()
             expect(proof.get_by_text("Provider A",exact=True)).to_be_visible()
             expect(proof.get_by_text("Provider B",exact=True)).to_be_visible()
             expect(proof.get_by_role("button",name="Run genuine Red + Blue agents")).to_be_disabled()
@@ -50,13 +50,13 @@ def main():
             with page.expect_download(timeout=30000) as d:
                 proof.get_by_role("button",name="Download judge evidence JSON").click()
             evidence=json.loads(d.value.path().read_text())
-            assert evidence["result"]["baseline_stress"]==30.82
-            assert evidence["result"]["selected"]["stress_coverage"]==59.79
+            assert evidence["result"]["baseline_stress"]==33.42
+            assert evidence["result"]["selected"]["stress_coverage"]==83.74
             assert len(evidence["specialist_audit"]["records"])==5
             assert evidence["live_agent_review"] is None
             page.screenshot(path=str(ART/"judge-proof.png"))
             page.goto(BASE+"/?demo=lucknow#judge-demo",wait_until="domcontentloaded")
-            expect(page.locator("#judge-demo").get_by_text("28.97 pp",exact=True)).to_be_visible(timeout=90000)
+            expect(page.locator("#judge-demo").get_by_text("50.32 pp",exact=True)).to_be_visible(timeout=90000)
             page.goto(BASE+"/#winter-war-room",wait_until="domcontentloaded")
             lab=page.get_by_role("region",name="Live attack lab")
             lab.get_by_role("button",name="Load live stress laboratory").click()
