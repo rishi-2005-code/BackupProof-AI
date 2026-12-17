@@ -1,0 +1,23 @@
+services:
+  dynamodb:
+    image: amazon/dynamodb-local
+    command: ["-jar","DynamoDBLocal.jar","-sharedDb","-inMemory"]
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      BACKUPPROOF_DYNAMODB_ENDPOINT: http://dynamodb:8000
+      BACKUPPROOF_OLLAMA_HOST: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - dynamodb
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - backend

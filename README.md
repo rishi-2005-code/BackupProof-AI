@@ -7,6 +7,12 @@ Winter Hacks 2026 · Local AWS-powered prototype
 
 Winter fog, pollution and seasonal demand can disrupt outpatient service delivery. Two apparently independent backup providers may share a staff pool or transportation resource. BackupProof AI helps a hospital operations planner identify shared dependencies, compare contingency plans and allocate a limited preparedness budget before a disruption.
 
+## Guided advanced demonstration
+
+The advanced branch introduces a single workflow: load a fictional hospital plan, inspect shared resource dependencies, simulate 72-hour winter disruptions, optimize within budget, compare stressed outcomes, and export a report. Review text-based PDF relationships before adding them to an editable planning model. Environmental forecast inputs remain uncalibrated operational assumptions.
+
+See [advanced setup, evidence boundaries and cloud staging notes](docs/advanced_upgrade.md). A portable read-only HTML demo can be generated with python -m scripts.build_judge_demo; verified workflow artifacts and browser screenshots are available from the [GitHub Actions workflow](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml) when its checks pass. New branch checks must pass independently; the 119 backend and 24 QA results below describe the earlier local baseline.
+
 ## What makes it different
 
 - Shared-Fate X-Ray: graph-based inspection of common dependencies and overlapping commitments.

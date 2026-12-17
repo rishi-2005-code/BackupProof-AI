@@ -13,3 +13,7 @@ node_modules/
 .pytest_cache/
 *.pyc
 dist/
+
+# generated portable demonstration
+frontend/public/judge-demo.html
+artifacts/

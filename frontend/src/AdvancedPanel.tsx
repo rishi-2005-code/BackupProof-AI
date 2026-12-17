@@ -1,0 +1,232 @@
+import { useState } from 'react'
+import './AdvancedPanel.css'
+
+type Node = {id:string; label:string; kind:string; tag:string; slots:number; priority:number; depends_on:string[]; serves:string[];latitude?:number|null;longitude?:number|null}
+type Action = {id:string; label:string; provider:string; extra_slots:number; cost:number; lead_days:number}
+type Plan = {name:string; nodes:Node[]; actions:Action[]}
+type Signal = {time:string; visibility_m:number|null; temperature_c:number|null; us_aqi:number|null}
+type Failure = {resource:string; start:number; end:number; availability:number}
+type Input = {plan:Plan; signals:Signal[]; failures:Failure[]; budget:number; prep_days:number}
+type Choice = {cost:number; ids:string[]; coverage:number; stress_coverage:number}
+type Run = {coverage:number; covered:number; demand:number; alerts:{hour:number;time:string;coverage:number}[]; timeline:{hour:number;availability:Record<string,number>;covered:number;demand:number}[]}
+type Result = {baseline:Run; improved:Run; baseline_stress:number; selected:Choice; frontier:Choice[]; shared:{resource:string;providers:string[]}[]; counterfactuals:{action:string;coverage_loss_pp:number}[]; limitation:string}
+type Candidate = {nodes:{id:string;label:string}[];edges:{id:string;source:string;target:string;evidence:{page:number;quote:string}[]}[]}
+const currency=(v:number)=>'₹'+v.toLocaleString('en-IN')
+const steps=['Winter disruption','Shared-Fate X-Ray','Capacity loss','Red Team challenge','Blue Team recommendations','Outcome comparison','Export assessment']
+
+export default function AdvancedPanel({api}:{api:string}){
+  const [input,setInput]=useState<Input|null>(null)
+  const [draft,setDraft]=useState('')
+  const [result,setResult]=useState<Result|null>(null)
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  const [step,setStep]=useState(0)
+  const [hour,setHour]=useState(8)
+  const [failureResource,setFailureResource]=useState('road')
+  const [failureStart,setFailureStart]=useState(8)
+  const [failureEnd,setFailureEnd]=useState(12)
+  const [failureAvailability,setFailureAvailability]=useState(0)
+  const [city,setCity]=useState('lucknow')
+  const [source,setSource]=useState('Illustrative fog scenario')
+  const [candidate,setCandidate]=useState<Candidate|null>(null)
+  const [approved,setApproved]=useState<string[]>([])
+  const [file,setFile]=useState<File|null>(null)
+  const [agent,setAgent]=useState<Record<string,unknown>|null>(null)
+  const [agentBusy,setAgentBusy]=useState(false)
+  const [agentError,setAgentError]=useState('')
+  const [progress,setProgress]=useState<Record<string,string>>({})
+  const request=async(url:string,init?:RequestInit)=>{
+    const response=await fetch(api+url,init)
+    if(!response.ok) throw new Error('Request failed (HTTP '+response.status+'). Check the plan and service availability.')
+    return response.json()
+  }
+  async function run(value:Input){
+    const next={...value,plan:JSON.parse(draft||JSON.stringify(value.plan)) as Plan}
+    setInput(next)
+    setResult(await request('/api/advanced/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)}))
+  }
+  async function start(){
+    setBusy(true);setError('');setResult(null);setAgent(null);setStep(0);setSource('Illustrative fog scenario');setCandidate(null);setApproved([])
+    try{
+      const value:Input=await request('/api/advanced/demo')
+      setInput(value);setDraft(JSON.stringify(value.plan,null,2))
+      setResult(await request('/api/advanced/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)}))
+    }catch(e){setError(String(e))}finally{setBusy(false)}
+  }
+  async function update(forecast=false,historical=false){
+    if(!input)return
+    setBusy(true);setError('');setResult(null);setAgent(null)
+    try{
+      let value=input
+      if(forecast||historical){
+        const data=await request(historical?'/api/advanced/historical-fog':'/api/advanced/forecast?city='+city)
+        value={...input,signals:data.signals,failures:[]}
+        setSource(data.source+' · '+(historical?'Lucknow historical replay':city)+' · uncalibrated rules')
+      }
+      await run(value)
+    }catch(e){setError(String(e))}finally{setBusy(false)}
+  }
+  async function changeFailure(clear=false){
+    if(!input)return
+    if(!clear&&(failureEnd<=failureStart||failureStart<0||failureEnd>72)){setError('Enter a valid outage window inside the 72-hour exercise.');return}
+    setBusy(true);setError('');setResult(null);setAgent(null)
+    try{
+      await run({...input,failures:clear?[]:[...input.failures.filter(f=>f.resource!==failureResource),{resource:failureResource,start:failureStart,end:failureEnd,availability:failureAvailability/100}]})
+    }catch(e){setError(String(e))}finally{setBusy(false)}
+  }
+  async function upload(){
+    if(!file)return
+    setBusy(true);setError('');setCandidate(null);setApproved([])
+    try{
+      const body=new FormData();body.append('file',file)
+      setCandidate(await request('/api/plan-ingestion',{method:'POST',body}))
+    }catch(e){setError(String(e))}finally{setBusy(false)}
+  }
+  function apply(){
+    if(!candidate||!input)return
+    try{
+      const plan:Plan=JSON.parse(draft)
+      const next=structuredClone(plan)
+      const labels=new Map(next.nodes.map(n=>[n.label.toLowerCase(),n.id]))
+      const mapping:Record<string,string>={}
+      for(const n of candidate.nodes){
+        if(!candidate.edges.some(e=>approved.includes(e.id)&&(e.source===n.id||e.target===n.id)))continue
+        let id=labels.get(n.label.toLowerCase())
+        if(!id){
+          id='pdf_'+crypto.randomUUID().replaceAll('-','').slice(0,16)
+          next.nodes.push({id,label:n.label,kind:'resource',tag:'other',slots:0,priority:1,depends_on:[],serves:[]})
+          labels.set(n.label.toLowerCase(),id)
+        }
+        mapping[n.id]=id
+      }
+      for(const e of candidate.edges.filter(e=>approved.includes(e.id))){
+        const from=next.nodes.find(n=>n.id===mapping[e.source])
+        const to=next.nodes.find(n=>n.id===mapping[e.target])
+        if(!from||!to||from.id===to.id)continue
+        if(!from.depends_on.includes(to.id))from.depends_on.push(to.id)
+      }
+      setDraft(JSON.stringify(next,null,2));setResult(null)
+      setError('Approved relationships added to draft. Confirm node types, provider capacities, service links and costs before running.')
+    }catch(e){setError(String(e))}
+  }
+  async function liveAgent(){
+    if(!input)return
+    setAgentBusy(true);setAgent(null);setAgentError('')
+    try{
+      setProgress({})
+      const response=await fetch(api+'/api/advanced/agent/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
+      if(!response.ok||!response.body)throw new Error('Live agent stream unavailable')
+      const reader=response.body.getReader()
+      const decoder=new TextDecoder()
+      let buffer='', finished=false
+      function consume(line:string){
+        if(!line.trim())return
+        const e=JSON.parse(line)
+        if(e.event==='progress')setProgress(p=>({...p,[e.role]:e.status}))
+        if(e.event==='result'){setAgent(e.result);finished=true}
+        if(e.event==='error')throw new Error(e.message)
+      }
+      try{
+        for(;;){
+          const chunk=await reader.read()
+          if(chunk.done)break
+          buffer+=decoder.decode(chunk.value,{stream:true})
+          const lines=buffer.split('\n');buffer=lines.pop()??''
+          lines.forEach(consume)
+        }
+        buffer+=decoder.decode()
+        if(buffer.trim())consume(buffer)
+        if(!finished)throw new Error('No verified live review returned')
+      }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+    }catch(e){setAgentError(String(e))}finally{setAgentBusy(false)}
+  }
+  function exportResult(){
+    if(!result||!input)return
+    const url=URL.createObjectURL(new Blob([JSON.stringify({plan:input.plan,source,signals:input.signals,failures:input.failures,result},null,2)],{type:'application/json'}))
+    const a=document.createElement('a');a.href=url;a.download='backupproof-advanced-assessment.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }
+  async function exportPdf(){
+    if(!result||!input)return
+    setBusy(true);setError('')
+    try{
+      const response=await fetch(api+'/api/advanced/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
+      if(!response.ok)throw new Error('PDF generation failed')
+      const url=URL.createObjectURL(await response.blob())
+      const a=document.createElement('a');a.href=url;a.download='backupproof-advanced-brief.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+    }catch(e){setError(String(e))}finally{setBusy(false)}
+  }
+  return <section className="advanced-panel" id="winter-demo">
+    <div className="adv-kicker">BACKUPPROOF / GUIDED WINTER EXERCISE</div>
+    <h2>When both backup plans fail together.</h2>
+    <p>Inspect a fictional hospital's dependencies, trigger a shared failure, and compare affordable responses.</p>
+    <button className="adv-primary" disabled={busy||agentBusy} onClick={()=>void start()}>Start Winter Crisis Demonstration</button>
+    {error&&<p role="alert" className="adv-message">{error}</p>}
+    {busy&&<p role="status">Computing the planning model…</p>}
+    {input&&<>
+      <div className="adv-steps">{steps.map((s,i)=><button key={s} aria-current={step===i?'step':undefined} onClick={()=>setStep(i)}>{i+1}. {s}</button>)}</div>
+      <h3>{steps[step]}</h3>
+      <div className="adv-controls">
+        <label>Budget {currency(input.budget)}<input type="range" min={0} max={500000} step={10000} value={input.budget} onChange={e=>{setInput({...input,budget:Number(e.target.value)});setResult(null);setAgent(null)}} disabled={busy||agentBusy}/></label>
+        <label>Preparation days<input type="number" min={0} max={90} value={input.prep_days} onChange={e=>{setInput({...input,prep_days:Number(e.target.value)});setResult(null);setAgent(null)}} disabled={busy||agentBusy}/></label>
+        <button disabled={busy||agentBusy} onClick={()=>void update()}>Recalculate</button>
+      </div>
+      <p className="adv-source">Signal source: {source}. Hospital inputs are fictional unless independently verified.</p>
+      {step===0&&<><p>A shared transport corridor can become unavailable while independent resources remain accessible.</p><label>Forecast city <select value={city} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label> <button disabled={busy||agentBusy} onClick={()=>void update(true)}>Use 72-hour forecast</button> <button disabled={busy||agentBusy} onClick={()=>void update(false,true)}>Replay documented 2024 fog</button><p>Forecast mode removes the scripted road outage and applies transparent, unvalidated weather rules.</p><p><a href="https://lucknow.nic.in/public-utility-category/hospitals/" target="_blank" rel="noreferrer">Official Lucknow hospital directory</a> · <a href="https://dgmh.up.gov.in/" target="_blank" rel="noreferrer">UP medical reports (regional OPD context)</a>. No actual backup contracts or facility capacities inferred.</p></>}
+      {step===1&&result&&<><label>Hour {hour}<input type="range" min={0} max={71} value={hour} onChange={e=>setHour(Number(e.target.value))}/></label>
+      <DependencyPlot nodes={input.plan.nodes} availability={result.baseline.timeline[hour]?.availability??{}}/>
+      <div className="adv-controls"><label>Resource to stress<select value={failureResource} onChange={e=>setFailureResource(e.target.value)}>{input.plan.nodes.filter(n=>n.kind==='resource').map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label><label>Start hour<input type="number" min={0} max={71} value={failureStart} onChange={e=>setFailureStart(Number(e.target.value))}/></label><label>End hour<input type="number" min={1} max={72} value={failureEnd} onChange={e=>setFailureEnd(Number(e.target.value))}/></label><label>Resource availability %<input type="number" min={0} max={100} value={failureAvailability} onChange={e=>setFailureAvailability(Number(e.target.value))}/></label><button disabled={busy||agentBusy} onClick={()=>void changeFailure()}>Inject resource outage</button><button disabled={busy||agentBusy} onClick={()=>void changeFailure(true)}>Clear manual outages</button></div>
+      <div className="adv-nodes">{input.plan.nodes.map(n=><article key={n.id}><small>{n.kind}</small><strong>{n.label}</strong><span>{Math.round((result.baseline.timeline[hour]?.availability[n.id]??0)*100)}% available</span><small>{n.depends_on.length?'Depends on '+n.depends_on.join(', '):'No recorded dependency'}</small>{n.kind==='resource'&&<button onClick={()=>setFailureResource(n.id)}>Select resource</button>}</article>)}</div>
+      <RegionalPlot nodes={input.plan.nodes} availability={result.baseline.timeline[hour]?.availability??{}}/>
+      {result.shared.map(s=><p key={s.resource}>Shared resource <b>{s.resource}</b> affects {s.providers.join(', ')}.</p>)}</>}
+      {step===2&&result&&<><div className="adv-kpis"><article><small>Demand</small><strong>{result.baseline.demand}</strong></article><article><small>Covered slots</small><strong>{result.baseline.covered}</strong></article><article><small>Coverage</small><strong>{result.baseline.coverage}%</strong></article></div><p>{result.baseline.alerts.length} modeled operating hours below 70% coverage. This is a planning threshold, not an official alert.</p></>}
+      {step===3&&result&&<><p>Deterministic red-team stress case: additional demand +20% and susceptible resource availability −20%.</p><strong>Compound stress baseline: {result.baseline_stress}% coverage.</strong><p>Run the optional genuine Strands agent to audit this exact model. Without it, the results remain deterministic calculations.</p><button disabled={agentBusy||busy} onClick={()=>void liveAgent()}>{agentBusy?'Executing live agents…':'Run genuine Strands review'}</button>{Object.entries(progress).map(([role,status])=><p key={role} role="status">{role}: {status}</p>)}{agentError&&<p role="alert">{agentError}</p>}{agent&&<pre>{JSON.stringify(agent,null,2)}</pre>}</>}
+      {step===4&&result&&<><p>CP-SAT selected robust actions: {currency(result.selected.cost)} of {currency(input.budget)}.</p>{input.plan.actions.filter(a=>result.selected.ids.includes(a.id)).map(a=><p key={a.id}><b>{a.label}</b> · {currency(a.cost)} · {a.lead_days} days · removal changes coverage by {result.counterfactuals.find(c=>c.action===a.id)?.coverage_loss_pp} percentage points.</p>)}</>}
+      {step===5&&result&&<><div className="adv-kpis"><article><small>Original</small><strong>{result.baseline.coverage}%</strong></article><article><small>Optimized</small><strong>{result.improved.coverage}%</strong></article><article><small>Stressed optimized</small><strong>{result.selected.stress_coverage}%</strong></article></div>
+      <h4>Budget / resilience frontier</h4><div className="adv-frontier">{result.frontier.map((c,i)=><div key={i}><span>{currency(c.cost)}</span><meter min={0} max={100} value={c.stress_coverage}/><span>{c.stress_coverage}% stressed · {c.coverage}% nominal</span></div>)}</div></>}
+      {step===6&&result&&<><p>Export the actual modeled comparison and assumptions from this run.</p><button disabled={busy} onClick={exportResult}>Download assessment JSON</button> <button disabled={busy} onClick={()=>void exportPdf()}>Download executive PDF</button></>}
+      <div className="adv-navigation"><button disabled={step===0} onClick={()=>setStep(s=>s-1)}>Previous</button><button disabled={step===6} onClick={()=>setStep(s=>s+1)}>Next step</button></div>
+      <details><summary>Customize hospital model or import a reviewed PDF</summary>
+        <p>Use a text-based PDF with explicit dependency statements. Approve edges, then confirm roles and capacity values in the editable plan. Never upload identifiable patient records.</p>
+        <input type="file" accept="application/pdf" onChange={e=>setFile(e.target.files?.[0]??null)}/><button disabled={!file||busy} onClick={()=>void upload()}>Extract candidate relationships</button>
+        {candidate&&<><div className="adv-review">{candidate.edges.map(e=><label key={e.id}><input type="checkbox" checked={approved.includes(e.id)} onChange={ev=>setApproved(a=>ev.target.checked?[...a,e.id]:a.filter(x=>x!==e.id))}/>{e.evidence.map(x=>'p. '+x.page+': '+x.quote).join(' / ')}</label>)}</div><button disabled={!approved.length||busy} onClick={apply}>Apply reviewed edges to draft</button></>}
+        <label>Editable plan JSON<textarea rows={20} value={draft} onChange={e=>{setDraft(e.target.value);setResult(null);setAgent(null)}} spellCheck={false} disabled={busy||agentBusy}/></label>
+        <button disabled={busy||agentBusy} onClick={()=>void update()}>Validate and simulate this plan</button>
+      </details>
+      {result&&<p className="adv-source">{result.limitation}</p>}
+    </>}
+  </section>
+}
+
+function RegionalPlot({nodes,availability}:{nodes:Node[];availability:Record<string,number>}){
+  const points=nodes.filter(n=>n.latitude!=null&&n.longitude!=null)
+  if(!points.length)return null
+  const lats=points.map(n=>n.latitude!), lons=points.map(n=>n.longitude!)
+  const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons)
+  return <div className="adv-regional"><h4>Regional provider exposure</h4>
+    <svg viewBox="0 0 560 235" role="img" aria-label="Relative locations of entered provider coordinates, not a road map">
+      <rect x="0" y="0" width="560" height="235" rx="12" fill="#0a1726"/>
+      {[40,80,120,160,200].map(y=><line key={y} x1="0" x2="560" y1={y} y2={y} stroke="#243b50"/>)}
+      {[80,160,240,320,400,480].map(x=><line key={x} x1={x} x2={x} y1="0" y2="235" stroke="#243b50"/>)}
+      {points.map(n=>{const x=65+((n.longitude!-minLon)/Math.max(maxLon-minLon,.0001))*365
+        const y=35+((maxLat-n.latitude!)/Math.max(maxLat-minLat,.0001))*150
+        const av=availability[n.id]??0
+        return <g key={n.id}><circle cx={x} cy={y} r="10" fill={av<.5?'#fb7185':'#67e8f9'}/><text x={x} y={y+24} fill="#eaf5fb" fontSize="10" textAnchor="middle">{n.label.slice(0,30)}</text></g>})}
+    </svg><p>Coordinate plot only; demo locations are fictional and not actual hospital sites. No road-route or travel-time inference.</p></div>
+}
+
+function DependencyPlot({nodes,availability}:{nodes:Node[];availability:Record<string,number>}){
+  const groups=['resource','provider','service'].map(kind=>nodes.filter(n=>n.kind===kind))
+  const h=Math.max(225,groups.reduce((m,g)=>Math.max(m,g.length),0)*55+58)
+  const positions=new Map<string,{x:number;y:number}>()
+  groups.forEach((g,i)=>g.forEach((n,j)=>positions.set(n.id,{x:20+i*235,y:46+j*55})))
+  const edges=nodes.flatMap(n=>[...n.depends_on.map(d=>[d,n.id]),...n.serves.map(s=>[n.id,s])])
+  return <div className="adv-dependency"><h4>Dependency propagation at selected hour</h4>
+    <svg viewBox={'0 0 720 '+h} role="img" aria-label="Resource to provider to service graph; low availability shown in red">
+      {['Resources','Providers','Services'].map((t,i)=><text key={t} x={20+i*235} y="22" fill="#b8cad8" fontSize="12">{t}</text>)}
+      {edges.map(([from,to],i)=>{const a=positions.get(from),z=positions.get(to);if(!a||!z)return null
+        const severe=(availability[from]??1)<.5
+        return <path key={i} d={'M '+(a.x+210)+' '+(a.y+19)+' C '+(a.x+224)+' '+(a.y+19)+' '+(z.x-14)+' '+(z.y+19)+' '+z.x+' '+(z.y+19)} stroke={severe?'#fb7185':'#456c86'} strokeWidth="1.8" fill="none"/>})}
+      {nodes.map(n=>{const p=positions.get(n.id)!;const av=availability[n.id]??0
+        return <g key={n.id}><rect x={p.x} y={p.y} width="210" height="39" rx="7" fill="#142b40" stroke={av<.5?'#fb7185':'#4f819c'}/><text x={p.x+9} y={p.y+15} fill="#eaf5fb" fontSize="11">{n.label.slice(0,31)}</text><text x={p.x+9} y={p.y+30} fill={av<.5?'#fb7185':'#67e8f9'} fontSize="10">{Math.round(av*100)}% resource availability</text></g>})}
+    </svg><p>Provider capacity is allocated by the network flow model. Service resource availability is not the same as actual appointment coverage.</p></div>
+}

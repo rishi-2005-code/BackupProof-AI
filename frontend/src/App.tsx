@@ -19,8 +19,9 @@ import ArchivePanel from './ArchivePanel'
 import HistoricalPanel from './HistoricalPanel'
 import ExecutiveReportPanel from './ExecutiveReportPanel'
 import WinterPanel from './WinterPanel'
+import AdvancedPanel from './AdvancedPanel'
 
-const API = 'http://127.0.0.1:8080'
+const API = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8080'
 
 interface HospitalData {
   name: string
@@ -92,6 +93,7 @@ function App() {
         </div>
 
         <div className="nav-heading">COMMAND CENTRE</div>
+        <a href="#winter-demo">Start winter crisis demo</a>
         <a className="selected" href="#overview"><Hospital size={19}/> Overview</a>
         <a href="#assessment"><ShieldCheck size={19}/> Resilience assessment</a>
         <a href="#decision-intelligence"><Activity size={19}/> Decision intelligence</a>
@@ -106,7 +108,7 @@ function App() {
         <a href="#modules"><Network size={19}/> Intelligence modules</a>
         <a href={`${API}/docs`} target="_blank" rel="noreferrer"><FileText size={19}/> API documentation</a>
 
-        <div className="nav-heading secondary">IN DEVELOPMENT</div>
+        <div className="nav-heading secondary">INTELLIGENCE INDEX</div>
         {modules.map(({name, icon: Icon}) => (
           <div className="nav-pending" key={name}><Icon size={17}/>{name}</div>
         ))}
@@ -139,6 +141,7 @@ function App() {
 
         {error && <div className="error" role="alert">{error}</div>}
 
+        <AdvancedPanel api={API}/>
         <WinterPanel api={API}/>
 <div className="section-heading">
           <div><h2>Facility overview</h2><p>Synthetic hospital planning model</p></div>
@@ -185,7 +188,7 @@ function App() {
               <div className="module-top"><Icon size={27}/><ArrowUpRight size={17}/></div>
               <h3>{name}</h3>
               <p>{text}</p>
-              <span className="pending">{['Shared-Fate X-Ray', 'Independence Score', 'Winter Simulator', 'Plan vs. Reality', 'Budget Optimizer'].includes(name) ? 'Available' : 'Integration pending'}</span>
+              <span className="pending">{['Shared-Fate X-Ray', 'Independence Score', 'Winter Simulator', 'Plan vs. Reality', 'Budget Optimizer', 'Strands Intelligence'].includes(name) ? 'Available' : 'Integration pending'}</span>
             </article>
           ))}
         </section>

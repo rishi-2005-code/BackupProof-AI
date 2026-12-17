@@ -1,0 +1,129 @@
+from fastapi import APIRouter, HTTPException
+from typing import Literal
+import httpx
+from backend.engine.advanced import Assessment, Failure, assess, demo_plan, demo_signals, weather_signals
+
+router=APIRouter(prefix="/api/advanced",tags=["Advanced planning"])
+
+@router.get("/demo")
+def demo():
+    return Assessment(plan=demo_plan(),signals=demo_signals(),failures=[Failure(resource="road",start=8,end=12)]).model_dump(mode="json")
+
+@router.get("/forecast")
+def forecast(city: Literal["lucknow","delhi","shimla","mumbai"]="lucknow"):
+    try:
+        rows=weather_signals(city)
+        return {"signals":[s.model_dump(mode="json") for s in rows],"source":"Open-Meteo / CAMS model forecast","aqi_standard":"US AQI","calibrated":False}
+    except (httpx.HTTPError,ValueError,KeyError,TypeError):
+        raise HTTPException(503,"Forecast unavailable or incomplete. Use the explicitly synthetic demo instead.")
+
+@router.post("/assess")
+def run(body: Assessment):
+    return assess(body)
+
+from io import BytesIO
+from fastapi.responses import Response
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
+
+@router.post("/report")
+def report(body: Assessment):
+    result=assess(body)
+    buffer=BytesIO()
+    c=canvas.Canvas(buffer,pagesize=A4)
+    c.setTitle("BackupProof AI advanced preparedness brief")
+    c.setFillColorRGB(.07,.15,.24)
+    c.rect(0,740,595,102,fill=1,stroke=0)
+    c.setFillColorRGB(1,1,1)
+    c.setFont("Helvetica-Bold",24)
+    c.drawString(40,790,"BackupProof AI")
+    c.setFont("Helvetica",12)
+    c.drawString(40,765,"Winter continuity / executive planning brief")
+    c.setFillColorRGB(.07,.15,.24)
+    y=710
+    def line(s,bold=False):
+        nonlocal y
+        c.setFont("Helvetica-Bold" if bold else "Helvetica",11)
+        c.drawString(40,y,s.encode("latin-1","replace").decode("latin-1")[:90])
+        y-=21
+    line("Synthetic planning estimates - not clinical validation",True)
+    line("Original coverage: "+str(result["baseline"]["coverage"])+"%")
+    line("Optimized coverage: "+str(result["improved"]["coverage"])+"%")
+    line("Stressed coverage: "+str(result["selected"]["stress_coverage"])+"%")
+    line("Budget INR "+str(body.budget)+" / spent INR "+str(result["selected"]["cost"]))
+    line("Preparation days: "+str(body.prep_days))
+    line("Selected interventions",True)
+    for action in body.plan.actions:
+        if action.id in result["selected"]["ids"]:
+            line(action.label+" / INR "+str(action.cost))
+    line("Shared dependency risks",True)
+    for item in result["shared"][:5]:
+        line(item["resource"]+" -> "+", ".join(item["providers"]))
+    line("Assumptions",True)
+    line("Forecast-to-capacity rules are uncalibrated; costs are user assumptions.")
+    line("72-hour exercise; operating hours 08:00-16:00 IST.")
+    line("Independent validation and human approval are required.")
+    c.save()
+    return Response(buffer.getvalue(),media_type="application/pdf",headers={"Content-Disposition":"attachment; filename=backupproof-advanced-brief.pdf","Cache-Control":"no-store"})
+
+import asyncio
+import json
+import sys
+from threading import Lock
+from fastapi.responses import StreamingResponse
+
+AGENT_PROCESS_LOCK=Lock()
+
+@router.post("/agent/stream")
+async def agent_stream(body: Assessment):
+    async def events():
+        if not AGENT_PROCESS_LOCK.acquire(blocking=False):
+            yield json.dumps({"event":"error","message":"An advanced review is already running."})+"\n"
+            return
+        process=None
+        try:
+            process=await asyncio.create_subprocess_exec(sys.executable,"-m","backend.agents.advanced",
+                stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
+            process.stdin.write(body.model_dump_json().encode())
+            await process.stdin.drain()
+            process.stdin.close()
+            deadline=asyncio.get_running_loop().time()+330
+            while True:
+                remaining=deadline-asyncio.get_running_loop().time()
+                if remaining<=0: raise TimeoutError
+                line=await asyncio.wait_for(process.stdout.readline(),timeout=remaining)
+                if not line: break
+                try:
+                    event=json.loads(line)
+                    if event.get("event") in {"progress","result","error"}:
+                        yield json.dumps(event)+"\n"
+                except (ValueError,AttributeError):
+                    continue
+            if await process.wait()!=0:
+                yield json.dumps({"event":"error","message":"Live review did not finish. Use deterministic calculations."})+"\n"
+        except (TimeoutError,OSError):
+            yield json.dumps({"event":"error","message":"Live review timed out or could not start."})+"\n"
+        finally:
+            if process is not None and process.returncode is None:
+                process.kill()
+                await process.wait()
+            AGENT_PROCESS_LOCK.release()
+    return StreamingResponse(events(),media_type="application/x-ndjson",headers={"Cache-Control":"no-store","X-Accel-Buffering":"no"})
+
+@router.get("/regional-context")
+def regional_context():
+    from backend.engine.regional_evidence import regional_context
+    return regional_context()
+
+@router.get("/historical-fog")
+def historical_fog():
+    from datetime import datetime,timedelta,timezone
+    from backend.engine.advanced import Signal
+    from backend.engine.historical_events import EVENTS
+    start=datetime(2024,1,14,tzinfo=timezone(timedelta(hours=5,minutes=30)))
+    # The two half-hour observations are assigned to the containing hourly bins.
+    # Unobserved hours are unknown, not fabricated observations.
+    rows=[Signal(time=start+timedelta(hours=h),visibility_m={5:50,8:25}.get(h)) for h in range(72)]
+    return {"signals":[s.model_dump(mode="json") for s in rows],
+            "source":"IMD observations 14 Jan 2024; 2 observed bins, 70 unknown; missing inputs use neutral planning assumptions",
+            "event":EVENTS["lucknow_fog_2024"],"calibrated":False}

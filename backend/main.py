@@ -98,3 +98,6 @@ app.include_router(historical_router)
 
 from backend.api.executive_report import router as executive_report_router
 app.include_router(executive_report_router)
+
+from backend.api.advanced import router as advanced_router
+app.include_router(advanced_router)
