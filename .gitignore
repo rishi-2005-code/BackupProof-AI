@@ -1,0 +1,15 @@
+.venv/
+.env
+__pycache__/
+node_modules/
+.DS_Store
+.aws-sam/
+
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+.pytest_cache/
+*.pyc
+dist/
