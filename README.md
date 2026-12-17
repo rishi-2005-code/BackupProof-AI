@@ -9,22 +9,13 @@ Winter fog, pollution and seasonal demand can disrupt outpatient service deliver
 
 ## Try the full application
 
-**[Open BackupProof AI — full dashboard](https://powder-guestbook-filter-grow.trycloudflare.com/)**
+**[🚀 Open BackupProof AI — live Vercel dashboard](https://backup-proof-ai.vercel.app/)**
 
-**Judge access (public mode):**
+Public judge access: no username or password required. The hosted React dashboard and Python API run independently of the presenter's MacBook, within Vercel Hobby usage limits. The presenter confirmed the dashboard opens on 17 December 2026; complete external API and laptop-off smoke testing remains a separate verification step.
 
-| Login field | Value |
-|---|---|
-| Username | Not required |
-| Password | Not required |
+The hosted edition supports deterministic simulations, optimization, environmental and geographic data retrieval, historical scenario evaluation, the fictional sample PDF and session-only archive. Monitoring refreshes on request; live Ollama/Strands inference and continuous background monitoring remain in the local edition. No patient records or paid AWS resources are required.
 
-If a login dialog appears, the host is still running private mode and must switch to public mode, or provide temporary private demo credentials directly to the judges. See [Judge access guide](docs/judge_access.md).
-
-Temporary HTTPS preview of the actual React dashboard and Python APIs, served from the developer's Mac using Cloudflare Quick Tunnel. Tunnel creation was observed on 17 December 2026; independent external end-to-end availability has not yet been verified. The address works only while the local services and tunnel are running, and may change after a restart.
-
-The host can run the no-login public mode (`python -m scripts.serve_full_demo --public`) or the private mode (username `judge`, password supplied privately). Public mode provides the full dashboard with deterministic simulations, sample PDF extraction and session-only archive; guided live Strands review is rate limited; arbitrary uploads and shared database access are restricted. Never publish passwords in this repository. Use fictional planning inputs only; do not upload patient records. No AWS cloud resources are required.
-
-If the temporary preview is offline, use the [portable static demonstration](https://rishi-2005-code.github.io/BackupProof-AI/) (subject to Pages deployment availability), or follow the [full local setup and sharing instructions](docs/full_site.md). The static demonstration is not the full live application.
+See [Judge access guide](docs/judge_access.md), [hosted workspace](docs/hosted_workspace.md) or [local setup](docs/full_site.md). If the hosted service is temporarily unavailable, use the [portable static demonstration](https://rishi-2005-code.github.io/BackupProof-AI/) (subject to Pages deployment availability). The portable demonstration is not the full live backend.
 
 ## Guided advanced demonstration
 
@@ -32,7 +23,7 @@ The main branch includes a single workflow: load a fictional hospital plan, insp
 
 See [advanced setup, evidence boundaries and cloud staging notes](docs/advanced_upgrade.md). A portable read-only HTML demo can be generated with python -m scripts.build_judge_demo; verified workflow artifacts and browser screenshots are available from the [GitHub Actions workflow](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml) when its checks pass. The advanced integration passed 133 backend tests, frontend compilation and Chromium checks before merging; the 119 backend and 24 QA results below describe the earlier local baseline.
 
-**Free judge-site hosting:** see [GitHub Pages publishing instructions](docs/judge_site.md). No AWS account or paid AWS resources are required. The static site is a precomputed, synthetic demonstration, not the full live backend. To share the entire interactive dashboard and actual local APIs without AWS charges, follow [the temporary authenticated full-stack preview instructions](docs/full_site.md).
+**Free judge-site hosting:** see [GitHub Pages publishing instructions](docs/judge_site.md). No AWS account or paid AWS resources are required. The static site is a precomputed, synthetic demonstration, not the full live backend. For the full hosted dashboard, use [Vercel](https://backup-proof-ai.vercel.app/); for live local Strands inference, follow [local setup](docs/full_site.md).
 
 ## What makes it different
 
@@ -147,4 +138,4 @@ Step 53 evaluates 2024-selected fixed preparedness strategies on held-out 2025�
 
 ## Independent hosted workspace
 
-Vercel Hobby configuration and a request-based public FastAPI application are provided in app.py and vercel.json. See [hosted workspace](docs/hosted_workspace.md). A verified hosted URL will be listed after deployment. Local live Strands and continuously running monitor remain available in the Mac edition; the hosted version runs actual deterministic tools without requiring the Mac.
+Vercel Hobby configuration and a request-based public FastAPI application are provided in app.py and vercel.json. See [hosted workspace](docs/hosted_workspace.md). [Open the deployed dashboard](https://backup-proof-ai.vercel.app/). Local live Strands and continuously running monitor remain available in the Mac edition; the hosted version runs actual deterministic tools without requiring the Mac.

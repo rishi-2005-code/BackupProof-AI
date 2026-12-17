@@ -1,5 +1,9 @@
 # Independent judge hosting (Vercel Hobby)
 
+**Public dashboard: [https://backup-proof-ai.vercel.app/](https://backup-proof-ai.vercel.app/)**
+
+The presenter confirmed the dashboard opens on 17 December 2026. Complete independent smoke tests are still required.
+
 Root app.py is a public FastAPI application with an allowlist of existing deterministic endpoints. Vercel builds the full React dashboard using VITE_PUBLIC_DEMO and VITE_HOSTED_DEMO; the same origin serves the API. No AWS resources, payment setup, secrets, local Ollama, DynamoDB, or SAM are required. Intended for non-commercial educational demonstration within Hobby limits. Keep local scripts intact.
 
 Hosted monitoring is request driven and instance-local, with five-minute refresh targets while visitors poll; no continuous worker or persistent alert history is guaranteed. Scientific evaluation retrieves all three windows within the same invocation. Unavailable external data is not invented. Local Strands execution, uploads and shared storage are excluded; the local Mac version continues to support them. Hosted PDF export and sample ingestion use the actual deterministic tools. Public limits are per instance, not a production DDoS guarantee. No patient records.
