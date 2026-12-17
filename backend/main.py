@@ -49,3 +49,11 @@ def hospital():
         "simulation_hours": 72,
         "budget_inr": 800000
     }
+
+from backend.api.twin import router as twin_router
+
+app.include_router(twin_router)
+
+from backend.api.independence import router as independence_router
+
+app.include_router(independence_router)

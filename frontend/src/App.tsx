@@ -1,0 +1,166 @@
+import { useCallback, useEffect, useState } from 'react'
+import {
+  ShieldCheck, Snowflake, Hospital, HeartPulse,
+  Users, Wallet, Network, Activity, Clock,
+  BrainCircuit, RefreshCw, ArrowUpRight, FileText
+} from 'lucide-react'
+import './App.css'
+import TwinPanel from './TwinPanel'
+import IndependencePanel from './IndependencePanel'
+
+const API = 'http://127.0.0.1:8080'
+
+interface HospitalData {
+  name: string
+  city: string
+  data_type: string
+  total_beds: number
+  icu_beds: number
+  staff: number
+  daily_opd_capacity: number
+  simulation_hours: number
+  budget_inr: number
+}
+
+const modules = [
+  { name: 'Shared-Fate X-Ray', icon: Network, text: 'Visualize overlapping recovery commitments.' },
+  { name: 'Independence Score', icon: ShieldCheck, text: 'Measure backup independence.' },
+  { name: 'Winter Simulator', icon: Snowflake, text: 'Evaluate seasonal service continuity.' },
+  { name: 'Budget Optimizer', icon: Wallet, text: 'Compare affordable improvements.' },
+  { name: 'Strands Intelligence', icon: BrainCircuit, text: 'AI-powered computational tool orchestration.' },
+  { name: 'Plan vs. Reality', icon: Activity, text: 'Compare declared and modeled preparedness.' }
+]
+
+function App() {
+  const [hospital, setHospital] = useState<HospitalData | null>(null)
+  const [online, setOnline] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const refresh = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const [health, facility] = await Promise.all([
+        fetch(`${API}/api/health`),
+        fetch(`${API}/api/hospital`)
+      ])
+      if (!health.ok || !facility.ok) throw new Error()
+      const status = await health.json()
+      setHospital(await facility.json())
+      setOnline(status.status === 'healthy')
+    } catch {
+      setOnline(false)
+      setHospital(null)
+      setError('Backend unavailable. Check the Python server on port 8080.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
+
+  const metrics = [
+    { name: 'Hospital beds', value: hospital?.total_beds, icon: Hospital },
+    { name: 'ICU capacity', value: hospital?.icu_beds, icon: HeartPulse },
+    { name: 'Healthcare staff', value: hospital?.staff, icon: Users },
+    { name: 'Daily OPD capacity', value: hospital?.daily_opd_capacity, icon: Activity },
+    { name: 'Planning horizon', value: hospital ? `${hospital.simulation_hours}h` : undefined, icon: Clock },
+    { name: 'Available budget', value: hospital ? `₹${hospital.budget_inr.toLocaleString('en-IN')}` : undefined, icon: Wallet }
+  ]
+
+  return (
+    <div className="dashboard">
+      <aside>
+        <div className="brand">
+          <div className="logo"><ShieldCheck size={30}/></div>
+          <div><strong>BackupProof AI</strong><small>RESILIENCE INTELLIGENCE</small></div>
+        </div>
+
+        <div className="nav-heading">COMMAND CENTRE</div>
+        <a className="selected" href="#overview"><Hospital size={19}/> Overview</a>
+        <a href="#assessment"><ShieldCheck size={19}/> Resilience assessment</a>
+        <a href="#modules"><Network size={19}/> Intelligence modules</a>
+        <a href={`${API}/docs`} target="_blank" rel="noreferrer"><FileText size={19}/> API documentation</a>
+
+        <div className="nav-heading secondary">IN DEVELOPMENT</div>
+        {modules.map(({name, icon: Icon}) => (
+          <div className="nav-pending" key={name}><Icon size={17}/>{name}</div>
+        ))}
+
+        <div className="sidebar-bottom">
+          <Snowflake size={24}/>
+          <strong>Winter Resilience Edition</strong>
+          <small>Amazon Winter Hacks 2026</small>
+        </div>
+      </aside>
+
+      <main id="overview">
+        <header>
+          <div className="eyebrow">INFRASTRUCTURE / COMMAND CENTRE</div>
+          <div className={`status ${online ? 'online' : 'offline'}`} aria-live="polite">
+            <span className="status-dot"/>
+            {loading ? 'Connecting' : online ? 'Backend online' : 'Backend offline'}
+          </div>
+        </header>
+
+        <section className="hero">
+          <div className="hero-content">
+            <div className="eyebrow"><Snowflake size={15}/> WINTER RESILIENCE INTELLIGENCE</div>
+            <h1>Prepared for<br/><em>the unexpected.</em></h1>
+            <p>Because redundancy without independence is an illusion of safety.</p>
+            <div className="facility">{hospital?.name ?? 'Facility unavailable'} · {hospital?.city ?? 'India'}</div>
+          </div>
+          <Snowflake className="hero-snow" size={210}/>
+        </section>
+
+        {error && <div className="error" role="alert">{error}</div>}
+
+        <div className="section-heading">
+          <div><h2>Facility overview</h2><p>Synthetic hospital planning model</p></div>
+          <button onClick={() => void refresh()} disabled={loading}>
+            <RefreshCw size={16}/>{loading ? 'Loading…' : 'Refresh data'}
+          </button>
+        </div>
+
+        <section className="metrics">
+          {metrics.map(({name, value, icon: Icon}) => (
+            <article className="metric" key={name}>
+              <div className="metric-icon"><Icon size={22}/></div>
+              <span>{name}</span>
+              <strong>{value ?? '—'}</strong>
+            </article>
+          ))}
+        </section>
+
+        <div className="section-heading" id="assessment">
+          <div><h2>Resilience assessment</h2><p>Core computational intelligence</p></div>
+        </div>
+
+        <TwinPanel api={API}/>
+<IndependencePanel api={API}/>
+
+        <div className="section-heading" id="modules">
+          <div><h2>Intelligence modules</h2><p>Designed for winter healthcare preparedness</p></div>
+        </div>
+
+        <section className="modules">
+          {modules.map(({name, text, icon: Icon}) => (
+            <article className="module" key={name}>
+              <div className="module-top"><Icon size={27}/><ArrowUpRight size={17}/></div>
+              <h3>{name}</h3>
+              <p>{text}</p>
+              <span className="pending">{['Shared-Fate X-Ray', 'Independence Score'].includes(name) ? 'Available' : 'Integration pending'}</span>
+            </article>
+          ))}
+        </section>
+
+        <footer>BackupProof AI · Research prototype · Synthetic data · Not a hospital safety certification.</footer>
+      </main>
+    </div>
+  )
+}
+
+export default App
