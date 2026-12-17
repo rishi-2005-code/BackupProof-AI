@@ -275,6 +275,32 @@ def assess(req):
     if solver.Solve(model)!=cp_model.OPTIMAL:
         raise RuntimeError("Portfolio optimization failed")
     best=next(c for c,x in zip(feasible,flags) if solver.Value(x))
+    # Both heuristics are evaluated on precisely the same precomputed feasible
+    # portfolios. No extra solver invocations or favorable test-case selection.
+    lookup={frozenset(c["ids"]):c for c in feasible}
+    capacity_ids=[]
+    for action in sorted(eligible,key=lambda a:(-a.extra_slots,a.cost,a.lead_days,a.id)):
+        trial=capacity_ids+[action.id]
+        if frozenset(trial) in lookup:capacity_ids=trial
+    capacity_first=lookup[frozenset(capacity_ids)]
+    greedy=lookup[frozenset()]
+    while True:
+        options=[]
+        for action in eligible:
+            if action.id in greedy["ids"]:continue
+            trial=lookup.get(frozenset(greedy["ids"]+[action.id]))
+            if trial is None:continue
+            gain=round(trial["stress_coverage"]-greedy["stress_coverage"],2)
+            if gain>0:
+                options.append((gain/max(1,action.cost),gain,trial["coverage"],-action.cost,action.id,trial))
+        if not options:break
+        greedy=max(options,key=lambda x:x[:-1])[-1]
+    benchmark={"capacity_first":capacity_first,"greedy":greedy,
+        "cp_sat":best,"feasible_portfolios":len(feasible),
+        "gain_vs_capacity_first_pp":round(best["stress_coverage"]-capacity_first["stress_coverage"],2),
+        "gain_vs_greedy_pp":round(best["stress_coverage"]-greedy["stress_coverage"],2),
+        "method":"Capacity-first ranks nominal added slots; greedy ranks positive marginal stressed coverage per rupee (zero-cost denominator 1). Same scenario, action set, budget and lead-time limit. CP-SAT selects from all feasible evaluated portfolios. Ties are reported, not hidden.",
+        "limitation":"Modeled stressed coverage, not measured hospital improvement or a solver runtime comparison."}
     frontier=[c for c in candidates if not any(d["cost"]<=c["cost"] and d["coverage"]>=c["coverage"] and d["stress_coverage"]>=c["stress_coverage"] and
         (d["cost"]<c["cost"] or d["coverage"]>c["coverage"] or d["stress_coverage"]>c["stress_coverage"]) for d in candidates)]
     baseline=evaluate(req,detail=True)
@@ -300,6 +326,6 @@ def assess(req):
             providers=[p.id for p in req.plan.nodes if p.kind=="provider" and p.id in descendants]
             if len(providers)>1: shared.append({"resource":n.id,"providers":providers})
     return {"baseline":baseline,"improved":improved,"baseline_stress":evaluate(req,stress=True)["coverage"],
-            "selected":best,"frontier":sorted(frontier,key=lambda c:(c["cost"],c["coverage"])),
+            "selected":best,"benchmark":benchmark,"frontier":sorted(frontier,key=lambda c:(c["cost"],c["coverage"])),
             "shared":shared,"counterfactuals":explanations,"pareto":sorted(pareto,key=lambda c:(c["cost"],c["lead_days"],-c["stress_coverage"])),"cascade_enabled":req.cascade,"data_type":"synthetic_capacity_model",
             "limitation":"Forecast-to-capacity rules and costs are uncalibrated planning assumptions. Priority is an operational tie-break, not clinical triage. Missing signals do not imply safety."}
