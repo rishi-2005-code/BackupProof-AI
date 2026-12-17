@@ -2,12 +2,14 @@ import {useEffect,useState} from 'react'
 import './JudgeProof.css'
 import {XRayTimeline} from './PremiumXRay'
 import {JudgeGuide,Evidence} from './PremiumExperience'
+import WhatIfChat,{BenchmarkPanel} from './WhatIfChat'
+import type {Benchmark} from './WhatIfChat'
 
 type Node={id:string;label:string;kind:string;depends_on:string[];serves?:string[];slots?:number}
 type Action={id:string;label:string;provider:string;cost:number;lead_days:number;extra_slots:number}
 type Input={plan:{name:string;nodes:Node[];actions:Action[]};signals:unknown[];failures:{resource:string;start:number;end:number;availability:number}[];budget:number;prep_days:number}
 type Run={coverage:number;covered:number;demand:number;timeline:{hour:number;availability:Record<string,number>}[]}
-type Result={baseline:Run;improved:Run;baseline_stress:number;selected:{ids:string[];cost:number;stress_coverage:number};shared:{resource:string;providers:string[]}[];counterfactuals:{action:string;coverage_loss_pp:number}[];limitation:string}
+type Result={benchmark:Benchmark;baseline:Run;improved:Run;baseline_stress:number;selected:{ids:string[];cost:number;stress_coverage:number};shared:{resource:string;providers:string[]}[];counterfactuals:{action:string;coverage_loss_pp:number}[];limitation:string}
 type Audit={framework:string;sdk_version:string;input_sha256:string;mode:string;records:{id:string;role:string;tool:string;output_sha256:string;findings:Record<string,unknown>}[];limitation:string}
 type Agent={framework:string;status:string;mode:string;tools:Record<string,unknown>;role_status:Record<string,string>}
 const hosted=import.meta.env.VITE_HOSTED_DEMO==='true'
@@ -122,6 +124,7 @@ export default function JudgeDemoPanel({api}:{api:string}){
    <ul>{selected.map(a=><li key={a.id}>{a.label} — {money(a.cost)} · {a.lead_days} days</li>)}</ul>
    <p><strong>Residual risk:</strong> {pct(100-proof.result.selected.stress_coverage)} of worst-case modeled demand remains uncovered. This is not a hospital safety certification.</p>
    <details><summary>Inspect exact scenario inputs and solver output</summary><pre>{JSON.stringify(proof,null,2)}</pre></details>
+   <BenchmarkPanel data={proof.result.benchmark}/>
    <h3>3. Verify the evidence</h3>
    <p>Hosted review executes real AWS Strands SDK tools directly; it does not use LLM inference. Local edition additionally supports two genuine model-driven role agents.</p>
    <div className="jp-actions"><button disabled={!!busy} onClick={()=>void review()}>{busy==='audit'?'Executing tools…':'Verify five Strands tools'}</button><button disabled={!!busy||hosted} onClick={()=>void live()}>{busy==='agent'?'Running local role agents…':'Run genuine Red + Blue agents'}</button></div>
@@ -133,6 +136,7 @@ export default function JudgeDemoPanel({api}:{api:string}){
    <button disabled={!!busy} onClick={download}>Download judge evidence JSON</button> <a href="#winter-demo">Open full guided crisis workspace</a>
    <p>{proof.result.limitation} No external actions or approvals are performed.</p>
   </>}
+  <WhatIfChat api={api}/>
   <h3>Explore the evidence</h3><p><a href="#winter-demo">Guided crisis workspace</a> · <a href="#regional-network">Regional network</a> · <a href="#assurance-validation">Validation and equity</a></p>
  </section>
 }
