@@ -1,4 +1,8 @@
 """Temporary, authenticated full-stack demo; no AWS cloud resources."""
+import argparse
+import asyncio
+from collections import deque
+import time
 import base64
 import hmac
 import os
@@ -8,18 +12,28 @@ import subprocess
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI
-from starlette.responses import PlainTextResponse
+from starlette.responses import PlainTextResponse, JSONResponse
 from starlette.staticfiles import StaticFiles
 
 ROOT = Path(__file__).resolve().parents[1]
 PORT = 8090
 MAX_BODY = 6 * 1024 * 1024
+PUBLIC_GET = frozenset({"/api/health","/api/hospital","/api/twin","/api/independence",
+    "/api/winter","/api/winter/cities","/api/simulation","/api/simulation/scenarios",
+    "/api/monte-carlo","/api/sensitivity","/api/plan-reality","/api/optimizer",
+    "/api/tabletop","/api/patient-impact","/api/historical-events","/api/executive-report",
+    "/api/advanced/demo","/api/advanced/forecast","/api/advanced/regional-context",
+    "/api/advanced/historical-fog","/api/public/sample-plan"})
+PUBLIC_POST = frozenset({"/api/advanced/assess","/api/advanced/report"})
 
 
 class DemoGuard:
-    def __init__(self, app, password):
+    def __init__(self, app, password, public=False):
         self.app = app
-        self.expected = b"Basic " + base64.b64encode(("judge:" + password).encode())
+        self.public = public
+        self.expected = None if public else b"Basic " + base64.b64encode(("judge:" + password).encode())
+        self.active = 0
+        self.requests = deque()
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -27,13 +41,22 @@ class DemoGuard:
             return
         headers = dict(scope["headers"])
         async def reject(status, message, extra=None):
-            response = PlainTextResponse(message, status_code=status,
+            response = JSONResponse({"detail": message}, status_code=status,
                 headers={"Cache-Control": "no-store", **(extra or {})})
             await response(scope, receive, send)
-        if not hmac.compare_digest(headers.get(b"authorization", b""), self.expected):
+        if not self.public and not hmac.compare_digest(headers.get(b"authorization", b""), self.expected):
             await reject(401, "Full demo: enter the private judge credentials.",
                          {"WWW-Authenticate": 'Basic realm="BackupProof AI demo"'})
             return
+        path, method = scope["path"], scope["method"]
+        public_api = self.public and path.startswith("/api/")
+        if self.public:
+            historical = path.startswith("/api/historical-events/") and path.count("/") == 3
+            allowed = ((method in ("GET", "HEAD") and (path in PUBLIC_GET or historical)) or
+                       (method == "POST" and path in PUBLIC_POST))
+            if (public_api and not allowed) or (not public_api and method not in ("GET", "HEAD")):
+                await reject(403, "Restricted in public demo; use the private/local version.")
+                return
         if scope["method"] not in ("GET", "HEAD", "OPTIONS"):
             site = headers.get(b"sec-fetch-site", b"")
             origin = headers.get(b"origin", b"").decode("latin1")
@@ -47,13 +70,17 @@ class DemoGuard:
             chunks = []
             size = 0
             while True:
-                item = await receive()
+                try:
+                    item = await asyncio.wait_for(receive(), timeout=10)
+                except TimeoutError:
+                    await reject(408, "Request body timed out.")
+                    return
                 if item["type"] == "http.disconnect":
                     return
                 body = item.get("body", b"")
                 size += len(body)
-                if size > MAX_BODY:
-                    await reject(413, "Demo request exceeds 6 MiB.")
+                if size > (256 * 1024 if self.public else MAX_BODY):
+                    await reject(413, "Demo request exceeds the configured size limit.")
                     return
                 chunks.append(body)
                 if not item.get("more_body"):
@@ -75,12 +102,26 @@ class DemoGuard:
                                             (b"x-content-type-options", b"nosniff"),
                                             (b"x-frame-options", b"DENY")])
             await send(message)
-        await self.app(scope, receive, protected_send)
+        if public_api:
+            now = time.monotonic()
+            while self.requests and now - self.requests[0] >= 60:
+                self.requests.popleft()
+            if len(self.requests) >= 180 or self.active >= 12:
+                await reject(429, "Public demo busy; retry shortly.", {"Retry-After": "10"})
+                return
+            self.requests.append(now)
+            self.active += 1
+            try:
+                await self.app(scope, receive, protected_send)
+            finally:
+                self.active -= 1
+        else:
+            await self.app(scope, receive, protected_send)
 
 
-def create_app(password, dist):
+def create_app(password, dist, public=False):
     from backend.main import app as backend
-    if not password or len(password) < 16:
+    if not public and (not password or len(password) < 16):
         raise ValueError("Use a long random demo password.")
     dist = Path(dist)
     if not (dist / "index.html").is_file():
@@ -90,12 +131,22 @@ def create_app(password, dist):
     # Reuse every original API route, leaving the regular local app untouched.
     app.router.routes.extend(route for route in backend.routes
                              if getattr(route, "path", None) != "/")
+    if public:
+        from backend.engine.plan_ingestion import ingest_pdf
+        # Only the shipped fictional PDF is ever parsed in public mode.
+        sample = ingest_pdf((ROOT / "data/sample_contingency_plan.pdf").read_bytes())
+        @app.get("/api/public/sample-plan")
+        def sample_plan():
+            return sample
     app.mount("/", StaticFiles(directory=dist, html=True), name="dashboard")
-    return DemoGuard(app, password)
+    return DemoGuard(app, password, public=public)
 
 
 def main():
     import uvicorn
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--public", action="store_true", help="No login; restricted synthetic demo")
+    args = parser.parse_args()
     # Always use local-only services and a separate synthetic archive table.
     os.environ["BACKUPPROOF_DYNAMODB_MODE"] = "local"
     os.environ["BACKUPPROOF_DYNAMODB_ENDPOINT"] = "http://127.0.0.1:8001"
@@ -103,15 +154,20 @@ def main():
     os.environ["BACKUPPROOF_OLLAMA_HOST"] = "http://127.0.0.1:11434"
     os.environ.pop("BACKUPPROOF_BEDROCK_MODEL_ID", None)
     os.environ["AWS_EC2_METADATA_DISABLED"] = "true"
-    from backend.engine import assessment_store as store
-    store.initialize(store.client())
+    if not args.public:
+        from backend.engine import assessment_store as store
+        store.initialize(store.client())
     subprocess.run(["npm", "run", "build"], cwd=ROOT / "frontend",
-                   env={**os.environ, "VITE_API_BASE_URL": ""}, check=True)
-    password = secrets.token_urlsafe(24)
-    app = create_app(password, ROOT / "frontend" / "dist")
+                   env={**os.environ, "VITE_API_BASE_URL": "",
+                        "VITE_PUBLIC_DEMO": "true" if args.public else "false"}, check=True)
+    password = None if args.public else secrets.token_urlsafe(24)
+    app = create_app(password, ROOT / "frontend" / "dist", public=args.public)
     print("\nFull dashboard: http://127.0.0.1:8090/", flush=True)
-    print("Username: judge", flush=True)
-    print("Temporary password (share privately, never commit): " + password, flush=True)
+    if args.public:
+        print("PUBLIC DEMO: no login; live AI, arbitrary uploads and server archive disabled.", flush=True)
+    else:
+        print("Username: judge", flush=True)
+        print("Temporary password (share privately, never commit): " + password, flush=True)
     print("Synthetic inputs only. Stop the tunnel and this process after judging.", flush=True)
     uvicorn.run(app, host="127.0.0.1", port=PORT, proxy_headers=False)
 

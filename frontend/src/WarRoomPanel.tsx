@@ -62,7 +62,7 @@ export default function WarRoomPanel({api}: {api:string}) {
       <label>Winter scenario<select disabled={!!busy} value={scenario} onChange={e=>{setScenario(e.target.value);reset()}}>{scenarios.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
       <label>Budget (INR)<input disabled={!!busy} type="number" min="0" max="2000000" step="1" value={budget} onChange={e=>{setBudget(e.target.value);reset()}}/></label>
       <label>Preparation days<input disabled={!!busy} type="number" min="0" max="90" step="1" value={days} onChange={e=>{setDays(e.target.value);reset()}}/></label>
-      <div className="wr-buttons"><button disabled={!valid||!!busy} onClick={()=>void run('math')}><Activity size={16}/> Quick stress test</button><button className="wr-primary" disabled={!valid||!!busy} onClick={()=>void run('agents')}><Play size={16}/> Run both Strands agents</button></div>
+      <div className="wr-buttons"><button disabled={!valid||!!busy} onClick={()=>void run('math')}><Activity size={16}/> Quick stress test</button><button className="wr-primary" disabled={import.meta.env.VITE_PUBLIC_DEMO === "true"||!valid||!!busy} onClick={()=>void run('agents')}><Play size={16}/> Run both Strands agents</button></div>
     </div>
     {!valid && <p role="alert" className="wr-error">Enter a whole budget of ₹0–20,00,000 and 0–90 preparation days.</p>}
     {busy && <div className="wr-progress" role="status"><Clock size={20}/><div><strong>{busy==='agents'?'Local two-agent assessment':'Computing stress scenarios'} · {elapsed}s</strong><p>Awaiting backend results. Recorded tool events appear after completion, not as a simulated live feed.</p></div></div>}

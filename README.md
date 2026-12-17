@@ -13,7 +13,7 @@ Winter fog, pollution and seasonal demand can disrupt outpatient service deliver
 
 Temporary HTTPS preview of the actual React dashboard and Python APIs, served from the developer's Mac using Cloudflare Quick Tunnel. Tunnel creation was observed on 17 December 2026; independent external end-to-end availability has not yet been verified. The address works only while the local services and tunnel are running, and may change after a restart.
 
-Login username: `judge`. Request the temporary password privately from the developer. Never publish passwords in this repository. Use fictional planning inputs only; do not upload patient records. No AWS cloud resources are required.
+The host can run the no-login public mode (`python -m scripts.serve_full_demo --public`) or the private mode (username `judge`, password supplied privately). Public mode provides the full dashboard with deterministic simulations, sample PDF extraction and session-only archive; live inference, arbitrary uploads and shared database access are restricted. Never publish passwords in this repository. Use fictional planning inputs only; do not upload patient records. No AWS cloud resources are required.
 
 If the temporary preview is offline, use the [portable static demonstration](https://rishi-2005-code.github.io/BackupProof-AI/) (subject to Pages deployment availability), or follow the [full local setup and sharing instructions](docs/full_site.md). The static demonstration is not the full live application.
 

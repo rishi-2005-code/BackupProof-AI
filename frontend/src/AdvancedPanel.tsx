@@ -30,6 +30,7 @@ export default function AdvancedPanel({api}:{api:string}){
   const [source,setSource]=useState('Illustrative fog scenario')
   const [candidate,setCandidate]=useState<Candidate|null>(null)
   const [approved,setApproved]=useState<string[]>([])
+  const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === "true"
   const [file,setFile]=useState<File|null>(null)
   const [agent,setAgent]=useState<Record<string,unknown>|null>(null)
   const [agentBusy,setAgentBusy]=useState(false)
@@ -75,11 +76,11 @@ export default function AdvancedPanel({api}:{api:string}){
     }catch(e){setError(String(e))}finally{setBusy(false)}
   }
   async function upload(){
-    if(!file)return
+    if(!file&&!PUBLIC_DEMO)return
     setBusy(true);setError('');setCandidate(null);setApproved([])
     try{
-      const body=new FormData();body.append('file',file)
-      setCandidate(await request('/api/plan-ingestion',{method:'POST',body}))
+      const body=new FormData();if(file)body.append('file',file)
+      setCandidate(await (PUBLIC_DEMO?request('/api/public/sample-plan'):request('/api/plan-ingestion',{method:'POST',body})))
     }catch(e){setError(String(e))}finally{setBusy(false)}
   }
   function apply(){
@@ -179,7 +180,7 @@ export default function AdvancedPanel({api}:{api:string}){
       <RegionalPlot nodes={input.plan.nodes} availability={result.baseline.timeline[hour]?.availability??{}}/>
       {result.shared.map(s=><p key={s.resource}>Shared resource <b>{s.resource}</b> affects {s.providers.join(', ')}.</p>)}</>}
       {step===2&&result&&<><div className="adv-kpis"><article><small>Demand</small><strong>{result.baseline.demand}</strong></article><article><small>Covered slots</small><strong>{result.baseline.covered}</strong></article><article><small>Coverage</small><strong>{result.baseline.coverage}%</strong></article></div><p>{result.baseline.alerts.length} modeled operating hours below 70% coverage. This is a planning threshold, not an official alert.</p></>}
-      {step===3&&result&&<><p>Deterministic red-team stress case: additional demand +20% and susceptible resource availability −20%.</p><strong>Compound stress baseline: {result.baseline_stress}% coverage.</strong><p>Run the optional genuine Strands agent to audit this exact model. Without it, the results remain deterministic calculations.</p><button disabled={agentBusy||busy} onClick={()=>void liveAgent()}>{agentBusy?'Executing live agents…':'Run genuine Strands review'}</button>{Object.entries(progress).map(([role,status])=><p key={role} role="status">{role}: {status}</p>)}{agentError&&<p role="alert">{agentError}</p>}{agent&&<pre>{JSON.stringify(agent,null,2)}</pre>}</>}
+      {step===3&&result&&<><p>Deterministic red-team stress case: additional demand +20% and susceptible resource availability −20%.</p><strong>Compound stress baseline: {result.baseline_stress}% coverage.</strong><p>Run the optional genuine Strands agent to audit this exact model. Without it, the results remain deterministic calculations.</p>{PUBLIC_DEMO&&<p>Live AI is private; the deterministic stress case remains interactive.</p>}<button disabled={PUBLIC_DEMO||agentBusy||busy} onClick={()=>void liveAgent()}>{agentBusy?'Executing live agents…':'Run genuine Strands review'}</button>{Object.entries(progress).map(([role,status])=><p key={role} role="status">{role}: {status}</p>)}{agentError&&<p role="alert">{agentError}</p>}{agent&&<pre>{JSON.stringify(agent,null,2)}</pre>}</>}
       {step===4&&result&&<><p>CP-SAT selected robust actions: {currency(result.selected.cost)} of {currency(input.budget)}.</p>{input.plan.actions.filter(a=>result.selected.ids.includes(a.id)).map(a=><p key={a.id}><b>{a.label}</b> · {currency(a.cost)} · {a.lead_days} days · removal changes coverage by {result.counterfactuals.find(c=>c.action===a.id)?.coverage_loss_pp} percentage points.</p>)}</>}
       {step===5&&result&&<><div className="adv-kpis"><article><small>Original</small><strong>{result.baseline.coverage}%</strong></article><article><small>Optimized</small><strong>{result.improved.coverage}%</strong></article><article><small>Stressed optimized</small><strong>{result.selected.stress_coverage}%</strong></article></div>
       <h4>Budget / resilience frontier</h4><div className="adv-frontier">{result.frontier.map((c,i)=><div key={i}><span>{currency(c.cost)}</span><meter min={0} max={100} value={c.stress_coverage}/><span>{c.stress_coverage}% stressed · {c.coverage}% nominal</span></div>)}</div></>}
@@ -187,7 +188,7 @@ export default function AdvancedPanel({api}:{api:string}){
       <div className="adv-navigation"><button disabled={step===0} onClick={()=>setStep(s=>s-1)}>Previous</button><button disabled={step===6} onClick={()=>setStep(s=>s+1)}>Next step</button></div>
       <details><summary>Customize hospital model or import a reviewed PDF</summary>
         <p>Use a text-based PDF with explicit dependency statements. Approve edges, then confirm roles and capacity values in the editable plan. Never upload identifiable patient records.</p>
-        <input type="file" accept="application/pdf" onChange={e=>setFile(e.target.files?.[0]??null)}/><button disabled={!file||busy} onClick={()=>void upload()}>Extract candidate relationships</button>
+        <input type="file" accept="application/pdf" disabled={PUBLIC_DEMO} onChange={e=>setFile(e.target.files?.[0]??null)}/><button disabled={(!file&&!PUBLIC_DEMO)||busy} onClick={()=>void upload()}>{PUBLIC_DEMO?"Extract fictional sample relationships":"Extract candidate relationships"}</button>
         {candidate&&<><div className="adv-review">{candidate.edges.map(e=><label key={e.id}><input type="checkbox" checked={approved.includes(e.id)} onChange={ev=>setApproved(a=>ev.target.checked?[...a,e.id]:a.filter(x=>x!==e.id))}/>{e.evidence.map(x=>'p. '+x.page+': '+x.quote).join(' / ')}</label>)}</div><button disabled={!approved.length||busy} onClick={apply}>Apply reviewed edges to draft</button></>}
         <label>Editable plan JSON<textarea rows={20} value={draft} onChange={e=>{setDraft(e.target.value);setResult(null);setAgent(null)}} spellCheck={false} disabled={busy||agentBusy}/></label>
         <button disabled={busy||agentBusy} onClick={()=>void update()}>Validate and simulate this plan</button>

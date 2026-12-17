@@ -27,3 +27,7 @@ Use the HTTPS trycloudflare.com address printed by Cloudflare and privately prov
 The existing GitHub Pages static demo remains available as the permanent fallback. The verification workflow also uploads the complete compiled React frontend separately; that artifact needs the backend to operate.
 
 Cloudflare Quick Tunnels documentation: https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
+
+## Optional public, no-login preview
+
+Stop the private preview server and run `python -m scripts.serve_full_demo --public` from the repository root. Keep the existing Cloudflare tunnel running. This serves the entire React dashboard without credentials. Deterministic APIs and report generation remain live. Only the bundled fictional PDF can be extracted; archive records are held in the current browser session. Live LLM inference, visitor file upload, server archive access and unknown API paths are blocked. The public API uses a global concurrency and request-rate cap and smaller body limit. This is a temporary synthetic demo, not hardened public production hosting. Stop the tunnel when done. Private mode is unchanged and still offers the full local workflows.

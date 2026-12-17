@@ -21,6 +21,7 @@ import ExecutiveReportPanel from './ExecutiveReportPanel'
 import WinterPanel from './WinterPanel'
 import AdvancedPanel from './AdvancedPanel'
 
+const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
 const API = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8080'
 
 interface HospitalData {
@@ -139,6 +140,7 @@ function App() {
           <Snowflake className="hero-snow" size={210}/>
         </section>
 
+        {PUBLIC_DEMO && <p role="status" style={{padding:16,border:"1px solid #36637a",borderRadius:10,color:"#bde8f1"}}><strong>Public interactive demo · No sign-in.</strong> Fictional planning inputs only. Live AI calls and server storage are private; use the built-in sample document and browser-session archive. All calculations are modeled, not clinical validation.</p>}
         {error && <div className="error" role="alert">{error}</div>}
 
         <AdvancedPanel api={API}/>
