@@ -4,7 +4,7 @@ Open the Overview → Judge demo tab. This is a new, focused entry point, not a 
 
 1. Run judge scenario. The actual existing /api/advanced/demo and /api/advanced/assess endpoints compute the fixed fictional Lucknow scenario.
 2. Point to Provider A and Provider B inheriting a transport corridor outage. Availability comes from the solver timeline at the outage start.
-3. Compare stressed coverage on identical input (documented reference: 30.82% to 59.79%, +28.97 percentage points). Show the intervention budget, lead time and residual risk.
+3. Compare stressed coverage on identical input (documented reference: 33.42% to 83.74%, +50.32 percentage points). Show the intervention budget, lead time and residual risk.
 4. Verify five Strands tools. The hosted service performs real SDK direct tool execution, not LLM inference. The client checks continuity findings against the displayed computation. In the local edition, optionally run genuine Red and Blue agents; both returned tool results must agree with the displayed numbers. Do not present deterministic hosted tools as LLM agents.
 5. Download the JSON evidence containing the exact input, result and any completed tool reviews. No archive, real patient data or background service required.
 
