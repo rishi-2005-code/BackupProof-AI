@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 import './JudgeProof.css'
 
 type Node={id:string;label:string;kind:string;depends_on:string[]}
@@ -31,6 +31,22 @@ export default function JudgeDemoPanel({api}:{api:string}){
    setProof({input,result})
   }catch(e){setError(String(e))}finally{setBusy('')}
  }
+ useEffect(()=>{
+  if(new URLSearchParams(window.location.search).get('demo')!=='lucknow')return
+  const ctrl=new AbortController()
+  setBusy('scenario')
+  async function load(){
+   try{
+    const d=await fetch(api+'/api/advanced/demo',{signal:ctrl.signal});if(!d.ok)throw Error('Scenario unavailable')
+    const input:Input=await d.json()
+    const r=await fetch(api+'/api/advanced/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),signal:ctrl.signal});if(!r.ok)throw Error('Solver unavailable: '+r.status)
+    const result:Result=await r.json()
+    if(!ctrl.signal.aborted)setProof({input,result})
+   }catch(e){if(!ctrl.signal.aborted)setError(String(e))}finally{if(!ctrl.signal.aborted)setBusy('')}
+  }
+  void load()
+  return ()=>ctrl.abort()
+ },[api])
  async function review(){
   if(!proof)return
   setBusy('audit');setError('');setAudit(null)
