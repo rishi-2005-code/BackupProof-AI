@@ -31,13 +31,16 @@ def main():
             # Keep external feeds out of this deterministic integration test; real API smoke is separate.
             page.route("**/api/live/monitor?*",lambda route:route.fulfill(status=503,content_type="application/json",body='{"detail":"External forecast intentionally excluded from local release test"}'))
             page.goto(BASE,wait_until="domcontentloaded")
+            page.goto(BASE+"#predictive-alerts",wait_until="domcontentloaded")
             expect(page.locator("#predictive-alerts").get_by_role("heading",name="Predictive alert intelligence")).to_be_visible(timeout=30000)
+            page.goto(BASE+"#regional-network",wait_until="domcontentloaded")
             region=page.locator("#regional-network")
             region.get_by_role("button",name="Run regional network optimization").click()
             expect(region.get_by_role("heading",name="Three-day allocation")).to_be_visible(timeout=60000)
             with page.expect_download(timeout=30000) as d:
                 region.get_by_role("button",name="Download regional assessment JSON").click()
             assert json.loads(d.value.path().read_text())["city"]=="lucknow"
+            page.goto(BASE+"#winter-demo",wait_until="domcontentloaded")
             panel=page.locator("#winter-demo")
             panel.get_by_role("button",name="Start Winter Crisis Demonstration").click()
             expect(panel.get_by_role("heading",name="Winter disruption")).to_be_visible(timeout=90000)
@@ -53,6 +56,9 @@ def main():
             page.set_viewport_size({"width":390,"height":844})
             page.goto(BASE+"#regional-network",wait_until="domcontentloaded")
             expect(page.locator("#regional-network").get_by_role("heading",name="Multi-hospital regional intelligence")).to_be_visible(timeout=30000)
+            expect(page.get_by_role("button",name="Toggle navigation")).to_be_visible()
+            page.get_by_role("button",name="Toggle navigation").click()
+            expect(page.locator('nav[aria-label="Main navigation"]').get_by_role("link",name="Monitoring",exact=True)).to_be_visible()
             page.screenshot(path=str(ART/"hosted-mobile.png"))
             assert not errors,errors
             browser.close()

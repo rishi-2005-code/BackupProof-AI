@@ -159,3 +159,8 @@ Step 56 adds fictional three-hospital shared-resource cascades, bounded appointm
 ## Release verification
 
 Step 57 adds production-mode React/ASGI integration checks and a manually triggered public production smoke test. See [release validation](docs/release_validation.md). External forecast availability is reported separately; no test results are invented.
+
+
+## Workspace navigation
+
+The dashboard uses six grouped workspaces with dedicated module views, deep-link-compatible hash navigation and browser Back/Forward support. Only the active module mounts, so unrelated tools do not poll the backend. Unsaved in-memory scenario inputs reset when leaving a module; existing download and archive functions are preserved. Browser-local predictive alert history persists.

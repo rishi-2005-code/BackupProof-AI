@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import {
   ShieldCheck, Snowflake, Hospital, HeartPulse,
   Users, Wallet, Network, Activity, Clock,
-  BrainCircuit, RefreshCw, ArrowUpRight, FileText
+  BrainCircuit, RefreshCw, ArrowUpRight, FileText, LayoutDashboard, Map, FlaskConical, ChevronRight, Menu, X
 } from 'lucide-react'
 import './App.css'
 import TwinPanel from './TwinPanel'
@@ -42,16 +42,28 @@ interface HospitalData {
   budget_inr: number
 }
 
-const modules = [
-  { name: 'Shared-Fate X-Ray', icon: Network, text: 'Visualize overlapping recovery commitments.' },
-  { name: 'Independence Score', icon: ShieldCheck, text: 'Measure backup independence.' },
-  { name: 'Winter Simulator', icon: Snowflake, text: 'Evaluate seasonal service continuity.' },
-  { name: 'Budget Optimizer', icon: Wallet, text: 'Compare affordable improvements.' },
-  { name: 'Strands Intelligence', icon: BrainCircuit, text: 'AI-powered computational tool orchestration.' },
-  { name: 'Plan vs. Reality', icon: Activity, text: 'Compare declared and modeled preparedness.' }
+const groups = [
+ {title:'Overview',icon:LayoutDashboard,items:[{id:'overview',label:'Overview',description:'Command centre and quick access'},{id:'modules',label:'Module directory',description:'Browse all intelligence tools'}]},
+ {title:'Monitoring',icon:Activity,items:[{id:'live-monitor',label:'Live monitor',description:'72-hour resilience outlook'},{id:'predictive-alerts',label:'Predictive alerts',description:'Risk windows and alert history'},{id:'winter',label:'Weather & air quality',description:'Environmental intelligence'}]},
+ {title:'Regional intelligence',icon:Map,items:[{id:'geo-intelligence',label:'Geography',description:'Facility locations and road corridors'},{id:'regional-network',label:'Hospital network',description:'Regional capacity and shared resources'}]},
+ {title:'Resilience planning',icon:ShieldCheck,items:[{id:'winter-demo',label:'Guided crisis demo',description:'Seven-stage winter scenario'},{id:'shared-fate',label:'Shared-Fate X-Ray',description:'Dependency graph'},{id:'independence',label:'Independence score',description:'Measure backup independence'},{id:'simulation',label:'Simulator',description:'Service continuity scenarios'},{id:'monte-carlo',label:'Monte Carlo',description:'Uncertainty analysis'},{id:'decision-intelligence',label:'Decision intelligence',description:'Sensitivity and plan versus reality'},{id:'budget-optimizer',label:'Budget optimizer',description:'Affordable interventions'}]},
+ {title:'AI & operations',icon:BrainCircuit,items:[{id:'strands-intelligence',label:'Strands intelligence',description:'Local live AI and guided review'},{id:'winter-war-room',label:'Crisis war room',description:'Red and blue team stress tests'},{id:'patient-impact',label:'Patient impact',description:'Modeled appointment outcomes'},{id:'plan-ingestion',label:'Plan ingestion',description:'Review contingency plan evidence'}]},
+ {title:'Evidence & reports',icon:FlaskConical,items:[{id:'historical-archive-data',label:'Historical datasets',description:'Environmental archive and provenance'},{id:'scientific-evaluation',label:'Scientific evaluation',description:'Held-out scenario robustness'},{id:'historical-intelligence',label:'Historical evidence',description:'Documented winter disruptions'},{id:'assessment-archive',label:'Assessment archive',description:'Review saved assessments'},{id:'executive-report',label:'Executive report',description:'Export planning summaries'}]}
 ]
+const aliases:Record<string,string>={assessment:'shared-fate',sensitivity:'decision-intelligence','plan-reality':'decision-intelligence','specialist-review':'winter-demo'}
+function readRoute(){
+ const raw=window.location.hash.slice(1)
+ const id=aliases[raw]??raw
+ return groups.some(g=>g.items.some(t=>t.id===id))?id:'overview'
+}
 
 function App() {
+  const [route,setRoute]=useState(readRoute)
+  const [menuOpen,setMenuOpen]=useState(false)
+  const group=groups.find(g=>g.items.some(t=>t.id===route))??groups[0]
+  const page=group.items.find(t=>t.id===route)??group.items[0]
+  useEffect(()=>{const sync=()=>{setRoute(readRoute());setMenuOpen(false)};window.addEventListener('hashchange',sync);return ()=>window.removeEventListener('hashchange',sync)},[])
+  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});document.title=page.label+' | BackupProof AI'},[route,page.label])
   const [hospital, setHospital] = useState<HospitalData | null>(null)
   const [online, setOnline] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -75,7 +87,7 @@ function App() {
     } catch {
       setOnline(false)
       setHospital(null)
-      setError('Backend unavailable. Check the Python server on port 8080.')
+      setError(HOSTED?'Hosted backend unavailable. Try again shortly.':'Backend unavailable. Check the Python server on port 8080.')
     } finally {
       setLoading(false)
     }
@@ -98,56 +110,31 @@ function App() {
   ]
 
   return (
-    <div className="dashboard">
-      <aside>
+    <div className="dashboard routed-dashboard">
+      <aside className="workspace-sidebar">
         <div className="brand">
-          <div className="logo"><ShieldCheck size={30}/></div>
-          <div><strong>BackupProof AI</strong><small>RESILIENCE INTELLIGENCE</small></div>
+          <a className="brand-link" href="#overview" aria-label="BackupProof AI home"><div className="logo"><ShieldCheck size={28}/></div><div><strong>BackupProof AI</strong><small>RESILIENCE INTELLIGENCE</small></div></a>
+          <button className="mobile-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={20}/>:<Menu size={20}/>}</button>
         </div>
-
-        <div className="nav-heading">COMMAND CENTRE</div>
-        <a href="#live-monitor"><Activity size={19}/> Autonomous monitoring</a>
-        <a href="#predictive-alerts">Predictive alerts</a>
-        <a href="#geo-intelligence"><Network size={19}/> Geographic intelligence</a>
-        <a href="#regional-network"><Network size={19}/> Regional hospital network</a>
-        <a href="#winter-demo">Start winter crisis demo</a>
-        <a className="selected" href="#overview"><Hospital size={19}/> Overview</a>
-        <a href="#assessment"><ShieldCheck size={19}/> Resilience assessment</a>
-        <a href="#decision-intelligence"><Activity size={19}/> Decision intelligence</a>
-        <a href="#budget-optimizer"><Wallet size={19}/> Budget optimizer</a>
-        <a href="#strands-intelligence">Strands intelligence</a>
-        <a href="#winter-war-room">Winter crisis war room</a>
-        <a href="#patient-impact">Patient impact</a>
-        <a href="#plan-ingestion">Plan ingestion</a>
-        <a href="#assessment-archive">Assessment archive</a>
-        <a href="#historical-archive-data">Historical datasets</a>
-        <a href="#scientific-evaluation">Scientific evaluation</a>
-        <a href="#historical-intelligence">Historical evidence</a>
-        <a href="#executive-report">Executive report</a>
-        <a href="#modules"><Network size={19}/> Intelligence modules</a>
-        <a href={`${API}/docs`} target="_blank" rel="noreferrer"><FileText size={19}/> API documentation</a>
-
-        <div className="nav-heading secondary">INTELLIGENCE INDEX</div>
-        {modules.map(({name, icon: Icon}) => (
-          <div className="nav-pending" key={name}><Icon size={17}/>{name}</div>
-        ))}
-
-        <div className="sidebar-bottom">
-          <Snowflake size={24}/>
-          <strong>Winter Resilience Edition</strong>
-          <small>Amazon Winter Hacks 2026</small>
-        </div>
+        <nav className={'workspace-nav '+(menuOpen?'expanded':'')} aria-label="Main navigation">
+          <div className="nav-heading">WORKSPACE</div>
+          {groups.map(g=><a key={g.title} href={'#'+g.items[0].id} className={'group-link '+(g.title===group.title?'selected':'')} aria-current={g.title===group.title?'true':undefined}><g.icon size={19}/><span>{g.title}</span><ChevronRight className="nav-chevron" size={15}/></a>)}
+          <div className="nav-heading secondary">RESOURCES</div>
+          <a href={`${API}/docs`} target="_blank" rel="noreferrer"><FileText size={19}/> API documentation <ArrowUpRight size={13}/></a>
+        </nav>
+        <div className="sidebar-bottom"><Snowflake size={24}/><strong>Winter Resilience Edition</strong><small>Amazon Winter Hacks 2026</small></div>
       </aside>
-
-      <main id="overview">
-        <header>
-          <div className="eyebrow">INFRASTRUCTURE / COMMAND CENTRE</div>
-          <div className={`status ${online ? 'online' : 'offline'}`} aria-live="polite">
-            <span className="status-dot"/>
-            {loading ? 'Connecting' : online ? 'Backend online' : 'Backend offline'}
-          </div>
+      <main className="workspace-main">
+        <header className="workspace-header">
+          <div className="eyebrow">WORKSPACE <ChevronRight size={12}/> {group.title.toUpperCase()}</div>
+          <div className={`status ${online ? 'online' : 'offline'}`} aria-live="polite"><span className="status-dot"/>{loading?'Connecting':online?'Backend online':'Backend offline'}</div>
         </header>
-
+        <div className="workspace-title"><div><h1>{page.label}</h1><p>{page.description}</p></div></div>
+        <nav className="workspace-tabs" aria-label={group.title+' pages'}>
+          {group.items.map(t=><a key={t.id} href={'#'+t.id} className={route===t.id?'active':''} aria-current={route===t.id?'page':undefined}>{t.label}</a>)}
+        </nav>
+        <div className="workspace-content" data-page={route} key={route}>
+        {route==='overview'&&<>
         <section className="hero">
           <div className="hero-content">
             <div className="eyebrow"><Snowflake size={15}/> WINTER RESILIENCE INTELLIGENCE</div>
@@ -161,17 +148,15 @@ function App() {
         <section className="ops-status" aria-label="Operational status">
           <div><small>COMMAND CENTRE · IST</small><strong>{now.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})}</strong><span>{now.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})}</span></div>
           <div><small>COMPUTE ENGINE</small><strong className={online?'ops-online':''}>{online?'Connected':'Unavailable'}</strong><span>{checked?'Last response '+checked.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}):'Checking connection'}</span></div>
-          <div><small>ENVIRONMENTAL INTELLIGENCE</small><a href="#winter">Weather &amp; air quality ↗</a><span>Automatic refresh · every 5 min</span></div>
+          <div><small>ENVIRONMENTAL INTELLIGENCE</small><a href="#winter">Weather &amp; air quality ↗</a><span>Open weather intelligence</span></div>
           <div><small>PLANNING WORKSPACE</small><strong>Scenario analysis</strong><span>Model-based capacity estimates</span></div>
         </section>
         <details className="ops-method"><summary>Data provenance &amp; methodology</summary><p>Environmental inputs are current model estimates and forecasts from Open-Meteo and CAMS when available. Facility capacities, dependencies and intervention costs are illustrative planning inputs, not live hospital records. Outputs are planning estimates, not clinical validation. {HOSTED?'Hosted workspace: live deterministic analysis, sample PDF and session-only archive. Live Strands inference is available in the local edition.':PUBLIC_DEMO?'Public workspace: sample PDF and session-only archive; live guided AI review is rate limited.':'Local workspace: use non-identifiable inputs only.'}</p></details>
         {error && <div className="error" role="alert">{error}</div>}
 
-        <LiveMonitorPanel api={API}/>
-        <GeographyPanel api={API}/>
-        <RegionalNetworkPanel api={API}/>
-        <AdvancedPanel api={API}/>
-        <WinterPanel api={API}/>
+
+          <div className="section-heading"><div><h2>Quick access</h2><p>Open a dedicated workspace</p></div></div>
+          <section className="quick-links">{groups.slice(1).map(g=><a className="quick-link" key={g.title} href={'#'+g.items[0].id}><g.icon size={22}/><div><strong>{g.title}</strong><small>{g.items.length} tools</small></div><ArrowUpRight size={16}/></a>)}</section>
 <div className="section-heading">
           <div><h2>Facility overview</h2><p>Synthetic hospital planning model</p></div>
           <button onClick={() => void refresh()} disabled={loading}>
@@ -189,45 +174,35 @@ function App() {
           ))}
         </section>
 
-        <div className="section-heading" id="assessment">
-          <div><h2>Resilience assessment</h2><p>Core computational intelligence</p></div>
+
+        </>}
+        {route!=='overview'&&error&&<div className="error" role="alert">{error}</div>}
+        {route==='modules'&&<section className="module-directory">{groups.slice(1).map(g=><div key={g.title}><h2>{g.title}</h2><div className="modules">{g.items.map(t=><a href={'#'+t.id} className="module" key={t.id}><div className="module-top"><g.icon size={23}/><ArrowUpRight size={15}/></div><h3>{t.label}</h3><p>{t.description}</p></a>)}</div></div>)}</section>}
+        {route==='live-monitor'&&<LiveMonitorPanel api={API}/>}
+        {route==='predictive-alerts'&&<LiveMonitorPanel api={API} alertsOnly/>}
+        {route==='winter'&&<WinterPanel api={API}/>}
+        {route==='geo-intelligence'&&<GeographyPanel api={API}/>}
+        {route==='regional-network'&&<RegionalNetworkPanel api={API}/>}
+        {route==='winter-demo'&&<AdvancedPanel api={API}/>}
+        {route==='shared-fate'&&<TwinPanel api={API}/>}
+        {route==='independence'&&<IndependencePanel api={API}/>}
+        {route==='simulation'&&<SimulationPanel api={API}/>}
+        {route==='monte-carlo'&&<MonteCarloPanel api={API}/>}
+        {route==='decision-intelligence'&&<DecisionPanel api={API}/>}
+        {route==='budget-optimizer'&&<OptimizerPanel api={API}/>}
+        {route==='strands-intelligence'&&<AgentPanel api={API}/>}
+        {route==='winter-war-room'&&<WarRoomPanel api={API}/>}
+        {route==='patient-impact'&&<PatientImpactPanel api={API}/>}
+        {route==='plan-ingestion'&&<PlanIngestionPanel api={API}/>}
+        {route==='assessment-archive'&&<ArchivePanel api={API}/>}
+        {route==='historical-archive-data'&&<HistoricalArchivePanel api={API}/>}
+        {route==='scientific-evaluation'&&<ScientificEvaluationPanel api={API}/>}
+        {route==='historical-intelligence'&&<HistoricalPanel api={API}/>}
+        {route==='executive-report'&&<ExecutiveReportPanel api={API}/>}
         </div>
-
-        <TwinPanel api={API}/>
-<IndependencePanel api={API}/>
-<SimulationPanel api={API}/>
-<MonteCarloPanel api={API}/>
-        <DecisionPanel api={API}/>
-<OptimizerPanel api={API}/>
-<AgentPanel api={API}/>
-<WarRoomPanel api={API}/>
-<PatientImpactPanel api={API}/>
-<PlanIngestionPanel api={API}/>
-<ArchivePanel api={API}/>
-<HistoricalArchivePanel api={API}/>
-<ScientificEvaluationPanel api={API}/>
-<HistoricalPanel api={API}/>
-<ExecutiveReportPanel api={API}/>
-
-        <div className="section-heading" id="modules">
-          <div><h2>Intelligence modules</h2><p>Designed for winter healthcare preparedness</p></div>
-        </div>
-
-        <section className="modules">
-          {modules.map(({name, text, icon: Icon}) => (
-            <article className="module" key={name}>
-              <div className="module-top"><Icon size={27}/><ArrowUpRight size={17}/></div>
-              <h3>{name}</h3>
-              <p>{text}</p>
-              <span className="pending">{['Shared-Fate X-Ray', 'Independence Score', 'Winter Simulator', 'Plan vs. Reality', 'Budget Optimizer', 'Strands Intelligence'].includes(name) ? 'Available' : 'Integration pending'}</span>
-            </article>
-          ))}
-        </section>
-
         <footer>BackupProof AI · Research prototype · Synthetic data · Not a hospital safety certification.</footer>
       </main>
     </div>
   )
 }
-
 export default App
