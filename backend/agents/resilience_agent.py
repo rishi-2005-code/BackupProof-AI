@@ -1,12 +1,13 @@
 """Local Strands agent over the synthetic appointment planning model."""
 import json
+import os
 import sys
 import time
 from backend.engine.simulation import simulate_winter, SCENARIOS
 from backend.engine.optimizer import optimize_budget
 
 MODEL = "qwen3:4b"
-HOST = "http://127.0.0.1:11434"
+HOST = os.getenv("BACKUPPROOF_OLLAMA_HOST", "http://127.0.0.1:11434")
 
 
 class AgentIncomplete(RuntimeError):

@@ -1,16 +1,20 @@
 """Local-only DynamoDB assessment archive. Never uses real AWS credentials."""
 from datetime import datetime, timezone
 import json
+import os
 from uuid import uuid4
 import boto3
 from botocore.config import Config
 
-ENDPOINT = 'http://127.0.0.1:8001'
-TABLE = 'BackupProofAssessments'
+ENDPOINT = os.getenv('BACKUPPROOF_DYNAMODB_ENDPOINT', 'http://127.0.0.1:8001')
+TABLE = os.getenv('BACKUPPROOF_DYNAMODB_TABLE', 'BackupProofAssessments')
 WORKSPACE = 'synthetic-demo'
 
 
 def client():
+    if os.getenv('BACKUPPROOF_DYNAMODB_MODE') == 'aws':
+        return boto3.client('dynamodb', region_name=os.getenv('AWS_REGION','us-east-1'),
+                            config=Config(connect_timeout=2, read_timeout=4, retries={'total_max_attempts': 1}))
     return boto3.client('dynamodb', endpoint_url=ENDPOINT, region_name='us-east-1',
                         aws_access_key_id='localdemo', aws_secret_access_key='localdemo',
                         config=Config(connect_timeout=2, read_timeout=4,

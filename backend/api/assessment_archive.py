@@ -1,3 +1,4 @@
+import os
 from typing import Literal
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,13 +19,13 @@ class AssessmentInput(BaseModel):
 
 
 def unavailable(exc):
-    return HTTPException(503, 'DynamoDB Local unavailable. Start the local container and run the storage smoke test.')
+    return HTTPException(503, 'Assessment database unavailable. Check the configured storage and permissions.')
 
 
 @router.get('/api/assessment-archive')
 def list_assessments(limit: int = Query(20, ge=1, le=20)):
     try:
-        return {'storage': 'DynamoDB Local', 'records': store.recent(store.client(), limit)}
+        return {'storage': 'Amazon DynamoDB' if os.getenv('BACKUPPROOF_DYNAMODB_MODE') == 'aws' else 'DynamoDB Local', 'records': store.recent(store.client(), limit)}
     except (BotoCoreError, ClientError) as exc:
         raise unavailable(exc) from exc
 
