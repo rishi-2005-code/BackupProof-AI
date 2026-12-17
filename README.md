@@ -17,6 +17,10 @@ The hosted edition supports deterministic simulations, optimization, environment
 
 See [Judge access guide](docs/judge_access.md), [hosted workspace](docs/hosted_workspace.md) or [local setup](docs/full_site.md). If the hosted service is temporarily unavailable, use the [portable static demonstration](https://rishi-2005-code.github.io/BackupProof-AI/) (subject to Pages deployment availability). The portable demonstration is not the full live backend.
 
+## Judge proof in one workspace
+
+Open [the judge demonstration](https://backup-proof-ai.vercel.app/#judge-proof) after this revision is deployed, or select Overview → Judge demonstration locally. Run the fixed fictional scenario, inspect the shared corridor outage, compare modeled worst-case coverage, verify actual Strands tool findings and download a reproducible evidence bundle. See [judge proof walkthrough](docs/judge_proof.md). Hosted direct tools and genuine local LLM role agents are explicitly distinguished.
+
 ## Guided advanced demonstration
 
 The main branch includes a single workflow: load a fictional hospital plan, inspect shared resource dependencies, simulate 72-hour winter disruptions, optimize within budget, compare stressed outcomes, and export a report. Review text-based PDF relationships before adding them to an editable planning model. Environmental forecast inputs remain uncalibrated operational assumptions.
