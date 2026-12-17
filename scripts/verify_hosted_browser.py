@@ -31,6 +31,25 @@ def main():
             # Keep external feeds out of this deterministic integration test; real API smoke is separate.
             page.route("**/api/live/monitor?*",lambda route:route.fulfill(status=503,content_type="application/json",body='{"detail":"External forecast intentionally excluded from local release test"}'))
             page.goto(BASE,wait_until="domcontentloaded")
+            page.goto(BASE+"#judge-proof",wait_until="domcontentloaded")
+            proof=page.locator("#judge-proof")
+            proof.get_by_role("button",name="Run judge demonstration").click()
+            expect(proof.get_by_text("30.82%",exact=True)).to_be_visible(timeout=90000)
+            expect(proof.get_by_text("59.79%",exact=True)).to_be_visible()
+            expect(proof.get_by_text("28.97 pp",exact=True)).to_be_visible()
+            expect(proof.get_by_text("Provider A",exact=True)).to_be_visible()
+            expect(proof.get_by_text("Provider B",exact=True)).to_be_visible()
+            expect(proof.get_by_role("button",name="Run genuine Red + Blue agents")).to_be_disabled()
+            proof.get_by_role("button",name="Verify five Strands tools").click()
+            expect(proof.get_by_text("5 verified Strands tools",exact=False)).to_be_visible(timeout=90000)
+            with page.expect_download(timeout=30000) as d:
+                proof.get_by_role("button",name="Download judge evidence JSON").click()
+            evidence=json.loads(d.value.path().read_text())
+            assert evidence["result"]["baseline_stress"]==30.82
+            assert evidence["result"]["selected"]["stress_coverage"]==59.79
+            assert len(evidence["specialist_audit"]["records"])==5
+            assert evidence["live_agent_review"] is None
+            page.screenshot(path=str(ART/"judge-proof.png"))
             page.goto(BASE+"#predictive-alerts",wait_until="domcontentloaded")
             expect(page.locator("#predictive-alerts").get_by_role("heading",name="Predictive alert intelligence")).to_be_visible(timeout=30000)
             page.goto(BASE+"#regional-network",wait_until="domcontentloaded")
