@@ -7,6 +7,16 @@ Winter Hacks 2026 · Local AWS-powered prototype
 
 Winter fog, pollution and seasonal demand can disrupt outpatient service delivery. Two apparently independent backup providers may share a staff pool or transportation resource. BackupProof AI helps a hospital operations planner identify shared dependencies, compare contingency plans and allocate a limited preparedness budget before a disruption.
 
+## Try the full application
+
+**[Open BackupProof AI — full dashboard](https://powder-guestbook-filter-grow.trycloudflare.com/)**
+
+Temporary HTTPS preview of the actual React dashboard and Python APIs, served from the developer's Mac using Cloudflare Quick Tunnel. Tunnel creation was observed on 17 December 2026; independent external end-to-end availability has not yet been verified. The address works only while the local services and tunnel are running, and may change after a restart.
+
+Login username: `judge`. Request the temporary password privately from the developer. Never publish passwords in this repository. Use fictional planning inputs only; do not upload patient records. No AWS cloud resources are required.
+
+If the temporary preview is offline, use the [portable static demonstration](https://rishi-2005-code.github.io/BackupProof-AI/) (subject to Pages deployment availability), or follow the [full local setup and sharing instructions](docs/full_site.md). The static demonstration is not the full live application.
+
 ## Guided advanced demonstration
 
 The main branch includes a single workflow: load a fictional hospital plan, inspect shared resource dependencies, simulate 72-hour winter disruptions, optimize within budget, compare stressed outcomes, and export a report. Review text-based PDF relationships before adding them to an editable planning model. Environmental forecast inputs remain uncalibrated operational assumptions.
