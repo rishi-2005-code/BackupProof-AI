@@ -39,8 +39,8 @@ def main():
             page.goto(BASE+"#judge-demo",wait_until="domcontentloaded")
             proof=page.locator("#judge-demo")
             proof.get_by_role("button",name="Run judge scenario").click()
-            expect(proof.get_by_text("33.42%",exact=True)).to_be_visible(timeout=90000)
-            expect(proof.get_by_text("83.74%",exact=True)).to_be_visible()
+            expect(proof.locator(".jp-metrics").get_by_text("33.42%",exact=True)).to_be_visible(timeout=90000)
+            expect(proof.locator(".jp-metrics").get_by_text("83.74%",exact=True)).to_be_visible()
             expect(proof.get_by_text("50.32 pp",exact=True)).to_be_visible()
             expect(proof.get_by_text("Provider A",exact=True)).to_be_visible()
             expect(proof.get_by_text("Provider B",exact=True)).to_be_visible()
@@ -70,6 +70,23 @@ def main():
             assert len(evidence["specialist_audit"]["records"])==5
             assert evidence["live_agent_review"] is None
             page.screenshot(path=str(ART/"judge-proof.png"))
+            benchmark=proof.get_by_role("region",name="Optimizer benchmark")
+            expect(benchmark.get_by_role("heading",name="CP-SAT vs simple planning")).to_be_visible()
+            assert evidence["result"]["benchmark"]["gain_vs_greedy_pp"]>=0
+            assert evidence["result"]["benchmark"]["gain_vs_capacity_first_pp"]>=0
+            attendance=proof.get_by_role("region",name="Published no-show sensitivity")
+            attendance.get_by_label("External no-show scenario").select_option("6.2")
+            expect(attendance.get_by_label("External no-show scenario")).to_have_value("6.2")
+            chat=proof.get_by_role("region",name="Scenario what-if chat")
+            chat.get_by_role("button",name="Initialize scenario chat").click()
+            expect(chat.get_by_text("With ₹2,00,000",exact=False)).to_be_visible(timeout=90000)
+            chat.get_by_label("What-if command").fill("budget 1.2 lakh")
+            chat.get_by_role("button",name="Propose change").click()
+            expect(chat.get_by_text("Proposed change — budget ₹1,20,000",exact=False)).to_be_visible()
+            chat.get_by_role("button",name="Run proposed scenario").click()
+            expect(chat.get_by_text("With ₹1,20,000",exact=False)).to_be_visible(timeout=90000)
+            chat.screenshot(path=str(ART/"what-if-chat.png"))
+
             page.goto(BASE+"/?demo=lucknow#judge-demo",wait_until="domcontentloaded")
             expect(page.locator("#judge-demo").get_by_text("50.32 pp",exact=True)).to_be_visible(timeout=90000)
             page.goto(BASE+"/#winter-war-room",wait_until="domcontentloaded")
