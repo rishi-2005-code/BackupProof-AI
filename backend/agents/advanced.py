@@ -19,7 +19,7 @@ def configured_runner(role,prompt,fn):
     agent(prompt)
     return "completed"
 
-def review(body,runner=None):
+def review(body,runner=None,on_event=None):
     if not LOCK.acquire(blocking=False):
         raise RuntimeError("Review already running")
     try:
@@ -34,14 +34,32 @@ def review(body,runner=None):
             records["blue"]={"selected":result["selected"],"counterfactuals":result["counterfactuals"]}
             return json.dumps(records["blue"])
         execute=runner or configured_runner
+        notify=on_event or (lambda *args: None)
+        notify("Red Team","running")
         red=execute("Red Team","Call challenge_plan now.",challenge_plan)
         if "red" not in records:
             raise RuntimeError("Incomplete red review")
+        notify("Red Team","tool verified")
+        notify("Blue Team","running")
         blue=execute("Blue Team","Call defend_plan now.",defend_plan)
         if "blue" not in records:
             raise RuntimeError("Incomplete blue review")
+        notify("Blue Team","tool verified")
         return {"framework":"AWS Strands Agents","status":"completed","tools":records,
                 "role_status":{"red":red,"blue":blue},"mode":"bedrock" if os.getenv("BACKUPPROOF_BEDROCK_MODEL_ID") else "local",
                 "limitation":"Model results only; no clinical validation. Roles use read-only computational tools."}
     finally:
         LOCK.release()
+
+if __name__=="__main__":
+    import sys
+    from backend.engine.advanced import Assessment
+    def emit(role,status):
+        print(json.dumps({"event":"progress","role":role,"status":status}),flush=True)
+    try:
+        body=Assessment.model_validate_json(sys.stdin.read())
+        result=review(body,on_event=emit)
+        print(json.dumps({"event":"result","result":result}),flush=True)
+    except Exception:
+        print(json.dumps({"event":"error","message":"Live tool review failed or was incomplete."}),flush=True)
+        sys.exit(1)

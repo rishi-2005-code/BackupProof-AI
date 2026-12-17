@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './AdvancedPanel.css'
 
-type Node = {id:string; label:string; kind:string; tag:string; slots:number; priority:number; depends_on:string[]; serves:string[]}
+type Node = {id:string; label:string; kind:string; tag:string; slots:number; priority:number; depends_on:string[]; serves:string[];latitude?:number|null;longitude?:number|null}
 type Action = {id:string; label:string; provider:string; extra_slots:number; cost:number; lead_days:number}
 type Plan = {name:string; nodes:Node[]; actions:Action[]}
 type Signal = {time:string; visibility_m:number|null; temperature_c:number|null; us_aqi:number|null}
@@ -30,6 +30,7 @@ export default function AdvancedPanel({api}:{api:string}){
   const [agent,setAgent]=useState<Record<string,unknown>|null>(null)
   const [agentBusy,setAgentBusy]=useState(false)
   const [agentError,setAgentError]=useState('')
+  const [progress,setProgress]=useState<Record<string,string>>({})
   const request=async(url:string,init?:RequestInit)=>{
     const response=await fetch(api+url,init)
     if(!response.ok) throw new Error('Request failed (HTTP '+response.status+'). Check the plan and service availability.')
@@ -100,8 +101,31 @@ export default function AdvancedPanel({api}:{api:string}){
     if(!input)return
     setAgentBusy(true);setAgent(null);setAgentError('')
     try{
-      const response=await request('/api/advanced/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
-      setAgent(response)
+      setProgress({})
+      const response=await fetch(api+'/api/advanced/agent/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
+      if(!response.ok||!response.body)throw new Error('Live agent stream unavailable')
+      const reader=response.body.getReader()
+      const decoder=new TextDecoder()
+      let buffer='', finished=false
+      function consume(line:string){
+        if(!line.trim())return
+        const e=JSON.parse(line)
+        if(e.event==='progress')setProgress(p=>({...p,[e.role]:e.status}))
+        if(e.event==='result'){setAgent(e.result);finished=true}
+        if(e.event==='error')throw new Error(e.message)
+      }
+      try{
+        for(;;){
+          const chunk=await reader.read()
+          if(chunk.done)break
+          buffer+=decoder.decode(chunk.value,{stream:true})
+          const lines=buffer.split('\n');buffer=lines.pop()??''
+          lines.forEach(consume)
+        }
+        buffer+=decoder.decode()
+        if(buffer.trim())consume(buffer)
+        if(!finished)throw new Error('No verified live review returned')
+      }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
     }catch(e){setAgentError(String(e))}finally{setAgentBusy(false)}
   }
   function exportResult(){
@@ -135,12 +159,13 @@ export default function AdvancedPanel({api}:{api:string}){
         <button disabled={busy||agentBusy} onClick={()=>void update()}>Recalculate</button>
       </div>
       <p className="adv-source">Signal source: {source}. Hospital inputs are fictional unless independently verified.</p>
-      {step===0&&<><p>A shared transport corridor can become unavailable while independent resources remain accessible.</p><label>Forecast city <select value={city} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label> <button disabled={busy||agentBusy} onClick={()=>void update(true)}>Use 72-hour forecast</button> <button disabled={busy||agentBusy} onClick={()=>void update(false,true)}>Replay documented 2024 fog</button><p>Forecast mode removes the scripted road outage and applies transparent, unvalidated weather rules.</p></>}
+      {step===0&&<><p>A shared transport corridor can become unavailable while independent resources remain accessible.</p><label>Forecast city <select value={city} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label> <button disabled={busy||agentBusy} onClick={()=>void update(true)}>Use 72-hour forecast</button> <button disabled={busy||agentBusy} onClick={()=>void update(false,true)}>Replay documented 2024 fog</button><p>Forecast mode removes the scripted road outage and applies transparent, unvalidated weather rules.</p><p><a href="https://lucknow.nic.in/public-utility-category/hospitals/" target="_blank" rel="noreferrer">Official Lucknow hospital directory</a> · <a href="https://dgmh.up.gov.in/" target="_blank" rel="noreferrer">UP medical reports (regional OPD context)</a>. No actual backup contracts or facility capacities inferred.</p></>}
       {step===1&&result&&<><label>Hour {hour}<input type="range" min={0} max={71} value={hour} onChange={e=>setHour(Number(e.target.value))}/></label>
       <div className="adv-nodes">{input.plan.nodes.map(n=><article key={n.id}><small>{n.kind}</small><strong>{n.label}</strong><span>{Math.round((result.baseline.timeline[hour]?.availability[n.id]??0)*100)}% available</span><small>{n.depends_on.length?'Depends on '+n.depends_on.join(', '):'No recorded dependency'}</small></article>)}</div>
+      <RegionalPlot nodes={input.plan.nodes} availability={result.baseline.timeline[hour]?.availability??{}}/>
       {result.shared.map(s=><p key={s.resource}>Shared resource <b>{s.resource}</b> affects {s.providers.join(', ')}.</p>)}</>}
       {step===2&&result&&<><div className="adv-kpis"><article><small>Demand</small><strong>{result.baseline.demand}</strong></article><article><small>Covered slots</small><strong>{result.baseline.covered}</strong></article><article><small>Coverage</small><strong>{result.baseline.coverage}%</strong></article></div><p>{result.baseline.alerts.length} modeled operating hours below 70% coverage. This is a planning threshold, not an official alert.</p></>}
-      {step===3&&result&&<><p>Deterministic red-team stress case: additional demand +20% and susceptible resource availability −20%.</p><strong>Compound stress baseline: {result.baseline_stress}% coverage.</strong><p>Run the optional genuine Strands agent to audit this exact model. Without it, the results remain deterministic calculations.</p><button disabled={agentBusy||busy} onClick={()=>void liveAgent()}>{agentBusy?'Executing live agents…':'Run genuine Strands review'}</button>{agentError&&<p role="alert">{agentError}</p>}{agent&&<pre>{JSON.stringify(agent,null,2)}</pre>}</>}
+      {step===3&&result&&<><p>Deterministic red-team stress case: additional demand +20% and susceptible resource availability −20%.</p><strong>Compound stress baseline: {result.baseline_stress}% coverage.</strong><p>Run the optional genuine Strands agent to audit this exact model. Without it, the results remain deterministic calculations.</p><button disabled={agentBusy||busy} onClick={()=>void liveAgent()}>{agentBusy?'Executing live agents…':'Run genuine Strands review'}</button>{Object.entries(progress).map(([role,status])=><p key={role} role="status">{role}: {status}</p>)}{agentError&&<p role="alert">{agentError}</p>}{agent&&<pre>{JSON.stringify(agent,null,2)}</pre>}</>}
       {step===4&&result&&<><p>CP-SAT selected robust actions: {currency(result.selected.cost)} of {currency(input.budget)}.</p>{input.plan.actions.filter(a=>result.selected.ids.includes(a.id)).map(a=><p key={a.id}><b>{a.label}</b> · {currency(a.cost)} · {a.lead_days} days · removal changes coverage by {result.counterfactuals.find(c=>c.action===a.id)?.coverage_loss_pp} percentage points.</p>)}</>}
       {step===5&&result&&<><div className="adv-kpis"><article><small>Original</small><strong>{result.baseline.coverage}%</strong></article><article><small>Optimized</small><strong>{result.improved.coverage}%</strong></article><article><small>Stressed optimized</small><strong>{result.selected.stress_coverage}%</strong></article></div>
       <h4>Budget / resilience frontier</h4><div className="adv-frontier">{result.frontier.map((c,i)=><div key={i}><span>{currency(c.cost)}</span><meter min={0} max={100} value={c.stress_coverage}/><span>{c.stress_coverage}% stressed · {c.coverage}% nominal</span></div>)}</div></>}
@@ -156,4 +181,21 @@ export default function AdvancedPanel({api}:{api:string}){
       {result&&<p className="adv-source">{result.limitation}</p>}
     </>}
   </section>
+}
+
+function RegionalPlot({nodes,availability}:{nodes:Node[];availability:Record<string,number>}){
+  const points=nodes.filter(n=>n.latitude!=null&&n.longitude!=null)
+  if(!points.length)return null
+  const lats=points.map(n=>n.latitude!), lons=points.map(n=>n.longitude!)
+  const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons)
+  return <div className="adv-regional"><h4>Regional provider exposure</h4>
+    <svg viewBox="0 0 560 235" role="img" aria-label="Relative locations of entered provider coordinates, not a road map">
+      <rect x="0" y="0" width="560" height="235" rx="12" fill="#0a1726"/>
+      {[40,80,120,160,200].map(y=><line key={y} x1="0" x2="560" y1={y} y2={y} stroke="#243b50"/>)}
+      {[80,160,240,320,400,480].map(x=><line key={x} x1={x} x2={x} y1="0" y2="235" stroke="#243b50"/>)}
+      {points.map(n=>{const x=65+((n.longitude!-minLon)/Math.max(maxLon-minLon,.0001))*365
+        const y=35+((maxLat-n.latitude!)/Math.max(maxLat-minLat,.0001))*150
+        const av=availability[n.id]??0
+        return <g key={n.id}><circle cx={x} cy={y} r="10" fill={av<.5?'#fb7185':'#67e8f9'}/><text x={x} y={y+24} fill="#eaf5fb" fontSize="10" textAnchor="middle">{n.label.slice(0,30)}</text></g>})}
+    </svg><p>Coordinate plot only; demo locations are fictional and not actual hospital sites. No road-route or travel-time inference.</p></div>
 }

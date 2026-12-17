@@ -16,6 +16,8 @@ class Node(BaseModel):
     priority: int = Field(default=1, ge=1, le=5)
     depends_on: list[str] = Field(default_factory=list, max_length=20)
     serves: list[str] = Field(default_factory=list, max_length=20)
+    latitude: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    longitude: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
 
 class Action(BaseModel):
     id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,48}$")
@@ -41,6 +43,8 @@ class Plan(BaseModel):
         graph = nx.DiGraph()
         graph.add_nodes_from(nodes)
         for n in self.nodes:
+            if (n.latitude is None) != (n.longitude is None):
+                raise ValueError("Provide both coordinates or neither")
             if len(set(n.depends_on)) != len(n.depends_on) or len(set(n.serves)) != len(n.serves):
                 raise ValueError("Duplicate relationship")
             for d in n.depends_on:
@@ -99,9 +103,9 @@ def demo_plan():
         Node(id="staff",label="Local staffing pool",kind="resource",tag="staff"),
         Node(id="power",label="Local power supply",kind="resource",tag="power"),
         Node(id="backup",label="Independent local backup resources",kind="resource"),
-        Node(id="a",label="Provider A",kind="provider",slots=50,depends_on=["road","power"],serves=["diagnostics","followup"]),
-        Node(id="b",label="Provider B",kind="provider",slots=40,depends_on=["road","staff"],serves=["diagnostics","followup"]),
-        Node(id="c",label="Independent standby provider",kind="provider",slots=0,depends_on=["backup"],serves=["diagnostics","followup"]),
+        Node(id="a",label="Provider A",kind="provider",latitude=26.86,longitude=80.93,slots=50,depends_on=["road","power"],serves=["diagnostics","followup"]),
+        Node(id="b",label="Provider B",kind="provider",latitude=26.84,longitude=80.96,slots=40,depends_on=["road","staff"],serves=["diagnostics","followup"]),
+        Node(id="c",label="Independent standby provider",kind="provider",latitude=26.80,longitude=80.95,slots=0,depends_on=["backup"],serves=["diagnostics","followup"]),
         Node(id="diagnostics",label="Diagnostics appointments",kind="service",slots=40,priority=2),
         Node(id="followup",label="Routine follow-up appointments",kind="service",slots=40),
     ], actions=[

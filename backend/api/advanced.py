@@ -66,13 +66,54 @@ def report(body: Assessment):
     c.save()
     return Response(buffer.getvalue(),media_type="application/pdf",headers={"Content-Disposition":"attachment; filename=backupproof-advanced-brief.pdf","Cache-Control":"no-store"})
 
-@router.post("/agent")
-def agent_review(body: Assessment):
-    from backend.agents.advanced import review
-    try:
-        return review(body)
-    except Exception:
-        raise HTTPException(503,"Live Strands review unavailable. Deterministic assessment remains available.")
+import asyncio
+import json
+import sys
+from threading import Lock
+from fastapi.responses import StreamingResponse
+
+AGENT_PROCESS_LOCK=Lock()
+
+@router.post("/agent/stream")
+async def agent_stream(body: Assessment):
+    async def events():
+        if not AGENT_PROCESS_LOCK.acquire(blocking=False):
+            yield json.dumps({"event":"error","message":"An advanced review is already running."})+"\n"
+            return
+        process=None
+        try:
+            process=await asyncio.create_subprocess_exec(sys.executable,"-m","backend.agents.advanced",
+                stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
+            process.stdin.write(body.model_dump_json().encode())
+            await process.stdin.drain()
+            process.stdin.close()
+            deadline=asyncio.get_running_loop().time()+330
+            while True:
+                remaining=deadline-asyncio.get_running_loop().time()
+                if remaining<=0: raise TimeoutError
+                line=await asyncio.wait_for(process.stdout.readline(),timeout=remaining)
+                if not line: break
+                try:
+                    event=json.loads(line)
+                    if event.get("event") in {"progress","result","error"}:
+                        yield json.dumps(event)+"\n"
+                except (ValueError,AttributeError):
+                    continue
+            if await process.wait()!=0:
+                yield json.dumps({"event":"error","message":"Live review did not finish. Use deterministic calculations."})+"\n"
+        except (TimeoutError,OSError):
+            yield json.dumps({"event":"error","message":"Live review timed out or could not start."})+"\n"
+        finally:
+            if process is not None and process.returncode is None:
+                process.kill()
+                await process.wait()
+            AGENT_PROCESS_LOCK.release()
+    return StreamingResponse(events(),media_type="application/x-ndjson",headers={"Cache-Control":"no-store","X-Accel-Buffering":"no"})
+
+@router.get("/regional-context")
+def regional_context():
+    from backend.engine.regional_evidence import regional_context
+    return regional_context()
 
 @router.get("/historical-fog")
 def historical_fog():

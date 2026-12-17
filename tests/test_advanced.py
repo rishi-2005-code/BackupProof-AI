@@ -75,3 +75,28 @@ def test_historical_missing_not_fabricated():
     assert len(r["signals"])==72
     assert sum(s["visibility_m"] is not None for s in r["signals"])==2
     assert r["calibrated"] is False
+
+def test_regional_context_not_model_calibration():
+    c=TestClient(app)
+    context=c.get("/api/advanced/regional-context").json()
+    assert context["aggregate_context"]["opd_attendances"]==219789312
+    assert "fictional" in context["limitation"]
+    p=demo_plan().model_dump()
+    p["nodes"][0]["latitude"]=26.8
+    with pytest.raises(ValueError):
+        Assessment(plan=p,signals=demo_signals())
+
+def test_agent_reports_real_tool_milestones():
+    from backend.agents.advanced import review
+    events=[]
+    def runner(role,prompt,fn):
+        fn()
+        return "completed"
+    review(request(),runner=runner,on_event=lambda *args:events.append(args))
+    assert events==[("Red Team","running"),("Red Team","tool verified"),("Blue Team","running"),("Blue Team","tool verified")]
+
+def test_forecast_changes_alert(monkeypatch):
+    from scripts import check_preparedness as worker
+    monkeypatch.setattr(worker,"weather_signals",lambda city:demo_signals())
+    assert worker.check("lucknow",100)["triggered"]
+    assert not worker.check("lucknow",0)["triggered"]

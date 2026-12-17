@@ -21,3 +21,12 @@ A separate existing SAM template provides the simulation Lambda; cloud deploymen
 ## Video and validation checklist
 
 Record a 2–3 minute guided demonstration showing the shared transport failure, capacity loss, feasible intervention choice, stress comparison and report export. Use the deterministic calculation if the optional LLM is slow and label it as such. Do not describe a recorded fallback as live model inference. For external validation, ask a hospital operations planner to review the dependency types, capacity units and intervention assumptions; record feedback only with permission. Use aggregate non-identifiable data if available. Document any empirical calibration and evaluate against a held-out disruption before claiming prediction accuracy.
+
+
+## Regional context and alerts
+
+The official Lucknow district directory identifies several actual facilities; these names are context only. The UP DGMH first total OPD table reports 219,789,312 attendances in 2024–25; this is statewide aggregate context, not a count for Lucknow or a calibration of our model. Enter confirmed coordinates in the plan for the regional exposure plot. Demo coordinates and providers are fictional. No route network or verified shared contracts have been sourced.
+
+For a forecast-based planning alert, run python -m scripts.check_preparedness --city lucknow --threshold 70 (dry run). An authenticated scheduled ECS task or equivalent may invoke this command with --publish and BACKUPPROOF_ALERT_TOPIC_ARN after configuring IAM restricted to sns:Publish on that topic and confirming subscribers. EventBridge scheduling, SNS delivery and deduplication must be configured and tested in the AWS account; no messages are sent by default and no services have been provisioned.
+
+The advanced role workflow streams actual role start/completion events over NDJSON, with a 330-second subprocess bound. It does not stream model private reasoning. The deterministic model is available without agent calls.
