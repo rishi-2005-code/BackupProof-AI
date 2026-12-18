@@ -27,6 +27,12 @@ jobs:
         with:
           name: empirical-validation-evidence
           path: artifacts/empirical-validation.json
+      - name: Reproduce scientific model and robust portfolio evidence
+        run: python -m scripts.verify_science_centre
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scientific-evidence-centre
+          path: artifacts/science-centre.json
       - run: python -m scripts.build_judge_demo --output artifacts/index.html
       - uses: actions/upload-artifact@v4
         with:
@@ -83,6 +89,25 @@ jobs:
           name: advanced-browser-evidence
           path: artifacts/
 
+  security-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Collect npm and Python vulnerability reports
+        run: python -m scripts.verify_security_audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-security-reports
+          path: artifacts/security/
+  
   publish-demo-media:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [backend, frontend, browser]

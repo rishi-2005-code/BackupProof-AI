@@ -26,6 +26,7 @@ import GeographyPanel from './GeographyPanel'
 import RegionalNetworkPanel from './RegionalNetworkPanel'
 import HistoricalArchivePanel from './HistoricalArchivePanel'
 import ScientificEvaluationPanel from './ScientificEvaluationPanel'
+import ScienceCentre from './ScienceCentre'
 import AssurancePanel from './AssurancePanel'
 import JudgeDemoPanel from './JudgeDemoPanel'
 import {CommandCentre} from './PremiumExperience'
@@ -52,7 +53,7 @@ const groups = [
  {title:'Regional intelligence',icon:Map,items:[{id:'geo-intelligence',label:'Geography',description:'Facility locations and road corridors'},{id:'regional-network',label:'Hospital network',description:'Regional capacity and shared resources'}]},
  {title:'Resilience planning',icon:ShieldCheck,items:[{id:'winter-demo',label:'Guided crisis demo',description:'Seven-stage winter scenario'},{id:'shared-fate',label:'Shared-Fate X-Ray',description:'Dependency graph'},{id:'independence',label:'Independence score',description:'Measure backup independence'},{id:'simulation',label:'Simulator',description:'Service continuity scenarios'},{id:'monte-carlo',label:'Monte Carlo',description:'Uncertainty analysis'},{id:'decision-intelligence',label:'Decision intelligence',description:'Sensitivity and plan versus reality'},{id:'budget-optimizer',label:'Budget optimizer',description:'Affordable interventions'}]},
  {title:'AI & operations',icon:BrainCircuit,items:[{id:'strands-intelligence',label:'Strands intelligence',description:'Local live AI and guided review'},{id:'winter-war-room',label:'Crisis war room',description:'Red and blue team stress tests'},{id:'patient-impact',label:'Patient impact',description:'Modeled appointment outcomes'},{id:'plan-ingestion',label:'Plan ingestion',description:'Review contingency plan evidence'}]},
- {title:'Evidence & reports',icon:FlaskConical,items:[{id:'historical-archive-data',label:'Historical datasets',description:'Environmental archive and provenance'},{id:'scientific-evaluation',label:'Scientific evaluation',description:'Held-out scenario robustness'},{id:'historical-intelligence',label:'Historical evidence',description:'Documented winter disruptions'},{id:'assessment-archive',label:'Assessment archive',description:'Review saved assessments'},{id:'executive-report',label:'Executive report',description:'Export planning summaries'},{id:'assurance-validation',label:'Validation & equity',description:'Outcome evidence, fairness and reviewer feedback'}]}
+ {title:'Evidence & reports',icon:FlaskConical,items:[{id:'historical-archive-data',label:'Historical datasets',description:'Environmental archive and provenance'},{id:'scientific-evaluation',label:'Scientific evaluation',description:'Held-out scenario robustness'},{id:'science-centre',label:'Scientific Evidence Centre',description:'Data, forecasting, uncertainty and reliability audit'},{id:'historical-intelligence',label:'Historical evidence',description:'Documented winter disruptions'},{id:'assessment-archive',label:'Assessment archive',description:'Review saved assessments'},{id:'executive-report',label:'Executive report',description:'Export planning summaries'},{id:'assurance-validation',label:'Validation & equity',description:'Outcome evidence, fairness and reviewer feedback'}]}
 ]
 const aliases:Record<string,string>={assessment:'shared-fate',sensitivity:'decision-intelligence','plan-reality':'decision-intelligence','specialist-review':'winter-demo'}
 function readRoute(){
@@ -203,6 +204,7 @@ function App() {
         {route==='assessment-archive'&&<ArchivePanel api={API}/>}
         {route==='historical-archive-data'&&<HistoricalArchivePanel api={API}/>}
         {route==='scientific-evaluation'&&<ScientificEvaluationPanel api={API}/>}
+        {route==='science-centre'&&<ScienceCentre api={API}/>}
         {route==='historical-intelligence'&&<HistoricalPanel api={API}/>}
         {route==='executive-report'&&<ExecutiveReportPanel api={API}/>}
         {route==='assurance-validation'&&<AssurancePanel api={API}/>}
