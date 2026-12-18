@@ -189,6 +189,36 @@ def main():
             with page.expect_download() as export:
                 pilot.get_by_role("button",name="Download pilot summary").click()
             assert json.loads(export.value.path().read_text())["status"]=="self_reported_not_independently_verified"
+            page.goto(BASE+"#winter-impact",wait_until="domcontentloaded")
+            winter=page.locator("#winter-impact")
+            expect(winter.get_by_role("heading",name="Winter Impact Intelligence")).to_be_visible(timeout=30000)
+            winter.get_by_role("button",name="Run Indian OPD validation").click()
+            expect(winter.get_by_role("img",name="Actual Indian OPD attendance and held-out forecasts")).to_be_visible(timeout=90000)
+            expect(winter.get_by_text("12",exact=True)).to_be_visible()
+            with page.expect_download() as download:
+                winter.get_by_role("button",name="Download Indian OPD evidence").click()
+            actual=json.loads(download.value.path().read_text())
+            assert actual["heldout_months"]==12 and len(actual["rows"])==36 and actual["hospital"].startswith("SMIMER")
+            north=winter.get_by_role("region",name="North India respiratory OPD evidence")
+            expect(north.get_by_text("17,802",exact=True)).to_be_visible()
+            north.get_by_label("North India hospital").select_option("lucknow")
+            expect(north.get_by_role("link",name="2026-01")).to_be_visible()
+            with page.expect_download() as dl:
+                north.get_by_role("button",name="Download North India observations").click()
+            observations=json.loads(dl.value.path().read_text())
+            assert len(observations["delhi"]["rows"])==12 and observations["delhi"]["annual_total"]==17802
+            assert len(observations["lucknow"]["rows"])==6
+            assert page.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(37, 29, 37)"
+            page.screenshot(path=str(ART/"winter-north-india-palette.png"))
+            winter.get_by_role("button",name="Run compound winter optimizer").click()
+            expect(winter.get_by_text("Compound stressed optimized",exact=True)).to_be_visible(timeout=90000)
+            with page.expect_download() as download:
+                winter.get_by_role("button",name="Download compound assessment").click()
+            compound=json.loads(download.value.path().read_text())
+            assert compound["factors"]["demand_multiplier"]>1
+            assert compound["mobility"]["modeled_minutes"]>compound["mobility"]["normal_minutes"]
+            winter.get_by_role("region",name="Indian OPD forecasting and seasonal evidence").screenshot(path=str(ART/"winter-respiratory.png"))
+            winter.get_by_role("region",name="Compound winter and mobility simulation").screenshot(path=str(ART/"winter-compound.png"))
             page.set_viewport_size({"width":390,"height":844})
             page.goto(BASE+"#shared-fate",wait_until="domcontentloaded")
             xray=page.get_by_role("region",name="Interactive dependency X-Ray")

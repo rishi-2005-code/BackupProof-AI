@@ -41,6 +41,16 @@ Expand **Evidence-based input calibration and uncertainty** to enter reference v
 
 [Actual verified benchmark/copilot recording and screenshots](https://github.com/rishi-2005-code/BackupProof-AI/actions/runs/50125452093/artifacts/17148148487) — browser-recorded release artifact; GitHub sign-in may be needed. 
 
+## Winter impact intelligence
+
+[Open Winter Impact Intelligence](https://backup-proof-ai.vercel.app/#winter-impact) (requires this revision to be deployed). Primary dataset: **36 real monthly records of SMIMER Surat, Gujarat, India, January 2022–December 2024**, sourced from official [overall OPD](https://www.suratmunicipal.gov.in/smimer/Hospital/SHOverallStatistics) and [department OPD](https://www.suratmunicipal.gov.in/smimer/Hospital/SHOPDStatistics) tables. Total hospital and T.B. & Chest new/old outpatient attendance drive the seasonal comparison and chronological forecasts (24 training months, 12 held-out months). The US influenza benchmark remains an independent supplementary research endpoint, not the primary UI or an Indian calibration source. The Indian data represent visits, not diagnosis-specific cold-related disease, unmet demand or measured intervention benefit. Historical severity, fog mobility and compound winter CP-SAT remain explicitly modeled. [Methodology](docs/winter_impact.md).
+
+### Northern India OPD evidence and visual identity
+
+The Winter Impact workspace includes **12 monthly Chest Clinic totals from DDU Hospital, Delhi (2024; 17,802 visits)** and **six hospital-published daily-average observations from Career Institute, Lucknow**. Their units are deliberately separate and gaps are never filled. SMIMER remains the chronological forecast cohort; the northern datasets are descriptive, not causal or intervention validation. [Sources and limitations](docs/north_india_opd.md).
+
+The dashboard uses a warm editorial visual system: aubergine ink, parchment text, muted olive and copper/rust accents, serif headings and preserved semantic danger/success states. It replaces the earlier navy/cyan styling.
+
 ## Two hero features
 
 - **Shared-Fate X-Ray** — expose when redundant providers depend on the same resource.

@@ -2,8 +2,8 @@
   margin-top: 26px;
   padding: 25px;
   border-radius: 18px;
-  border: 1px solid #29425b;
-  background: linear-gradient(145deg,#111e30,#0b1525);
+  border: 1px solid #573a4c;
+  background: linear-gradient(145deg,#2f1f29,#241820);
 }
 .ind-kicker {
   display: flex;
@@ -12,13 +12,13 @@
   font-size: 10px;
   letter-spacing: 1.6px;
   font-weight: 700;
-  color: #67e8f9;
+  color: #c5ca8e;
   margin-bottom: 12px;
 }
 .ind-panel h2 { font-size: 25px; }
 .ind-subtitle {
   margin-top: 8px;
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 13px;
 }
 .ind-grid {
@@ -28,8 +28,8 @@
   margin-top: 24px;
 }
 .ind-card {
-  background: #0b1727;
-  border: 1px solid #263b53;
+  background: #261921;
+  border: 1px solid #503646;
   border-radius: 15px;
   padding: 24px;
   text-align: center;
@@ -47,10 +47,10 @@
 .ind-effective strong {
   display: block;
   font-size: 31px;
-  color: #f8fafc;
+  color: #fbfaf9;
 }
 .ind-effective span {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 12px;
 }
 .ind-stats {
@@ -59,18 +59,18 @@
   gap: 8px;
   margin-top: 24px;
   padding: 17px 0;
-  border-top: 1px solid #263b53;
-  border-bottom: 1px solid #263b53;
+  border-top: 1px solid #503646;
+  border-bottom: 1px solid #503646;
 }
 .ind-stats small {
   display: block;
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 10px;
   margin-bottom: 8px;
 }
 .ind-stats strong { font-size: 18px; }
 .ind-label {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 12px;
   margin: 20px 0 12px;
   text-align: left;
@@ -80,7 +80,7 @@
   height: 13px;
   border-radius: 7px;
   overflow: hidden;
-  background: #263b53;
+  background: #503646;
 }
 .ind-legend {
   display: flex;
@@ -88,7 +88,7 @@
   gap: 12px;
   margin-top: 12px;
   font-size: 11px;
-  color: #a5b4c8;
+  color: #cace97;
   text-transform: capitalize;
 }
 .ind-legend span {
@@ -107,14 +107,14 @@
   gap: 18px;
   padding: 22px;
   margin-top: 20px;
-  background: #102c26;
-  border: 1px solid #245a47;
+  background: #2c1d26;
+  border: 1px solid #425628;
   border-radius: 13px;
-  color: #34d399;
+  color: #a3c27a;
 }
 .ind-impact small {
   display: block;
-  color: #a7d8c8;
+  color: #c3d7a8;
   font-size: 12px;
   margin-bottom: 5px;
 }
@@ -122,13 +122,13 @@
 .ind-methodology {
   padding: 17px;
   margin-top: 20px;
-  border: 1px solid #263b53;
+  border: 1px solid #503646;
   border-radius: 10px;
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 12px;
 }
 .ind-methodology summary {
-  color: #7dd3fc;
+  color: #ced29f;
   cursor: pointer;
 }
 .ind-methodology summary svg {

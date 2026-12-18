@@ -1,6 +1,6 @@
 .twin-panel {
-  background: linear-gradient(145deg,#111e30,#0b1525);
-  border: 1px solid #29425b;
+  background: linear-gradient(145deg,#2f1f29,#241820);
+  border: 1px solid #573a4c;
   border-radius: 18px;
   padding: 24px;
   overflow: hidden;
@@ -13,7 +13,7 @@
   flex-wrap: wrap;
 }
 .twin-kicker {
-  color: #67e8f9;
+  color: #c5ca8e;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -25,26 +25,26 @@
 .twin-heading h2 { font-size: 25px; }
 .twin-heading p {
   font-size: 13px;
-  color: #94a3b8;
+  color: #c2c889;
   margin-top: 8px;
 }
 .plan-switch {
   display: flex;
   gap: 4px;
   padding: 5px;
-  background: #080f1d;
+  background: #1e141a;
   border-radius: 10px;
-  border: 1px solid #29425b;
+  border: 1px solid #573a4c;
 }
 .plan-switch button {
   border: 0;
   background: transparent;
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 12px;
 }
 .plan-switch .active-plan {
-  background: #18445b;
-  color: #a5f3fc;
+  background: #4d3343;
+  color: #dcdfbb;
 }
 .twin-metrics {
   display: grid;
@@ -53,14 +53,14 @@
   margin: 25px 0;
 }
 .twin-metrics > div {
-  background: #0b1727;
-  border: 1px solid #263b53;
+  background: #261921;
+  border: 1px solid #503646;
   border-radius: 12px;
   padding: 17px;
 }
 .twin-panel small {
   display: block;
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 11px;
   margin-bottom: 8px;
 }
@@ -72,9 +72,9 @@
 .twin-graph {
   height: 390px;
   border-radius: 14px;
-  border: 1px solid #29425b;
+  border: 1px solid #573a4c;
   overflow: hidden;
-  background: #080f1d;
+  background: #1e141a;
 }
 .resource-node {
   display: flex;
@@ -83,15 +83,15 @@
   gap: 8px;
 }
 .resource-node small {
-  color: #7dd3fc;
+  color: #ced29f;
   font-size: 9px;
   letter-spacing: 1px;
   margin: 0;
 }
 .resource-node strong { font-size: 14px; }
 .resource-node span { font-size: 11px; }
-.warning-text { color: #fbbf24 !important; }
-.healthy-text { color: #34d399 !important; }
+.warning-text { color: #d4b07d !important; }
+.healthy-text { color: #a3c27a !important; }
 .twin-alert,.twin-success,.resource-detail {
   display: flex;
   gap: 12px;
@@ -101,30 +101,30 @@
   border-radius: 10px;
 }
 .twin-alert {
-  color: #fbbf24;
-  background: #2c251a;
-  border: 1px solid #69532a;
+  color: #d4b07d;
+  background: #352612;
+  border: 1px solid #6e5025;
 }
 .twin-alert svg { flex-shrink: 0; }
 .twin-alert p {
-  color: #e2cda3;
+  color: #e1c8a4;
   font-size: 12px;
   line-height: 1.6;
   margin-top: 6px;
 }
 .twin-success {
-  color: #6ee7b7;
-  background: #102c26;
-  border: 1px solid #245a47;
+  color: #afca8b;
+  background: #2c1d26;
+  border: 1px solid #425628;
   font-size: 13px;
 }
 .resource-detail {
   flex-wrap: wrap;
-  background: #142b41;
-  border: 1px solid #31536b;
+  background: #3b2733;
+  border: 1px solid #654458;
   font-size: 13px;
 }
-.resource-detail span { color: #b8c9dc; }
+.resource-detail span { color: #d7dbb2; }
 .twin-comparison {
   display: flex;
   justify-content: space-between;
@@ -134,11 +134,11 @@
   padding: 20px;
   margin-top: 20px;
   border-radius: 12px;
-  background: #0b1727;
+  background: #261921;
 }
-.twin-comparison svg { color: #67e8f9; }
+.twin-comparison svg { color: #c5ca8e; }
 .graph-hint,.twin-note {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 11px;
   line-height: 1.6;
   margin-top: 12px;
@@ -146,8 +146,8 @@
 .twin-graph .react-flow__controls button {
   padding: 5px;
   border-radius: 0;
-  color: #e2e8f0;
-  background: #15263a;
+  color: #edeedc;
+  background: #372530;
 }
 @media(max-width:1000px) {
   .twin-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }

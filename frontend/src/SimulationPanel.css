@@ -1,8 +1,8 @@
 .sim-panel {
   margin: 26px 0;
   padding: 25px;
-  background: linear-gradient(145deg,#111e30,#0b1525);
-  border: 1px solid #29425b;
+  background: linear-gradient(145deg,#2f1f29,#241820);
+  border: 1px solid #573a4c;
   border-radius: 18px;
 }
 .sim-header {
@@ -16,7 +16,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #67e8f9;
+  color: #c5ca8e;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.6px;
@@ -24,14 +24,14 @@
 }
 .sim-header h2 { font-size: 25px; }
 .sim-header p {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 13px;
   margin-top: 8px;
 }
 .sim-header select {
-  background: #13263b;
-  color: #e2e8f0;
-  border: 1px solid #31536b;
+  background: #36242f;
+  color: #edeedc;
+  border: 1px solid #654458;
   border-radius: 9px;
   padding: 12px;
   font: inherit;
@@ -43,13 +43,13 @@
   align-items: center;
   justify-content: space-between;
   background: radial-gradient(
-    ellipse at 100% 0%,#22566f,transparent 70%
-  ),#10293f;
-  border: 1px solid #31536b;
+    ellipse at 100% 0%,#5f3f53,transparent 70%
+  ),#372530;
+  border: 1px solid #654458;
   border-radius: 15px;
   margin-top: 24px;
   padding: 27px;
-  color: #67e8f9;
+  color: #c5ca8e;
 }
 .sim-clock small {
   font-size: 11px;
@@ -58,7 +58,7 @@
 .sim-clock strong {
   display: block;
   font-size: 48px;
-  color: #f8fafc;
+  color: #fbfaf9;
   margin: 12px 0;
   font-variant-numeric: tabular-nums;
 }
@@ -70,13 +70,13 @@
 }
 .sim-slider {
   width: 100%;
-  accent-color: #67e8f9;
+  accent-color: #c5ca8e;
   cursor: pointer;
 }
 .sim-ticks {
   display: flex;
   justify-content: space-between;
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 11px;
   margin: 8px 0 20px;
 }
@@ -86,14 +86,14 @@
   gap: 12px;
 }
 .sim-metrics article {
-  background: #0b1727;
-  border: 1px solid #263b53;
+  background: #261921;
+  border: 1px solid #503646;
   border-radius: 12px;
   padding: 18px;
 }
 .sim-metrics small {
   display: block;
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 12px;
 }
 .sim-metrics strong {
@@ -105,8 +105,8 @@
 .sim-chart,.sim-comparison {
   margin-top: 20px;
   padding: 24px;
-  background: #0b1727;
-  border: 1px solid #263b53;
+  background: #261921;
+  border: 1px solid #503646;
   border-radius: 14px;
 }
 .sim-chart h3 {
@@ -114,7 +114,7 @@
   align-items: center;
   gap: 10px;
 }
-.sim-chart h3 svg { color: #67e8f9; }
+.sim-chart h3 svg { color: #c5ca8e; }
 .sim-chart svg {
   width: 100%;
   margin-top: 18px;
@@ -136,7 +136,7 @@
 }
 .sim-bar {
   height: 12px;
-  background: #26364d;
+  background: #4d3343;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -150,15 +150,15 @@
   align-items: center;
   gap: 18px;
   margin-top: 20px;
-  background: #102c26;
-  border: 1px solid #245a47;
-  color: #34d399;
+  background: #2c1d26;
+  border: 1px solid #425628;
+  color: #a3c27a;
   padding: 22px;
   border-radius: 13px;
 }
 .sim-impact small {
   display: block;
-  color: #a7d8c8;
+  color: #c3d7a8;
   font-size: 12px;
   margin-bottom: 8px;
 }
@@ -166,7 +166,7 @@
   font-size: 24px;
 }
 .sim-note {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 11px;
   line-height: 1.8;
   margin-top: 18px;

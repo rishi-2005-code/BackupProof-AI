@@ -159,3 +159,40 @@ def specialists(body: Assessment):
         return review_specialists(body)
     finally:
         SPECIALIST_LOCK.release()
+
+from backend.engine.winter_impact import respiratory, severity, compound
+from pydantic import BaseModel, Field
+
+@router.get("/winter-impact/respiratory")
+def respiratory_impact(region: Literal["17","25","36"]="36"):
+    try:
+        return respiratory(region)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503,"Observed respiratory snapshot unavailable or invalid; no synthetic fallback.") from exc
+
+@router.get("/winter-impact/history")
+def winter_history(city: Literal["lucknow","delhi","shimla","mumbai"]="lucknow",year: Literal[2024,2025,2026]=2024):
+    from backend.engine.historical_archive import cache
+    data=cache.get(city,year)
+    return {"city":city,"year":year,"archive_status":data["status"],"sources":data["sources"],**severity(data["rows"])}
+
+class CompoundWinterRequest(BaseModel):
+    temperature_c: float = Field(ge=-20,le=35,allow_inf_nan=False)
+    visibility_m: float = Field(ge=0,le=10000,allow_inf_nan=False)
+    us_aqi: float = Field(ge=0,le=500,allow_inf_nan=False)
+    budget: int = Field(default=200000,ge=0,le=2000000)
+    prep_days: int = Field(default=14,ge=0,le=90)
+    cascade: bool = False
+    base_minutes: float = Field(default=30,gt=0,le=1440,allow_inf_nan=False)
+
+@router.post("/winter-impact/compound")
+def compound_winter(body: CompoundWinterRequest):
+    return compound(body.temperature_c,body.visibility_m,body.us_aqi,body.budget,body.prep_days,body.cascade,body.base_minutes)
+
+@router.get("/winter-impact/india-opd")
+def india_opd_impact():
+    from backend.engine.india_opd import DATA, benchmark
+    try:
+        return benchmark(DATA.read_bytes())
+    except (OSError,ValueError) as exc:
+        raise HTTPException(503,"Indian OPD snapshot unavailable or invalid; no synthetic fallback.") from exc

@@ -119,6 +119,7 @@ class Assessment(BaseModel):
     signals: list[Signal] = Field(min_length=72, max_length=72)
     failures: list[Failure] = Field(default_factory=list, max_length=20)
     cascade: bool = False
+    winter_compound: bool = False
     @model_validator(mode="after")
     def validate_inputs(self):
         for i,s in enumerate(self.signals):
@@ -201,6 +202,16 @@ def risk(s,tag,stress=False):
         a=1.
     return a * (.8 if stress and tag in ("transport","staff","power") else 1.)
 
+def compound_factors(s):
+    # Explicit illustrative scenario coefficients; not estimated from clinical records.
+    fog=max(0.,min(1.,(1000-s.visibility_m)/1000)) if s.visibility_m is not None else 0.
+    cold=max(0.,min(1.,(10-s.temperature_c)/15)) if s.temperature_c is not None else 0.
+    pollution=max(0.,min(1.,(s.us_aqi-50)/250)) if s.us_aqi is not None else 0.
+    return {"fog":fog,"cold":cold,"pollution":pollution,
+            "transport_availability":1-.55*fog,
+            "staff_availability":1-.20*cold-.15*pollution,
+            "demand_multiplier":1+.15*cold+.20*pollution+.10*cold*pollution}
+
 def cascade_capacity(capacities, providers, service_demand, nominal, threshold=1.10, derating=.75):
     """Bounded per-hour overload model, not empirically calibrated.
     Normal demand is split by nominal provider share, then displaced load is
@@ -250,17 +261,20 @@ def evaluate(req, chosen=(), stress=False, detail=False):
     alerts=[]
     service_totals={n.id:{"demand":0,"covered":0} for n in nodes.values() if n.kind=="service"}
     for h,s in enumerate(req.signals):
+        factors=compound_factors(s) if req.winter_compound else None
         availability={}
         for k in order:
             n=nodes[k]
             a=risk(s,n.tag,stress) if n.kind=="resource" else 1.
+            if factors and n.kind=="resource" and n.tag in ("transport","staff"):
+                a=factors[n.tag+"_availability"]*(.8 if stress else 1.)
             for f in req.failures:
                 if f.resource==k and f.start<=h<f.end:
                     a=min(a,f.availability)
             availability[k]=min([a]+[availability[d] for d in n.depends_on])
         local_hour=s.time.astimezone(timezone(timedelta(hours=5,minutes=30))).hour
         active=8<=local_hour<16
-        surge=(1.15 if s.us_aqi is not None and s.us_aqi>=150 else 1.)*(1.2 if stress else 1.)
+        surge=(factors["demand_multiplier"] if factors else (1.15 if s.us_aqi is not None and s.us_aqi>=150 else 1.))*(1.2 if stress else 1.)
         flow=nx.DiGraph()
         source=("source",)
         sink=("sink",)
@@ -409,5 +423,5 @@ def assess(req):
             if len(providers)>1: shared.append({"resource":n.id,"providers":providers})
     return {"baseline":baseline,"improved":improved,"baseline_stress":evaluate(req,stress=True)["coverage"],
             "selected":best,"input_sensitivity":input_sensitivity(req,best),"benchmark":benchmark,"frontier":sorted(frontier,key=lambda c:(c["cost"],c["coverage"])),
-            "shared":shared,"counterfactuals":explanations,"pareto":sorted(pareto,key=lambda c:(c["cost"],c["lead_days"],-c["stress_coverage"])),"cascade_enabled":req.cascade,"data_type":"synthetic_capacity_model",
+            "shared":shared,"counterfactuals":explanations,"pareto":sorted(pareto,key=lambda c:(c["cost"],c["lead_days"],-c["stress_coverage"])),"cascade_enabled":req.cascade,"winter_compound_enabled":req.winter_compound,"data_type":"synthetic_capacity_model",
             "limitation":"Forecast-to-capacity rules and costs are uncalibrated planning assumptions. Priority is an operational tie-break, not clinical triage. Missing signals do not imply safety."}
