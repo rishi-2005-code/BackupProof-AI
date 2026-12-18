@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Evidence} from './PremiumExperience'
 import IndiaOPD from './IndiaOPD'
+import EmpiricalValidation from './EmpiricalValidation'
 import NorthIndiaEvidence from './NorthIndiaEvidence'
 import './WinterImpactPanel.css'
 type History={city:string;year:number;archive_status:string;days:{day:string;complete_hours:number;expected_hours:number;score:number|null;fog:number|null;cold:number|null;pollution:number|null;persistence:number|null}[];sources:{id:string;url:string;label:string;status:string}[];method:string;limitation:string}
@@ -17,6 +18,7 @@ export default function WinterImpactPanel({api}:{api:string}){
  async function simulate(){setCb(true);setCe('');setResult(null);try{setResult(await get<Result>(api,'/api/advanced/winter-impact/compound',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({temperature_c:temperature,visibility_m:visibility,us_aqi:aqi,budget,prep_days:days,cascade,base_minutes:base})}))}catch(e){setCe(String(e))}finally{setCb(false)}}
  const controls=[{label:'Temperature (°C)',v:temperature,set:setTemperature,min:-20,max:35,step:1},{label:'Visibility (m)',v:visibility,set:setVisibility,min:0,max:2000,step:10},{label:'US AQI',v:aqi,set:setAqi,min:0,max:500,step:5},{label:'Budget (INR)',v:budget,set:setBudget,min:0,max:500000,step:10000},{label:'Preparation days',v:days,set:setDays,min:0,max:90,step:1}]
  return <section id="winter-impact" className="wi-panel"><header><small>WINTER INTELLIGENCE / EMPIRICAL EVIDENCE</small><h2>Winter Impact Intelligence</h2><p>Separate observed hospital activity, validated seasonal forecasts, archived weather-derived indices and hypothetical preparedness outcomes.</p></header>
+ <EmpiricalValidation api={api}/>
  <IndiaOPD api={api}/>
  <NorthIndiaEvidence/>
  <section className="pe-section" aria-label="Historical winter severity index"><Evidence kind="source"/><h3>Historical winter severity index</h3><p>Derived daily index for 14–16 January using archived weather and air-quality model inputs. Complete daily inputs required.</p><div className="wi-controls"><label>Indian city<select value={city} disabled={hb||rb||cb} onChange={e=>{setCity(e.target.value);setHistory(null);setRouteSource('Illustrative entered trip time');setBase(30);setResult(null)}}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label><label>Archive year<select value={year} disabled={hb} onChange={e=>{setYear(Number(e.target.value));setHistory(null)}}>{[2024,2025,2026].map(y=><option key={y}>{y}</option>)}</select></label><button disabled={hb} onClick={()=>void loadHistory()}>{hb?'Loading archive…':'Calculate archived severity'}</button></div>{he&&<p role="alert">{he}</p>}
