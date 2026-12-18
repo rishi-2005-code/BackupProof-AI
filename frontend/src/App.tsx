@@ -117,20 +117,20 @@ function App() {
     <div className="dashboard routed-dashboard">
       <aside className="workspace-sidebar">
         <div className="brand">
-          <a className="brand-link" href="#overview" aria-label="BackupProof AI home"><div className="logo"><ShieldCheck size={28}/></div><div><strong>BackupProof AI</strong><small>RESILIENCE INTELLIGENCE</small></div></a>
+          <a className="brand-link" href="#overview" aria-label="BackupProof AI home"><div className="logo"><ShieldCheck size={28}/></div><div><strong>BackupProof AI</strong><small>Resilience intelligence</small></div></a>
           <button className="mobile-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={20}/>:<Menu size={20}/>}</button>
         </div>
         <nav className={'workspace-nav '+(menuOpen?'expanded':'')} aria-label="Main navigation">
-          <div className="nav-heading">WORKSPACE</div>
+          <div className="nav-heading">Workspace</div>
           {groups.map(g=><a key={g.title} href={'#'+g.items[0].id} className={'group-link '+(g.title===group.title?'selected':'')} aria-current={g.title===group.title?'true':undefined}><g.icon size={19}/><span>{g.title}</span><ChevronRight className="nav-chevron" size={15}/></a>)}
-          <div className="nav-heading secondary">RESOURCES</div>
+          <div className="nav-heading secondary">Resources</div>
           <a href={`${API}/docs`} target="_blank" rel="noreferrer"><FileText size={19}/> API documentation <ArrowUpRight size={13}/></a>
         </nav>
         <div className="sidebar-bottom"><Snowflake size={24}/><strong>Winter Resilience Edition</strong><small>Amazon Winter Hacks 2026</small></div>
       </aside>
       <main className="workspace-main">
         <header className="workspace-header">
-          <div className="eyebrow">WORKSPACE <ChevronRight size={12}/> {group.title.toUpperCase()}</div>
+          <div className="eyebrow">Workspace <ChevronRight size={12}/> {group.title}</div>
           <div className={`status ${online ? 'online' : 'offline'}`} aria-live="polite"><span className="status-dot"/>{loading?'Connecting':online?'Backend online':'Backend offline'}</div>
         </header>
         <div className="workspace-title"><div><h1>{page.label}</h1><p>{page.description}</p></div></div>
@@ -141,7 +141,7 @@ function App() {
         {route==='overview'&&<>
         <section className="hero">
           <div className="hero-content">
-            <div className="eyebrow"><Snowflake size={15}/> WINTER RESILIENCE INTELLIGENCE</div>
+            <div className="eyebrow"><Snowflake size={15}/> Winter resilience intelligence</div>
             <h1>Prepared for<br/><em>the unexpected.</em></h1>
             <p>Because redundancy without independence is an illusion of safety.</p>
             <div className="facility">{hospital?.name ?? 'Facility unavailable'} · {hospital?.city ?? 'India'}{HOSTED?' · Hosted research workspace':''}</div>
@@ -152,9 +152,9 @@ function App() {
         <CommandCentre api={API}/>
         <section className="ops-status" aria-label="Operational status">
           <div><small>COMMAND CENTRE · IST</small><strong>{now.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})}</strong><span>{now.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})}</span></div>
-          <div><small>COMPUTE ENGINE</small><strong className={online?'ops-online':''}>{online?'Connected':'Unavailable'}</strong><span>{checked?'Last response '+checked.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}):'Checking connection'}</span></div>
+          <div><small>Compute engine</small><strong className={online?'ops-online':''}>{online?'Connected':'Unavailable'}</strong><span>{checked?'Last response '+checked.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}):'Checking connection'}</span></div>
           <div><small>ENVIRONMENTAL INTELLIGENCE</small><a href="#winter">Weather &amp; air quality ↗</a><span>Open weather intelligence</span></div>
-          <div><small>PLANNING WORKSPACE</small><strong>Scenario analysis</strong><span>Model-based capacity estimates</span></div>
+          <div><small>Planning workspace</small><strong>Scenario analysis</strong><span>Model-based capacity estimates</span></div>
         </section>
         <details className="ops-method"><summary>Data provenance &amp; methodology</summary><p>Environmental inputs are current model estimates and forecasts from Open-Meteo and CAMS when available. Facility capacities, dependencies and intervention costs are illustrative planning inputs, not live hospital records. Outputs are planning estimates, not clinical validation. {HOSTED?'Hosted workspace: live deterministic analysis, sample PDF and session-only archive. Live Strands inference is available in the local edition.':PUBLIC_DEMO?'Public workspace: sample PDF and session-only archive; live guided AI review is rate limited.':'Local workspace: use non-identifiable inputs only.'}</p></details>
         {error && <div className="error" role="alert">{error}</div>}
