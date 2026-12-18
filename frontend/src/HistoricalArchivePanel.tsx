@@ -22,11 +22,11 @@ export default function HistoricalArchivePanel({api}:{api:string}){
    if(!data)return
    const keys=fields.map(f=>f[0])
    const lines=['time,'+keys.join(','),...data.rows.map(row=>[row.time,...keys.map(k=>row[k]??'')].join(','))]
-   const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='backupproof-'+city+'-'+year+'-archive.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+   const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='himweft-'+city+'-'+year+'-archive.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  }
  function provenance(){
    if(!data)return
-   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='backupproof-'+city+'-'+year+'-provenance.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='himweft-'+city+'-'+year+'-provenance.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  }
  const health=catalog?.healthcare
  return <section className="ha-panel" id="historical-archive-data">

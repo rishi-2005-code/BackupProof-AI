@@ -22,7 +22,7 @@ def test_full_demo_auth_and_routes(tmp_path):
     assert client.post("/api/advanced/assess", auth=auth,
                        content=b"x" * (6*1024*1024+1)).status_code == 413
     from backend.main import app
-    assert TestClient(app).get("/").json()["project"] == "BackupProof AI"
+    assert TestClient(app).get("/").json()["project"] == "Himweft"
 
 def test_public_demo_no_login_and_isolation(tmp_path):
     (tmp_path / "index.html").write_text("<h1>Full dashboard</h1>")

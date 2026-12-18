@@ -31,12 +31,12 @@ def report(body: Assessment):
     result=assess(body)
     buffer=BytesIO()
     c=canvas.Canvas(buffer,pagesize=A4)
-    c.setTitle("BackupProof AI advanced preparedness brief")
+    c.setTitle("Himweft advanced preparedness brief")
     c.setFillColorRGB(.07,.15,.24)
     c.rect(0,740,595,102,fill=1,stroke=0)
     c.setFillColorRGB(1,1,1)
     c.setFont("Helvetica-Bold",24)
-    c.drawString(40,790,"BackupProof AI")
+    c.drawString(40,790,"Himweft")
     c.setFont("Helvetica",12)
     c.drawString(40,765,"Winter continuity / executive planning brief")
     c.setFillColorRGB(.07,.15,.24)
@@ -64,7 +64,7 @@ def report(body: Assessment):
     line("72-hour exercise; operating hours 08:00-16:00 IST.")
     line("Independent validation and human approval are required.")
     c.save()
-    return Response(buffer.getvalue(),media_type="application/pdf",headers={"Content-Disposition":"attachment; filename=backupproof-advanced-brief.pdf","Cache-Control":"no-store"})
+    return Response(buffer.getvalue(),media_type="application/pdf",headers={"Content-Disposition":"attachment; filename=himweft-advanced-brief.pdf","Cache-Control":"no-store"})
 
 import asyncio
 import json

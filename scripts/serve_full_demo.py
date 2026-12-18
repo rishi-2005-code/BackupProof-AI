@@ -48,7 +48,7 @@ class DemoGuard:
             await response(scope, receive, send)
         if not self.public and not hmac.compare_digest(headers.get(b"authorization", b""), self.expected):
             await reject(401, "Full demo: enter the private judge credentials.",
-                         {"WWW-Authenticate": 'Basic realm="BackupProof AI demo"'})
+                         {"WWW-Authenticate": 'Basic realm="Himweft demo"'})
             return
         path, method = scope["path"], scope["method"]
         public_api = self.public and path.startswith("/api/")
@@ -137,7 +137,7 @@ def create_app(password, dist, public=False):
     dist = Path(dist)
     if not (dist / "index.html").is_file():
         raise RuntimeError("Build the full frontend first.")
-    app = FastAPI(title="BackupProof AI full demo", docs_url=None, redoc_url=None,
+    app = FastAPI(title="Himweft full demo", docs_url=None, redoc_url=None,
                   openapi_url=None)
     # Reuse every original API route, leaving the regular local app untouched.
     app.router.routes.extend(route for route in backend.routes

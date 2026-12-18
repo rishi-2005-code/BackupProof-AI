@@ -1,9 +1,9 @@
 # Hospital evidence and pilot protocol
 
-## Published external evidence (not BackupProof performance)
+## Published external evidence (not Himweft performance)
 
 - CAG Report 8 of 2024, Uttar Pradesh, table 3.1: 104 reporting district hospitals in March 2017 and 106 in March 2022. OPD: 104 and 106; emergency: 101 and 104; operating theatre: 100 and 103; imaging: 86 and 89; pathology: 102 and 105. Calculate each proportion with its own denominator. The populations differ, so this is not a paired comparison or a time series of daily outages. Section 3.2.1.5 reports historical registration workload in Balrampur Hospital, Lucknow, 1,452 patients/day/counter vs 587 for seven sampled district male hospitals. Workload is not capacity or demand for a specific outpatient service. Source: https://cag.gov.in/en/audit-report/details/120811
-- NHS England HES 2024–25 outpatient activity summary: hospital cancellations 8.7% (2019–20), 9.9% (2023–24), 9.2% (2024–25). These are observed external operational statistics; no causal attribution to BackupProof or assumption that the rates transfer to India. Source: https://digital.nhs.uk/data-and-information/publications/statistical/hospital-outpatient-activity/2024-25/summary-reports
+- NHS England HES 2024–25 outpatient activity summary: hospital cancellations 8.7% (2019–20), 9.9% (2023–24), 9.2% (2024–25). These are observed external operational statistics; no causal attribution to Himweft or assumption that the rates transfer to India. Source: https://digital.nhs.uk/data-and-information/publications/statistical/hospital-outpatient-activity/2024-25/summary-reports
 
 ## Replace assumptions with locally verified evidence
 

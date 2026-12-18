@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
-    title="BackupProof AI",
+    title="Himweft",
     description="Winter Healthcare Resilience Intelligence",
     version="0.1.0"
 )
@@ -20,7 +20,7 @@ app.add_middleware(
 @app.get("/")
 def root():
     return {
-        "project": "BackupProof AI",
+        "project": "Himweft",
         "edition": "Winter Resilience Edition",
         "status": "online",
         "version": "0.1.0"

@@ -1,4 +1,4 @@
-# Share the entire BackupProof AI dashboard (zero AWS expenditure)
+# Share the entire Himweft dashboard (zero AWS expenditure)
 
 GitHub Pages is a static fallback. It cannot execute the Python backend, OR-Tools, local Strands agents or DynamoDB. For the actual full dashboard, use a temporary, password-protected same-origin preview from your Mac. No AWS login or paid AWS resources are required. This is not a production security review or permanent hosting.
 

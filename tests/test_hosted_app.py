@@ -3,11 +3,11 @@ from backend.engine.advanced import demo_signals
 import app as hosted
 
 def test_hosted_dashboard_and_safe_routes(tmp_path,monkeypatch):
-    (tmp_path/"index.html").write_text("<h1>BackupProof hosted</h1>")
+    (tmp_path/"index.html").write_text("<h1>Himweft hosted</h1>")
     monkeypatch.setattr(hosted,"monitor",hosted.LiveMonitor(fetch=lambda city:demo_signals()))
     with TestClient(hosted.create_hosted_app(tmp_path)) as c:
         assert c.get("/").status_code==200
-        assert "BackupProof hosted" in c.get("/").text
+        assert "Himweft hosted" in c.get("/").text
         assert c.get("/api/health").json()["mode"]=="hosted"
         assert c.get("/api/geo/facilities?city=delhi").status_code==200
         regional=c.post("/api/regional/optimize",json={"city":"delhi","scenario":"compound"})

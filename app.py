@@ -26,7 +26,7 @@ refresh_lock=Lock()
 evaluation_lock=Lock()
 
 def create_hosted_app(directory=ROOT/"dist"):
-    app=FastAPI(title="BackupProof AI · Hosted workspace")
+    app=FastAPI(title="Himweft · Hosted workspace")
     @app.get("/api/health")
     def health():
         return {"status":"healthy","mode":"hosted","agent_framework":"AWS Strands Agents",
