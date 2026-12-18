@@ -39,6 +39,8 @@ def main():
             expect(page.locator(".workspace-title h1")).to_be_visible()
             expect(page.get_by_role("link",name="Himweft home")).to_be_visible()
             assert "Himweft" in page.title()
+            expect(page.locator(".hero-slogan")).to_have_text("Redundancy without independence is an illusion of safety.")
+            expect(page.locator(".hero-slogan")).to_be_visible()
             assert "BackupProof AI" not in page.locator(".workspace-sidebar").inner_text()
             assert "Trebuchet MS" in page.evaluate("getComputedStyle(document.body).fontFamily")
             assert "Baskerville" in page.locator(".workspace-title h1").evaluate("(el)=>getComputedStyle(el).fontFamily")

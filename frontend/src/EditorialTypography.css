@@ -118,3 +118,19 @@ body {
   :root .workspace-tabs a { font-size: 12px; }
   :root .workspace-sidebar .brand strong { font-size: 21px; }
 }
+
+/* Signature principle, deliberately prominent without changing the existing palette. */
+:root .hero .hero-slogan {
+  max-width: 36ch;
+  margin: 22px 0 0;
+  padding: 3px 0 3px 16px;
+  border-left: 3px solid var(--bp-olive, #c3c99a);
+  color: var(--bp-parchment, #f2e8d5);
+  font-family: var(--bp-display-face);
+  font-size: clamp(21px, 2.4vw, 31px);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.33;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
