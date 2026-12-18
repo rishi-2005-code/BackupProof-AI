@@ -2,6 +2,7 @@ import {useState} from 'react'
 import './RegionalNetworkPanel.css'
 import PublicCapacityPanel from './PublicCapacityPanel'
 import RealWorldEvidence from './RealWorldEvidence'
+import ControlledPilot from './ControlledPilot'
 type Origin={origin:string;demand:number;covered:number;coverage:number}
 type Metrics={coverage:number;covered_slots:number;uncovered_slots:number;covered_appointment_hours:number;uncovered_appointment_hours:number;minimum_daily_origin_coverage:number;maximum_daily_origin_gap:number;origins:Origin[]}
 type Equity={baseline:Metrics;throughput:Metrics;equitable:Metrics;additional_appointment_hours:number;throughput_preserved:boolean;cost:number;policy:string;scope:string;hours_limitation:string;controls:{control:string;status:string}[]}
@@ -35,7 +36,7 @@ export default function AssurancePanel({api}:{api:string}){
  {validation&&<><div className="rn-kpis"><article><small>Model MAE (pp)</small><strong>{validation.model.mae_pp}</strong></article><article><small>Naive baseline MAE (pp)</small><strong>{validation.naive.mae_pp}</strong></article><article><small>Held-out days</small><strong>{validation.heldout_days}</strong></article></div><p>{validation.method}</p><p>{validation.limitation}</p><button onClick={()=>save('himweft-aggregate-validation.json',validation)}>Download evaluation evidence</button></>}
  </>}
  {tab==='public'&&<PublicCapacityPanel api={api}/>}
- {tab==='pilot'&&<RealWorldEvidence/>}
+ {tab==='pilot'&&<><RealWorldEvidence/><ControlledPilot/></>}
  {tab==='review'&&<><p>External validation remains pending until a real authorized reviewer completes this form. No names, personal details or patient data. The completed record is downloaded locally; it is not verified or submitted to a server.</p><label>Reviewer role <select value={role} onChange={e=>setRole(e.target.value)}>{['operations administrator','outpatient planner','clinical operations reviewer','other authorized reviewer'].map(x=><option key={x}>{x}</option>)}</select></label>
  {controls.map(c=><p key={c}><label><input type="checkbox" checked={checked.includes(c)} onChange={e=>setChecked(old=>e.target.checked?[...old,c]:old.filter(x=>x!==c))}/> {c}</label></p>)}
  <div className="rn-controls">{['Usability','Usefulness','Confidence'].map((s,i)=><label key={s}>{s} (1–5)<select value={scores[i]} onChange={e=>setScores(old=>old.map((v,j)=>i===j?Number(e.target.value):v))}>{[0,1,2,3,4,5].map(n=><option key={n} value={n}>{n||'Not rated'}</option>)}</select></label>)}</div>
