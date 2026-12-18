@@ -192,13 +192,13 @@ def main():
             page.goto(BASE+"#winter-impact",wait_until="domcontentloaded")
             winter=page.locator("#winter-impact")
             expect(winter.get_by_role("heading",name="Winter Impact Intelligence")).to_be_visible(timeout=30000)
-            winter.get_by_role("button",name="Run respiratory validation").click()
-            expect(winter.get_by_role("img",name="Observed influenza admissions and held-out seasonal forecast versus persistence")).to_be_visible(timeout=90000)
-            expect(winter.get_by_text("44",exact=True)).to_be_visible()
+            winter.get_by_role("button",name="Run Indian OPD validation").click()
+            expect(winter.get_by_role("img",name="Actual Indian OPD attendance and held-out forecasts")).to_be_visible(timeout=90000)
+            expect(winter.get_by_text("12",exact=True)).to_be_visible()
             with page.expect_download() as download:
-                winter.get_by_role("button",name="Download respiratory evidence").click()
+                winter.get_by_role("button",name="Download Indian OPD evidence").click()
             actual=json.loads(download.value.path().read_text())
-            assert actual["heldout_weeks"]==44 and actual["source_blob_sha"]=="61fe81af17a3b867bd4d01a2fd8a665999c0926a"
+            assert actual["heldout_months"]==12 and len(actual["rows"])==36 and actual["hospital"].startswith("SMIMER")
             winter.get_by_role("button",name="Run compound winter optimizer").click()
             expect(winter.get_by_text("Compound stressed optimized",exact=True)).to_be_visible(timeout=90000)
             with page.expect_download() as download:
@@ -206,7 +206,7 @@ def main():
             compound=json.loads(download.value.path().read_text())
             assert compound["factors"]["demand_multiplier"]>1
             assert compound["mobility"]["modeled_minutes"]>compound["mobility"]["normal_minutes"]
-            winter.get_by_role("region",name="Observed respiratory forecast").screenshot(path=str(ART/"winter-respiratory.png"))
+            winter.get_by_role("region",name="Indian OPD forecasting and seasonal evidence").screenshot(path=str(ART/"winter-respiratory.png"))
             winter.get_by_role("region",name="Compound winter and mobility simulation").screenshot(path=str(ART/"winter-compound.png"))
             page.set_viewport_size({"width":390,"height":844})
             page.goto(BASE+"#shared-fate",wait_until="domcontentloaded")
