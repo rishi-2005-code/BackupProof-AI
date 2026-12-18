@@ -39,6 +39,12 @@ jobs:
         with:
           name: forecast-assurance-research-package
           path: artifacts/forecast-assurance-package.zip
+      - name: Evaluate additional untouched attendance months
+        run: python -m backend.engine.additional_temporal_validation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: additional-temporal-validation
+          path: artifacts/additional-temporal-validation.json
       - run: python -m scripts.build_judge_demo --output artifacts/index.html
       - uses: actions/upload-artifact@v4
         with:

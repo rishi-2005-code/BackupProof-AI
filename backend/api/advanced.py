@@ -216,3 +216,9 @@ def robust_lab(budget: int=160000,prep_days: int=14):
     from backend.engine.robust_lab import robust
     if not 0<=budget<=2000000 or not 0<=prep_days<=90:raise HTTPException(422,"Budget or preparation days outside bounds.")
     return robust(budget,prep_days)
+
+
+@router.get("/additional-temporal-validation")
+def additional_temporal_validation():
+    from backend.engine.additional_temporal_validation import report
+    return report()
