@@ -29,6 +29,7 @@ import ScientificEvaluationPanel from './ScientificEvaluationPanel'
 import ScienceCentre from './ScienceCentre'
 import AssurancePanel from './AssurancePanel'
 import JudgeDemoPanel from './JudgeDemoPanel'
+import PerspectivePanel from './PerspectivePanel'
 import {CommandCentre} from './PremiumExperience'
 
 const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
@@ -48,7 +49,7 @@ interface HospitalData {
 }
 
 const groups = [
- {title:'Overview',icon:LayoutDashboard,items:[{id:'overview',label:'Overview',description:'Command centre and quick access'},{id:'judge-demo',label:'Judge demo',description:'Focused three-minute innovation walkthrough'},{id:'modules',label:'Module directory',description:'Browse all intelligence tools'}]},
+ {title:'Overview',icon:LayoutDashboard,items:[{id:'overview',label:'Overview',description:'Command centre and quick access'},{id:'judge-demo',label:'Judge demo',description:'Focused three-minute innovation walkthrough'},{id:'perspectives',label:'User & admin perspectives',description:'One continuity scenario, two stakeholder experiences'},{id:'modules',label:'Module directory',description:'Browse all intelligence tools'}]},
  {title:'Monitoring',icon:Activity,items:[{id:'live-monitor',label:'Live monitor',description:'72-hour resilience outlook'},{id:'predictive-alerts',label:'Predictive alerts',description:'Risk windows and alert history'},{id:'winter',label:'Weather & air quality',description:'Environmental intelligence'},{id:'winter-impact',label:'Winter impact intelligence',description:'Observed seasonal demand, respiratory validation and compound stress'}]},
  {title:'Regional intelligence',icon:Map,items:[{id:'geo-intelligence',label:'Geography',description:'Facility locations and road corridors'},{id:'regional-network',label:'Hospital network',description:'Regional capacity and shared resources'}]},
  {title:'Resilience planning',icon:ShieldCheck,items:[{id:'winter-demo',label:'Guided crisis demo',description:'Seven-stage winter scenario'},{id:'shared-fate',label:'Shared-Fate X-Ray',description:'Dependency graph'},{id:'independence',label:'Independence score',description:'Measure backup independence'},{id:'simulation',label:'Simulator',description:'Service continuity scenarios'},{id:'monte-carlo',label:'Monte Carlo',description:'Uncertainty analysis'},{id:'decision-intelligence',label:'Decision intelligence',description:'Sensitivity and plan versus reality'},{id:'budget-optimizer',label:'Budget optimizer',description:'Affordable interventions'}]},
@@ -150,6 +151,7 @@ function App() {
           <Snowflake className="hero-snow" size={210}/>
         </section>
 
+        <section className="quick-links" aria-label="Stakeholder perspectives"><a className="quick-link" href="#perspectives"><Users size={22}/><div><strong>User &amp; admin perspectives</strong><small>See patient impact and administrator decisions in the same modeled scenario</small></div><ArrowUpRight size={16}/></a></section>
         <CommandCentre api={API}/>
         <section className="ops-status" aria-label="Operational status">
           <div><small>COMMAND CENTRE · IST</small><strong>{now.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})}</strong><span>{now.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})}</span></div>
@@ -209,6 +211,7 @@ function App() {
         {route==='executive-report'&&<ExecutiveReportPanel api={API}/>}
         {route==='assurance-validation'&&<AssurancePanel api={API}/>}
         {route==='judge-demo'&&<JudgeDemoPanel api={API}/>}
+        {route==='perspectives'&&<PerspectivePanel api={API}/>}
         </div>
         <footer>Himweft · Research prototype · Observed evidence and modeled scenarios · Not a hospital safety certification.</footer>
       </main>
