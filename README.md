@@ -41,6 +41,10 @@ Expand **Evidence-based input calibration and uncertainty** to enter reference v
 
 [Actual verified benchmark/copilot recording and screenshots](https://github.com/rishi-2005-code/BackupProof-AI/actions/runs/50125452093/artifacts/17148148487) — browser-recorded release artifact; GitHub sign-in may be needed. 
 
+## Winter impact intelligence
+
+[Open Winter Impact Intelligence](https://backup-proof-ai.vercel.app/#winter-impact) (requires this revision to be deployed). Six published NHS A&E monthly observations compare seasonal hospital activity. A bundled **288-record CDC FluSight snapshot** of reported laboratory-confirmed influenza hospital admissions supports winter/summer comparisons and an actual chronological AR forecast benchmark across Illinois, Massachusetts and New York. Each state has 52 training and 44 held-out weeks; MAE/RMSE/bias are measured against real observations and compared with persistence. This is US influenza inpatient surveillance, not Indian OPD demand or a causal temperature model. The historical severity index uses archived Indian weather inputs; the fog mobility and compound cold/fog/AQI optimizer are explicitly hypothetical operational models. [Methodology and source provenance](docs/winter_impact.md).
+
 ## Two hero features
 
 - **Shared-Fate X-Ray** — expose when redundant providers depend on the same resource.
