@@ -59,3 +59,18 @@ def test_public_inpatient_benchmark():
     assert r["published_teaching_beds"]["pulmonary"]==40
     assert all(len(v["heldout"])==6 for v in r["benchmark"].values())
     with pytest.raises(ValueError):report(FILE.read_bytes().replace(b"5970,68",b"5971,68",1))
+
+
+def test_analytic_fifo_wait_and_event_trigger(monkeypatch):
+    import backend.engine.hospital_operations as engine
+    monkeypatch.setattr(engine,"arrivals",lambda *args:[(540,("opd",)),(540,("opd",))])
+    p=Profile(opd_servers=1,initial_ward=0,initial_icu=0,opd_daily=0,ed_daily=0)
+    r=simulate(Request(profile=p,scenario="normal"))
+    assert r["discharged"]==2
+    assert r["departments"]["opd"]["mean_wait_min"]==7.5
+    assert r["departments"]["opd"]["p90_wait_min"]==15
+    assert r["queue_patient_hours"]==0.25
+    monkeypatch.setattr(engine,"arrivals",lambda *args:[])
+    empty=assess(Request(profile=p,scenario="normal"))
+    assert empty["candidate_schedules"]==1
+    assert not empty["agents"][0]["triggered"] and not empty["agents"][1]["triggered"]
