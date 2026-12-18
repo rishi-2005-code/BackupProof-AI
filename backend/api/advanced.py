@@ -196,3 +196,11 @@ def india_opd_impact():
         return benchmark(DATA.read_bytes())
     except (OSError,ValueError) as exc:
         raise HTTPException(503,"Indian OPD snapshot unavailable or invalid; no synthetic fallback.") from exc
+
+@router.get("/winter-impact/empirical-validation")
+def empirical_validation(include_weather: bool=False):
+    from backend.engine.empirical_validation import retrieve
+    try:
+        return retrieve(include_weather)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503,"Observed Indian OPD snapshot invalid or unavailable.") from exc
