@@ -188,3 +188,11 @@ class CompoundWinterRequest(BaseModel):
 @router.post("/winter-impact/compound")
 def compound_winter(body: CompoundWinterRequest):
     return compound(body.temperature_c,body.visibility_m,body.us_aqi,body.budget,body.prep_days,body.cascade,body.base_minutes)
+
+@router.get("/winter-impact/india-opd")
+def india_opd_impact():
+    from backend.engine.india_opd import DATA, benchmark
+    try:
+        return benchmark(DATA.read_bytes())
+    except (OSError,ValueError) as exc:
+        raise HTTPException(503,"Indian OPD snapshot unavailable or invalid; no synthetic fallback.") from exc
