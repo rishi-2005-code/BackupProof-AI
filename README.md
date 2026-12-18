@@ -1,13 +1,14 @@
-# BackupProof AI
+# Himweft
 
-**Winter resilience intelligence for healthcare appointment continuity**  
+*Formerly BackupProof AI. The original repository and public deployment URLs remain valid during the brand transition.*
+**Winter resilience intelligence for Indian hospital operations**  
 Winter Hacks 2026 · AWS Strands SDK prototype; cloud deployment optional
 
 > Redundancy without independence is an illusion of safety.
 
-Winter fog, pollution and seasonal demand can disrupt outpatient service delivery. Two apparently independent backup providers may share a staff pool or transportation resource. BackupProof AI helps a hospital operations planner identify shared dependencies, compare contingency plans and allocate a limited preparedness budget before a disruption.
+Winter fog, pollution and seasonal demand can disrupt outpatient service delivery. Two apparently independent backup providers may share a staff pool or transportation resource. Himweft helps a hospital operations planner identify shared dependencies, compare contingency plans and allocate a limited preparedness budget before a disruption.
 
-[![BackupProof verification](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml)
+[![Himweft verification](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml)
 
 ## Live screenshots and demo video
 
@@ -76,7 +77,7 @@ The warm visual system now includes a print-inspired, system-native type hierarc
 
 ## Try the full application
 
-**[🚀 Open BackupProof AI — live Vercel dashboard](https://backup-proof-ai.vercel.app/)**
+**[🚀 Open Himweft — live Vercel dashboard](https://backup-proof-ai.vercel.app/)**
 
 Public judge access: no username or password required. The hosted React dashboard and Python API run independently of the presenter's MacBook, within Vercel Hobby usage limits. The presenter confirmed the dashboard opens on 17 December 2026; complete external API and laptop-off smoke testing remains a separate verification step.
 

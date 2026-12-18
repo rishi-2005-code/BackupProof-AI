@@ -30,7 +30,7 @@ def main():
                 page.wait_for_timeout(ms)
             page.goto(BASE+"/#judge-demo",wait_until="domcontentloaded")
             proof=page.locator("#judge-demo")
-            caption("BackupProof AI | Two backups. One hidden failure.",12000)
+            caption("Himweft | Two backups. One hidden failure.",12000)
             proof.get_by_role("button",name="Run judge scenario").click()
             expect(proof.get_by_role("heading",name="Computed shared dependencies")).to_be_visible(timeout=90000)
             proof.get_by_role("heading",name="Computed shared dependencies").scroll_into_view_if_needed()

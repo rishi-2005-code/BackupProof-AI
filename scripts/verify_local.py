@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BackupProof AI local QA. No source changes, cloud deployment, or Git push."""
+"""Himweft local QA. No source changes, cloud deployment, or Git push."""
 import argparse
 import json
 import subprocess

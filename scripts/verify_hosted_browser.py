@@ -37,6 +37,9 @@ def main():
             page.route("**/api/live/monitor?*",lambda route:route.fulfill(status=503,content_type="application/json",body='{"detail":"External forecast intentionally excluded from local release test"}'))
             page.goto(BASE,wait_until="domcontentloaded")
             expect(page.locator(".workspace-title h1")).to_be_visible()
+            expect(page.get_by_role("link",name="Himweft home")).to_be_visible()
+            assert "Himweft" in page.title()
+            assert "BackupProof AI" not in page.locator(".workspace-sidebar").inner_text()
             assert "Trebuchet MS" in page.evaluate("getComputedStyle(document.body).fontFamily")
             assert "Baskerville" in page.locator(".workspace-title h1").evaluate("(el)=>getComputedStyle(el).fontFamily")
             assert page.locator(".workspace-title h1").evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)")>=29

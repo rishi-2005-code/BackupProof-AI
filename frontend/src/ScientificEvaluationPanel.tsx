@@ -25,7 +25,7 @@ export default function ScientificEvaluationPanel({api}:{api:string}){
  }
  function download(){
    if(!result)return
-   const u=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='backupproof-'+city+'-scenario-evaluation.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)
+   const u=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='himweft-'+city+'-scenario-evaluation.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)
  }
  return <section className="ha-panel" id="scientific-evaluation">
   <div className="ha-head"><small>MODEL EVALUATION / 53</small><h2>Scientific robustness laboratory</h2><p>Evaluate fixed preparedness strategies on unseen archived environmental windows.</p></div>

@@ -23,7 +23,7 @@ def make_report(scenario='cold_fog', budget_inr=200000, prep_days=14):
     reference=robust['cases'][0]; original=base['cases'][0]
     events=[e for e in historical_events()['events'] if e['scenario']==scenario]
     buf=BytesIO()
-    doc=SimpleDocTemplate(buf,pagesize=A4,rightMargin=40,leftMargin=40,topMargin=54,bottomMargin=49,title='BackupProof AI | Winter preparedness report',author='BackupProof AI')
+    doc=SimpleDocTemplate(buf,pagesize=A4,rightMargin=40,leftMargin=40,topMargin=54,bottomMargin=49,title='Himweft | Winter preparedness report',author='Himweft')
     styles=getSampleStyleSheet()
     styles.add(ParagraphStyle(name='BPTitle',fontName='Helvetica-Bold',fontSize=25,leading=29,textColor=NAVY,spaceAfter=12))
     styles.add(ParagraphStyle(name='BPHead',fontName='Helvetica-Bold',fontSize=13,leading=17,textColor=TEAL,spaceBefore=13,spaceAfter=7))
@@ -76,7 +76,7 @@ def make_report(scenario='cold_fog', budget_inr=200000, prep_days=14):
     def footer(c,d):
         w,h=A4
         c.setFillColor(NAVY); c.rect(0,h-35,w,35,fill=1,stroke=0)
-        c.setFont('Helvetica-Bold',10); c.setFillColor(colors.white); c.drawString(40,h-22,'BACKUPPROOF AI  /  WINTER RESILIENCE')
+        c.setFont('Helvetica-Bold',10); c.setFillColor(colors.white); c.drawString(40,h-22,'HIMWEFT  /  WINTER RESILIENCE')
         c.setStrokeColor(colors.HexColor('#C6D6DF')); c.line(40,36,w-40,36)
         c.setFont('Helvetica',8); c.setFillColor(MUTED); c.drawString(40,23,'SYNTHETIC PLANNING ESTIMATES  |  NOT CLINICAL VALIDATION'); c.drawRightString(w-40,23,f'{d.page}')
     doc.build(story,onFirstPage=footer,onLaterPages=footer)

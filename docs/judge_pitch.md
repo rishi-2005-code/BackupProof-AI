@@ -1,6 +1,6 @@
 # Three-minute pitch (recorded demo)
 
-0:00–0:25 — Open Overview → Judge demo. Two redundant providers share the same road and may fail together in fog. BackupProof exposes that dependency.
+0:00–0:25 — Open Overview → Judge demo. Two redundant providers share the same road and may fail together in fog. Himweft exposes that dependency.
 
 0:25–1:05 — Click Run judge scenario. Read the computed original/optimized stress coverage and preparation spend on screen. These are model outputs, not measured lives saved. Explain why independence matters more than adding nominal backup capacity.
 
@@ -16,6 +16,6 @@
 
 Subject: Request for a 10-minute review of winter hospital preparedness research prototype
 
-I am developing BackupProof AI, an educational resilience planning prototype that identifies shared backup dependencies and evaluates hypothetical service continuity. Would you be willing to review the fictional demo and provide feedback on assumptions, practicality and accessibility? No patient information or confidential records are requested. If authorized, anonymized aggregate daily requested and covered appointment totals could support a future evaluation. Participation is voluntary; please do not share sensitive information. Demo: https://backup-proof-ai.vercel.app/#judge-demo ; review: https://backup-proof-ai.vercel.app/#assurance-validation (Administrator review tab).
+I am developing Himweft, an educational resilience planning prototype that identifies shared backup dependencies and evaluates hypothetical service continuity. Would you be willing to review the fictional demo and provide feedback on assumptions, practicality and accessibility? No patient information or confidential records are requested. If authorized, anonymized aggregate daily requested and covered appointment totals could support a future evaluation. Participation is voluntary; please do not share sensitive information. Demo: https://backup-proof-ai.vercel.app/#judge-demo ; review: https://backup-proof-ai.vercel.app/#assurance-validation (Administrator review tab).
 
 No invitation has been sent and no external feedback is claimed.

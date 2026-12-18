@@ -91,7 +91,7 @@ export default function JudgeDemoPanel({api}:{api:string}){
   if(!proof)return
   const payload={schema:'backupproof-judge-proof-v1',scope:'Fictional modeled capacity; no measured hospital outcomes',...proof,specialist_audit:audit,live_agent_review:agent,exported_at:new Date().toISOString()}
   const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}))
-  const a=document.createElement('a');a.href=url;a.download='backupproof-judge-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  const a=document.createElement('a');a.href=url;a.download='himweft-judge-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  }
  const labels=new Map(proof?.input.plan.nodes.map(n=>[n.id,n.label])??[])
  const failure=proof?.input.failures[0]

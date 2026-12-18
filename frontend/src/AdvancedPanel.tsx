@@ -167,7 +167,7 @@ export default function AdvancedPanel({api}:{api:string}){
   function exportResult(){
     if(!result||!input)return
     const url=URL.createObjectURL(new Blob([JSON.stringify({plan:input.plan,source,signals:input.signals,failures:input.failures,result},null,2)],{type:'application/json'}))
-    const a=document.createElement('a');a.href=url;a.download='backupproof-advanced-assessment.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+    const a=document.createElement('a');a.href=url;a.download='himweft-advanced-assessment.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
   async function exportPdf(){
     if(!result||!input)return
@@ -176,11 +176,11 @@ export default function AdvancedPanel({api}:{api:string}){
       const response=await fetch(api+'/api/advanced/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
       if(!response.ok)throw new Error('PDF generation failed')
       const url=URL.createObjectURL(await response.blob())
-      const a=document.createElement('a');a.href=url;a.download='backupproof-advanced-brief.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+      const a=document.createElement('a');a.href=url;a.download='himweft-advanced-brief.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
     }catch(e){setError(String(e))}finally{setBusy(false)}
   }
   return <section className="advanced-panel" id="winter-demo">
-    <div className="adv-kicker">BACKUPPROOF / GUIDED WINTER EXERCISE</div>
+    <div className="adv-kicker">HIMWEFT / GUIDED WINTER EXERCISE</div>
     <h2>When both backup plans fail together.</h2>
     <p>Inspect a fictional hospital's dependencies, trigger a shared failure, and compare affordable responses.</p>
     <div className="adv-controls"><label>Forecast city <select value={city} disabled={busy||agentBusy} onChange={e=>setCity(e.target.value)}>{['lucknow','delhi','shimla','mumbai'].map(c=><option key={c}>{c}</option>)}</select></label><button className="adv-primary" disabled={busy||agentBusy} onClick={()=>void start(true)}>Start live forecast assessment</button><button disabled={busy||agentBusy} onClick={()=>void start()}>Start Winter Crisis Demonstration</button><button disabled={busy||agentBusy} onClick={()=>void start(false,true)}>Load IPHS reference OPD scenario</button></div><p><a href="https://nhm.gov.in/images/pdf/guidelines/iphs/iphs-revised-guidlines-2022/01-SDH_DH_IPHS_Guidelines-2022.pdf#page=80" target="_blank" rel="noreferrer">IPHS 2022, printed p. 50</a> · 75 patients/day for a medical officer and 60 for general medicine as published workload norms. Optional consultation-only model, not verified site capacity.</p>

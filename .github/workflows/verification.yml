@@ -1,4 +1,4 @@
-name: BackupProof verification
+name: Himweft verification
 on:
   push:
   pull_request:

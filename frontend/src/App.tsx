@@ -67,7 +67,7 @@ function App() {
   const group=groups.find(g=>g.items.some(t=>t.id===route))??groups[0]
   const page=group.items.find(t=>t.id===route)??group.items[0]
   useEffect(()=>{const sync=()=>{setRoute(readRoute());setMenuOpen(false)};window.addEventListener('hashchange',sync);return ()=>window.removeEventListener('hashchange',sync)},[])
-  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});document.title=page.label+' | BackupProof AI'},[route,page.label])
+  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});document.title=page.label+' | Himweft'},[route,page.label])
   const [hospital, setHospital] = useState<HospitalData | null>(null)
   const [online, setOnline] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -117,7 +117,7 @@ function App() {
     <div className="dashboard routed-dashboard">
       <aside className="workspace-sidebar">
         <div className="brand">
-          <a className="brand-link" href="#overview" aria-label="BackupProof AI home"><div className="logo"><ShieldCheck size={28}/></div><div><strong>BackupProof AI</strong><small>Resilience intelligence</small></div></a>
+          <a className="brand-link" href="#overview" aria-label="Himweft home"><div className="logo"><ShieldCheck size={28}/></div><div><strong>Himweft</strong><small>Winter hospital resilience</small></div></a>
           <button className="mobile-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={20}/>:<Menu size={20}/>}</button>
         </div>
         <nav className={'workspace-nav '+(menuOpen?'expanded':'')} aria-label="Main navigation">
@@ -208,7 +208,7 @@ function App() {
         {route==='assurance-validation'&&<AssurancePanel api={API}/>}
         {route==='judge-demo'&&<JudgeDemoPanel api={API}/>}
         </div>
-        <footer>BackupProof AI · Research prototype · Synthetic data · Not a hospital safety certification.</footer>
+        <footer>Himweft · Research prototype · Observed evidence and modeled scenarios · Not a hospital safety certification.</footer>
       </main>
     </div>
   )
