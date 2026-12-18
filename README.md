@@ -252,3 +252,8 @@ The Validation & equity workspace compares fixed-throughput max-min allocation, 
 The historical datasets workspace includes an event-anchored counterfactual for the official IMD bulletin of 6 January 2025 ([source](https://internal.imd.gov.in/press_release/20250106_pr_3530.pdf), page 1), using fixed interventions and explicit 1/4/8-hour duration assumptions, not measured hospital outcomes. The War Room offers a separate optional overload model; the advanced Blue Team shows intervention-removal explanations and cost/coverage/lead-time Pareto portfolios.
 
 [Focused judge demo](https://backup-proof-ai.vercel.app/#judge-demo) runs the real solver. Independent public inpatient occupancy evidence, bounded CI reliability testing, and optional genuine local adaptive Strands review are described in [reliability and evidence](docs/reliability_and_evidence.md). See [three-minute pitch and reviewer invitation](docs/judge_pitch.md). No hospital outcome calibration or completed interviews claimed.
+
+
+### Forecast acceptance and reproducibility
+
+The Scientific Evidence Centre includes training-only expanding-origin model selection, leakage sentinels, environmental extreme subsets, finite-sample interval checks, missing-source sensitivity, model cards and an offline-verifiable research ZIP. See [the protocol](docs/forecast_assurance.md). These are retrospective research results, not operational or clinical validation.

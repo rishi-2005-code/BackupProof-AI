@@ -267,6 +267,10 @@ def main():
             expect(science.get_by_text("50",exact=True)).to_be_visible(timeout=90000)
             science.get_by_role("button",name="Model laboratory").click()
             expect(science.get_by_text("poisson glm",exact=True)).to_be_visible()
+            science.get_by_role("button",name="Forecast acceptance").click()
+            expect(science.get_by_role("heading",name="Forecast acceptance and leakage audit")).to_be_visible()
+            expect(science.get_by_text("95% finite interval withheld",exact=True)).to_be_visible()
+            expect(science.get_by_text("Future-label sentinel: passed",exact=True)).to_be_visible()
             science.get_by_role("button",name="Uncertainty & drift").click()
             expect(science.get_by_text("80%",exact=True)).to_be_visible()
             with page.expect_download() as export:
