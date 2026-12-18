@@ -19,6 +19,7 @@ import ArchivePanel from './ArchivePanel'
 import HistoricalPanel from './HistoricalPanel'
 import ExecutiveReportPanel from './ExecutiveReportPanel'
 import WinterPanel from './WinterPanel'
+import WinterImpactPanel from './WinterImpactPanel'
 import AdvancedPanel from './AdvancedPanel'
 import LiveMonitorPanel from './LiveMonitorPanel'
 import GeographyPanel from './GeographyPanel'
@@ -47,7 +48,7 @@ interface HospitalData {
 
 const groups = [
  {title:'Overview',icon:LayoutDashboard,items:[{id:'overview',label:'Overview',description:'Command centre and quick access'},{id:'judge-demo',label:'Judge demo',description:'Focused three-minute innovation walkthrough'},{id:'modules',label:'Module directory',description:'Browse all intelligence tools'}]},
- {title:'Monitoring',icon:Activity,items:[{id:'live-monitor',label:'Live monitor',description:'72-hour resilience outlook'},{id:'predictive-alerts',label:'Predictive alerts',description:'Risk windows and alert history'},{id:'winter',label:'Weather & air quality',description:'Environmental intelligence'}]},
+ {title:'Monitoring',icon:Activity,items:[{id:'live-monitor',label:'Live monitor',description:'72-hour resilience outlook'},{id:'predictive-alerts',label:'Predictive alerts',description:'Risk windows and alert history'},{id:'winter',label:'Weather & air quality',description:'Environmental intelligence'},{id:'winter-impact',label:'Winter impact intelligence',description:'Observed seasonal demand, respiratory validation and compound stress'}]},
  {title:'Regional intelligence',icon:Map,items:[{id:'geo-intelligence',label:'Geography',description:'Facility locations and road corridors'},{id:'regional-network',label:'Hospital network',description:'Regional capacity and shared resources'}]},
  {title:'Resilience planning',icon:ShieldCheck,items:[{id:'winter-demo',label:'Guided crisis demo',description:'Seven-stage winter scenario'},{id:'shared-fate',label:'Shared-Fate X-Ray',description:'Dependency graph'},{id:'independence',label:'Independence score',description:'Measure backup independence'},{id:'simulation',label:'Simulator',description:'Service continuity scenarios'},{id:'monte-carlo',label:'Monte Carlo',description:'Uncertainty analysis'},{id:'decision-intelligence',label:'Decision intelligence',description:'Sensitivity and plan versus reality'},{id:'budget-optimizer',label:'Budget optimizer',description:'Affordable interventions'}]},
  {title:'AI & operations',icon:BrainCircuit,items:[{id:'strands-intelligence',label:'Strands intelligence',description:'Local live AI and guided review'},{id:'winter-war-room',label:'Crisis war room',description:'Red and blue team stress tests'},{id:'patient-impact',label:'Patient impact',description:'Modeled appointment outcomes'},{id:'plan-ingestion',label:'Plan ingestion',description:'Review contingency plan evidence'}]},
@@ -185,6 +186,7 @@ function App() {
         {route==='live-monitor'&&<LiveMonitorPanel api={API}/>}
         {route==='predictive-alerts'&&<LiveMonitorPanel api={API} alertsOnly/>}
         {route==='winter'&&<WinterPanel api={API}/>}
+        {route==='winter-impact'&&<WinterImpactPanel api={API}/>}
         {route==='geo-intelligence'&&<GeographyPanel api={API}/>}
         {route==='regional-network'&&<RegionalNetworkPanel api={API}/>}
         {route==='winter-demo'&&<AdvancedPanel api={API}/>}
