@@ -262,3 +262,6 @@ The Scientific Evidence Centre includes training-only expanding-origin model sel
 ### User and administrator perspectives
 
 Open **Overview → User & admin perspectives** to see a shared fictional 72-hour scenario in patient/caregiver and hospital operations views. Both use the same existing patient-impact endpoint. Administrators can explore simulated budget and preparation constraints, inspect interventions and export a local demo review. The switch is not authentication or real authorization; no patient records, booking, dispatch, spending or operational action occurs. Existing backend access controls remain unchanged.
+
+
+Additional real-world validation is available in Scientific Evidence Centre → Additional real-world validation. It evaluates the unchanged frozen models on 15 additional chest and 16 additional overall OPD months, explicitly reports poorer total OPD calibration, and separates other hospitals' descriptive workload from validation. See [protocol](docs/additional_temporal_validation.md).
