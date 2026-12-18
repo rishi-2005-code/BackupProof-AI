@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from typing import Literal
 import httpx
+from backend.engine.hospital_operations import Request as OperationsRequest
 from backend.engine.advanced import Assessment, Failure, assess, demo_plan, iphs_reference_plan, demo_signals, weather_signals
 
 router=APIRouter(prefix="/api/advanced",tags=["Advanced planning"])
@@ -222,3 +223,19 @@ def robust_lab(budget: int=160000,prep_days: int=14):
 def additional_temporal_validation():
     from backend.engine.additional_temporal_validation import report
     return report()
+
+
+@router.get("/operations-profile")
+def operations_profile():
+    from backend.engine.hospital_operations import Request
+    return Request().model_dump()
+
+@router.get("/inpatient-evidence")
+def inpatient_evidence():
+    from backend.engine.inpatient_evidence import report
+    return report()
+
+@router.post("/hospital-operations")
+def hospital_operations(body: OperationsRequest):
+    from backend.engine.hospital_operations import assess
+    return assess(body)

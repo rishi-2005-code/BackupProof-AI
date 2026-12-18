@@ -30,6 +30,7 @@ import ScienceCentre from './ScienceCentre'
 import AssurancePanel from './AssurancePanel'
 import JudgeDemoPanel from './JudgeDemoPanel'
 import PerspectivePanel from './PerspectivePanel'
+import HospitalOperations from './HospitalOperations'
 import {CommandCentre} from './PremiumExperience'
 
 const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
@@ -52,7 +53,7 @@ const groups = [
  {title:'Overview',icon:LayoutDashboard,items:[{id:'overview',label:'Overview',description:'Command centre and quick access'},{id:'judge-demo',label:'Judge demo',description:'Focused three-minute innovation walkthrough'},{id:'perspectives',label:'User & admin perspectives',description:'One continuity scenario, two stakeholder experiences'},{id:'modules',label:'Module directory',description:'Browse all intelligence tools'}]},
  {title:'Monitoring',icon:Activity,items:[{id:'live-monitor',label:'Live monitor',description:'72-hour resilience outlook'},{id:'predictive-alerts',label:'Predictive alerts',description:'Risk windows and alert history'},{id:'winter',label:'Weather & air quality',description:'Environmental intelligence'},{id:'winter-impact',label:'Winter impact intelligence',description:'Observed seasonal demand, respiratory validation and compound stress'}]},
  {title:'Regional intelligence',icon:Map,items:[{id:'geo-intelligence',label:'Geography',description:'Facility locations and road corridors'},{id:'regional-network',label:'Hospital network',description:'Regional capacity and shared resources'}]},
- {title:'Resilience planning',icon:ShieldCheck,items:[{id:'winter-demo',label:'Guided crisis demo',description:'Seven-stage winter scenario'},{id:'shared-fate',label:'Shared-Fate X-Ray',description:'Dependency graph'},{id:'independence',label:'Independence score',description:'Measure backup independence'},{id:'simulation',label:'Simulator',description:'Service continuity scenarios'},{id:'monte-carlo',label:'Monte Carlo',description:'Uncertainty analysis'},{id:'decision-intelligence',label:'Decision intelligence',description:'Sensitivity and plan versus reality'},{id:'budget-optimizer',label:'Budget optimizer',description:'Affordable interventions'}]},
+ {title:'Resilience planning',icon:ShieldCheck,items:[{id:'winter-demo',label:'Guided crisis demo',description:'Seven-stage winter scenario'},{id:'hospital-operations',label:'Hospital operations twin',description:'Discrete events, resource depletion and scheduled interventions'},{id:'shared-fate',label:'Shared-Fate X-Ray',description:'Dependency graph'},{id:'independence',label:'Independence score',description:'Measure backup independence'},{id:'simulation',label:'Simulator',description:'Service continuity scenarios'},{id:'monte-carlo',label:'Monte Carlo',description:'Uncertainty analysis'},{id:'decision-intelligence',label:'Decision intelligence',description:'Sensitivity and plan versus reality'},{id:'budget-optimizer',label:'Budget optimizer',description:'Affordable interventions'}]},
  {title:'AI & operations',icon:BrainCircuit,items:[{id:'strands-intelligence',label:'Strands intelligence',description:'Local live AI and guided review'},{id:'winter-war-room',label:'Crisis war room',description:'Red and blue team stress tests'},{id:'patient-impact',label:'Patient impact',description:'Modeled appointment outcomes'},{id:'plan-ingestion',label:'Plan ingestion',description:'Review contingency plan evidence'}]},
  {title:'Evidence & reports',icon:FlaskConical,items:[{id:'historical-archive-data',label:'Historical datasets',description:'Environmental archive and provenance'},{id:'scientific-evaluation',label:'Scientific evaluation',description:'Held-out scenario robustness'},{id:'science-centre',label:'Scientific Evidence Centre',description:'Data, forecasting, uncertainty and reliability audit'},{id:'historical-intelligence',label:'Historical evidence',description:'Documented winter disruptions'},{id:'assessment-archive',label:'Assessment archive',description:'Review saved assessments'},{id:'executive-report',label:'Executive report',description:'Export planning summaries'},{id:'assurance-validation',label:'Validation & equity',description:'Outcome evidence, fairness and reviewer feedback'}]}
 ]
@@ -193,6 +194,7 @@ function App() {
         {route==='geo-intelligence'&&<GeographyPanel api={API}/>}
         {route==='regional-network'&&<RegionalNetworkPanel api={API}/>}
         {route==='winter-demo'&&<AdvancedPanel api={API}/>}
+        {route==='hospital-operations'&&<HospitalOperations api={API}/>}
         {route==='shared-fate'&&<TwinPanel api={API}/>}
         {route==='independence'&&<IndependencePanel api={API}/>}
         {route==='simulation'&&<SimulationPanel api={API}/>}

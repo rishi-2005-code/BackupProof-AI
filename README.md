@@ -265,3 +265,8 @@ Open **Overview → User & admin perspectives** to see a shared fictional 72-hou
 
 
 Additional real-world validation is available in Scientific Evidence Centre → Additional real-world validation. It evaluates the unchanged frozen models on 15 additional chest and 16 additional overall OPD months, explicitly reports poorer total OPD calibration, and separates other hospitals' descriptive workload from validation. See [protocol](docs/additional_temporal_validation.md).
+
+
+### Hospital operations twin
+
+Explore the discrete-event hospital exercise, time-dependent supply depletion, scheduled interventions, staffing, queues and separate observed inpatient evidence under Resilience planning → Hospital operations twin. [Protocol and limitations](docs/hospital_operations.md). This is a research-only fictional operations simulation; the new public inpatient benchmark is aggregate and not operational validation.
