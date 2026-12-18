@@ -257,3 +257,8 @@ The historical datasets workspace includes an event-anchored counterfactual for 
 ### Forecast acceptance and reproducibility
 
 The Scientific Evidence Centre includes training-only expanding-origin model selection, leakage sentinels, environmental extreme subsets, finite-sample interval checks, missing-source sensitivity, model cards and an offline-verifiable research ZIP. See [the protocol](docs/forecast_assurance.md). These are retrospective research results, not operational or clinical validation.
+
+
+### User and administrator perspectives
+
+Open **Overview → User & admin perspectives** to see a shared fictional 72-hour scenario in patient/caregiver and hospital operations views. Both use the same existing patient-impact endpoint. Administrators can explore simulated budget and preparation constraints, inspect interventions and export a local demo review. The switch is not authentication or real authorization; no patient records, booking, dispatch, spending or operational action occurs. Existing backend access controls remain unchanged.
