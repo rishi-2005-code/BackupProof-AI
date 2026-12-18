@@ -1,1 +1,1 @@
-Captured from verified hosted-mode Chromium build at source commit 92d001cf3743888fffd8f12a8295b8aa29336414. Not a recording of the external production domain.
+Captured from verified hosted-mode Chromium build at source commit c2690ac2260c09c1158af27289579b95df062611. Not a recording of the external production domain.
