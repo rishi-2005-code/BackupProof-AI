@@ -199,6 +199,28 @@ def main():
             with page.expect_download() as export:
                 pilot.get_by_role("button",name="Download pilot summary").click()
             assert json.loads(export.value.path().read_text())["status"]=="self_reported_not_independently_verified"
+            # Synthetic arithmetic fixture: never exported as real pilot evidence.
+            controlled=assurance.get_by_role("region",name="Controlled hospital pilot evaluation")
+            expect(controlled.get_by_text("No independently verified pilot recorded.",exact=True)).to_be_visible()
+            expect(controlled.get_by_role("button",name="Evaluate controlled pilot")).to_be_disabled()
+            fixture=["day,phase,arm,requested,completed,disruption_minutes"]
+            for i in range(56):
+                day=date(2025,1,1)+timedelta(days=i)
+                phase="before" if i<28 else "after"
+                fixture.append(f"{day},{phase},intervention,100,{80 if i<28 else 90},{60 if i<28 else 30}")
+                fixture.append(f"{day},{phase},comparison,100,{75 if i<28 else 78},{50 if i<28 else 45}")
+            controlled.get_by_label("Intervention date").fill("2025-01-29")
+            controlled.get_by_label("Non-identifying protocol reference").fill("CI_ARITHMETIC_FIXTURE_ONLY")
+            controlled.get_by_label("Controlled aggregate CSV").fill("\n".join(fixture))
+            controlled.get_by_role("checkbox").check()
+            controlled.get_by_role("button",name="Evaluate controlled pilot").click()
+            expect(controlled.get_by_text("7.00 pp",exact=True)).to_be_visible()
+            expect(controlled.get_by_text("-25.00 min/day",exact=True)).to_be_visible()
+            with page.expect_download() as export:
+                controlled.get_by_role("button",name="Download controlled pilot report").click()
+            proof=json.loads(export.value.path().read_text())
+            assert proof["status"]=="self_reported_not_independently_verified"
+            assert proof["adjusted_change_pp"]==7
             page.goto(BASE+"#winter-impact",wait_until="domcontentloaded")
             winter=page.locator("#winter-impact")
             expect(winter.get_by_role("heading",name="Winter Impact Intelligence")).to_be_visible(timeout=30000)
@@ -209,6 +231,15 @@ def main():
                 winter.get_by_role("button",name="Download Indian OPD evidence").click()
             actual=json.loads(download.value.path().read_text())
             assert actual["heldout_months"]==12 and len(actual["rows"])==36 and actual["hospital"].startswith("SMIMER")
+            lab=winter.get_by_role("region",name="Empirical validation laboratory")
+            lab.get_by_role("button",name="Evaluate extended Indian records").click()
+            expect(lab.get_by_text("50",exact=True)).to_be_visible(timeout=90000)
+            with page.expect_download() as export:
+                lab.get_by_role("button",name="Download empirical evidence package").click()
+            ext=json.loads(export.value.path().read_text())
+            assert ext["observed_months"]==50 and ext["fresh_holdout_months"]==2
+            assert ext["weather_status"]=="not_retrieved"
+            assert ext["chest"]["cold_association_visits_per_day_per_10c"] is None
             north=winter.get_by_role("region",name="North India respiratory OPD evidence")
             expect(north.get_by_text("17,802",exact=True)).to_be_visible()
             north.get_by_label("North India hospital").select_option("lucknow")
