@@ -211,7 +211,7 @@ def main():
                 fixture.append(f"{day},{phase},comparison,100,{75 if i<28 else 78},{50 if i<28 else 45}")
             controlled.get_by_label("Intervention date").fill("2025-01-29")
             controlled.get_by_label("Non-identifying protocol reference").fill("CI_ARITHMETIC_FIXTURE_ONLY")
-            controlled.get_by_label("Controlled aggregate CSV").fill("\\n".join(fixture))
+            controlled.get_by_label("Controlled aggregate CSV").fill("\n".join(fixture))
             controlled.get_by_role("checkbox").check()
             controlled.get_by_role("button",name="Evaluate controlled pilot").click()
             expect(controlled.get_by_text("7.00 pp",exact=True)).to_be_visible()
