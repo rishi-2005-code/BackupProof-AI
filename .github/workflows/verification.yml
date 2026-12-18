@@ -45,6 +45,12 @@ jobs:
         with:
           name: additional-temporal-validation
           path: artifacts/additional-temporal-validation.json
+      - name: Reproduce hospital operations and observed inpatient evidence
+        run: python -m scripts.verify_hospital_operations
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hospital-operations-evidence
+          path: artifacts/hospital-operations-evidence.json
       - run: python -m scripts.build_judge_demo --output artifacts/index.html
       - uses: actions/upload-artifact@v4
         with:

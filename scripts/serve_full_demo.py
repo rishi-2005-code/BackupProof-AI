@@ -22,9 +22,9 @@ PUBLIC_GET = frozenset({"/api/health","/api/hospital","/api/twin","/api/independ
     "/api/winter","/api/winter/cities","/api/simulation","/api/simulation/scenarios",
     "/api/monte-carlo","/api/sensitivity","/api/plan-reality","/api/optimizer",
     "/api/tabletop","/api/patient-impact","/api/historical-events","/api/executive-report",
-    "/api/advanced/science-lab","/api/advanced/additional-temporal-validation","/api/advanced/robust-lab","/api/advanced/winter-impact/empirical-validation","/api/advanced/winter-impact/india-opd","/api/advanced/winter-impact/respiratory","/api/advanced/winter-impact/history","/api/advanced/demo","/api/advanced/forecast","/api/advanced/regional-context",
+    "/api/advanced/operations-profile","/api/advanced/inpatient-evidence","/api/advanced/science-lab","/api/advanced/additional-temporal-validation","/api/advanced/robust-lab","/api/advanced/winter-impact/empirical-validation","/api/advanced/winter-impact/india-opd","/api/advanced/winter-impact/respiratory","/api/advanced/winter-impact/history","/api/advanced/demo","/api/advanced/forecast","/api/advanced/regional-context",
     "/api/advanced/historical-fog","/api/advanced/event-replay","/api/public/sample-plan","/api/live/monitor","/api/geo/facilities","/api/geo/compare","/api/archive-data/catalog","/api/archive-data/window","/api/evaluation/benchmark","/api/assurance/public-capacity"})
-PUBLIC_POST = frozenset({"/api/advanced/winter-impact/compound","/api/advanced/assess","/api/advanced/report","/api/advanced/agent/stream","/api/advanced/specialists","/api/regional/optimize","/api/assurance/equity","/api/assurance/aggregate"})
+PUBLIC_POST = frozenset({"/api/advanced/hospital-operations","/api/advanced/winter-impact/compound","/api/advanced/assess","/api/advanced/report","/api/advanced/agent/stream","/api/advanced/specialists","/api/regional/optimize","/api/assurance/equity","/api/assurance/aggregate"})
 
 
 class DemoGuard:
