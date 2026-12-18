@@ -14,5 +14,9 @@ def main():
     for k,s in r["outcomes"].items():
         print("SCIENCE METRICS",k,json.dumps({a:s[a] for a in ("primary","fresh","drift","paired_error_difference","ablation")}))
         print("SCIENCE COVERAGE",k,json.dumps({a:v for a,v in s["uncertainty"].items() if a!="intervals"}))
+    from scripts.reproduce_forecast_assurance import write_package
+    write_package(r,Path("artifacts/forecast-assurance-package.zip"))
+    for k,s in r["forecast_assurance"]["outcomes"].items():
+        print("FORECAST ASSURANCE",k,json.dumps({"selection":{a:v for a,v in s["selection"].items() if a not in ("folds","heldout")},"intervals":[{a:v for a,v in b.items() if a!="rows"} for b in s["intervals"]],"extremes":s["extremes"],"missing_sensitivity":s["missing_sensitivity"]}))
     print("ROBUST",json.dumps({k:r["robust"][k] for k in ("selected","reference_only","no_action","enumeration_agrees")}))
 if __name__=="__main__":main()

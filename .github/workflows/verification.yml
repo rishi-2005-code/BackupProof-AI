@@ -33,6 +33,12 @@ jobs:
         with:
           name: scientific-evidence-centre
           path: artifacts/science-centre.json
+      - name: Independently rerun packaged forecast calculations
+        run: python -m scripts.reproduce_forecast_assurance artifacts/forecast-assurance-package.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forecast-assurance-research-package
+          path: artifacts/forecast-assurance-package.zip
       - run: python -m scripts.build_judge_demo --output artifacts/index.html
       - uses: actions/upload-artifact@v4
         with:
