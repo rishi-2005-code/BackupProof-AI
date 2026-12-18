@@ -51,6 +51,10 @@ The Winter Impact workspace includes **12 monthly Chest Clinic totals from DDU H
 
 The dashboard uses a warm editorial visual system: aubergine ink, parchment text, muted olive and copper/rust accents, serif headings and preserved semantic danger/success states. It replaces the earlier navy/cyan styling.
 
+### Editorial typography
+
+The warm visual system now includes a print-inspired, system-native type hierarchy: Baskerville/Palatino for headings, Trebuchet/Candara for readable controls and prose, and Menlo/Consolas for numerical metrics and evidence identifiers. The stylesheet is loaded last for consistent treatment across workspaces. Local system availability determines the exact fallback face; no external font CDN, new package or paid service is required. Browser checks verify computed font stacks and desktop/mobile overflow.
+
 ## Two hero features
 
 - **Shared-Fate X-Ray** — expose when redundant providers depend on the same resource.

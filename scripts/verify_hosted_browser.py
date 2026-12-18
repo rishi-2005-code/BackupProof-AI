@@ -36,6 +36,11 @@ def main():
             # Keep external feeds out of this deterministic integration test; real API smoke is separate.
             page.route("**/api/live/monitor?*",lambda route:route.fulfill(status=503,content_type="application/json",body='{"detail":"External forecast intentionally excluded from local release test"}'))
             page.goto(BASE,wait_until="domcontentloaded")
+            expect(page.locator(".workspace-title h1")).to_be_visible()
+            assert "Trebuchet MS" in page.evaluate("getComputedStyle(document.body).fontFamily")
+            assert "Baskerville" in page.locator(".workspace-title h1").evaluate("(el)=>getComputedStyle(el).fontFamily")
+            assert page.locator(".workspace-title h1").evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)")>=29
+            page.screenshot(path=str(ART/"editorial-typography-desktop.png"))
             page.goto(BASE+"#judge-demo",wait_until="domcontentloaded")
             proof=page.locator("#judge-demo")
             proof.get_by_role("button",name="Run judge scenario").click()
@@ -209,6 +214,7 @@ def main():
             assert len(observations["delhi"]["rows"])==12 and observations["delhi"]["annual_total"]==17802
             assert len(observations["lucknow"]["rows"])==6
             assert page.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(37, 29, 37)"
+            assert "Menlo" in winter.locator(".wi-metric strong").first.evaluate("(el)=>getComputedStyle(el).fontFamily")
             page.screenshot(path=str(ART/"winter-north-india-palette.png"))
             winter.get_by_role("button",name="Run compound winter optimizer").click()
             expect(winter.get_by_text("Compound stressed optimized",exact=True)).to_be_visible(timeout=90000)
@@ -230,6 +236,8 @@ def main():
             expect(page.get_by_role("button",name="Toggle navigation")).to_be_visible()
             page.get_by_role("button",name="Toggle navigation").click()
             expect(page.locator('nav[aria-label="Main navigation"]').get_by_role("link",name="Monitoring",exact=True)).to_be_visible()
+            assert "Baskerville" in page.locator(".workspace-title h1").evaluate("(el)=>getComputedStyle(el).fontFamily")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2")
             page.screenshot(path=str(ART/"hosted-mobile.png"))
             assert not errors,errors
             browser.close()
