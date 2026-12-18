@@ -1,8 +1,8 @@
 .winter-panel {
   margin: 26px 0;
   padding: 25px;
-  background: linear-gradient(145deg,#111e30,#0b1525);
-  border: 1px solid #29425b;
+  background: linear-gradient(145deg,#2f1f29,#241820);
+  border: 1px solid #573a4c;
   border-radius: 18px;
 }
 .winter-header {
@@ -16,7 +16,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #67e8f9;
+  color: #c5ca8e;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.6px;
@@ -25,14 +25,14 @@
 .winter-header h2 { font-size: 25px; }
 .winter-header p {
   font-size: 13px;
-  color: #94a3b8;
+  color: #c2c889;
   margin-top: 8px;
 }
 .winter-controls { display: flex; gap: 8px; }
 .winter-controls select {
-  color: #e2e8f0;
-  background: #13263b;
-  border: 1px solid #31536b;
+  color: #edeedc;
+  background: #36242f;
+  border: 1px solid #654458;
   border-radius: 9px;
   padding: 10px 16px;
   font: inherit;
@@ -48,29 +48,29 @@
   padding: 30px;
   margin-top: 24px;
   border-radius: 15px;
-  border: 1px solid #31536b;
+  border: 1px solid #654458;
   background: radial-gradient(
-    ellipse at 100% 0%,#22617a,transparent 75%
-  ),#10293f;
+    ellipse at 100% 0%,#654458,transparent 75%
+  ),#372530;
 }
 .winter-hero small {
-  color: #7dd3fc;
+  color: #ced29f;
   font-size: 10px;
   letter-spacing: 1.6px;
 }
 .winter-temperature {
   display: block;
   font-size: clamp(26px,4vw,55px);
-  color: #f8fafc;
+  color: #fbfaf9;
   margin: 14px 0;
   letter-spacing: -1px;
 }
 .winter-hero p {
-  color: #b8c9dc;
+  color: #d7dbb2;
   font-size: 14px;
 }
 .winter-cloud {
-  color: #67e8f9;
+  color: #c5ca8e;
   opacity: .65;
   flex-shrink: 0;
 }
@@ -78,7 +78,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #7dd3fc;
+  color: #ced29f;
   font-size: 12px;
   margin-top: 20px;
 }
@@ -88,8 +88,8 @@
   gap: 13px;
   padding: 16px;
   border-radius: 11px;
-  background: #10293f;
-  color: #67e8f9;
+  background: #372530;
+  color: #c5ca8e;
   margin-top: 16px;
 }
 .winter-scenario small {
@@ -109,13 +109,13 @@
   flex-direction: column;
   gap: 12px;
   padding: 20px;
-  background: #0b1727;
-  border: 1px solid #263b53;
+  background: #261921;
+  border: 1px solid #503646;
   border-radius: 12px;
 }
-.winter-metrics svg { color: #67e8f9; }
+.winter-metrics svg { color: #c5ca8e; }
 .winter-metrics small {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 12px;
 }
 .winter-metrics strong {
@@ -125,12 +125,12 @@
 .winter-aqi {
   margin-top: 20px;
   padding: 24px;
-  background: #0b1727;
-  border: 1px solid #263b53;
+  background: #261921;
+  border: 1px solid #503646;
   border-radius: 13px;
 }
 .winter-aqi small {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 11px;
   letter-spacing: 1px;
 }
@@ -144,12 +144,12 @@
   height: 10px;
   border-radius: 6px;
   background: linear-gradient(to right,
-    #34d399 0%, #34d399 10%,
-    #facc15 10%, #facc15 20%,
-    #fb923c 20%, #fb923c 30%,
-    #f87171 30%, #f87171 40%,
-    #a78bfa 40%, #a78bfa 60%,
-    #9f1239 60%, #9f1239 100%);
+    #a3c27a 0%, #a3c27a 10%,
+    #d4b07d 10%, #d4b07d 20%,
+    #d4b07d 20%, #d4b07d 30%,
+    #da9a8f 30%, #da9a8f 40%,
+    #d2d6a8 40%, #d2d6a8 60%,
+    #853a2c 60%, #853a2c 100%);
 }
 .aqi-marker {
   position: absolute;
@@ -164,20 +164,20 @@
 .aqi-labels {
   display: flex;
   justify-content: space-between;
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 10px;
   margin-top: 12px;
 }
 .winter-notice {
-  background: #30291e;
-  color: #fbbf24;
+  background: #3b2a14;
+  color: #d4b07d;
   border-radius: 10px;
   padding: 16px;
   margin-top: 18px;
   font-size: 13px;
 }
 .winter-source {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 11px;
   line-height: 1.8;
   margin-top: 20px;

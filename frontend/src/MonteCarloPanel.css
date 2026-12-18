@@ -1,15 +1,15 @@
 .mc-panel {
   margin: 26px 0;
   padding: 25px;
-  background: linear-gradient(145deg,#111e30,#0b1525);
-  border: 1px solid #29425b;
+  background: linear-gradient(145deg,#2f1f29,#241820);
+  border: 1px solid #573a4c;
   border-radius: 18px;
 }
 .mc-kicker {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #67e8f9;
+  color: #c5ca8e;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.6px;
@@ -17,7 +17,7 @@
 }
 .mc-panel h2 { font-size: 25px; }
 .mc-subtitle {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 13px;
   margin-top: 8px;
 }
@@ -33,21 +33,21 @@
   flex-direction: column;
   gap: 9px;
   font-size: 12px;
-  color: #94a3b8;
+  color: #c2c889;
 }
 .mc-controls select,
 .mc-controls input {
-  background: #13263b;
-  border: 1px solid #31536b;
+  background: #36242f;
+  border: 1px solid #654458;
   border-radius: 8px;
-  color: #e2e8f0;
+  color: #edeedc;
   padding: 11px;
   font: inherit;
 }
 .mc-controls input { width: 115px; }
 .mc-controls button {
-  background: #18516a;
-  color: #a5f3fc;
+  background: #56394b;
+  color: #dcdfbb;
 }
 .mc-metrics {
   display: grid;
@@ -56,14 +56,14 @@
   margin-top: 20px;
 }
 .mc-metrics article {
-  background: #0b1727;
-  border: 1px solid #263b53;
+  background: #261921;
+  border: 1px solid #503646;
   border-radius: 12px;
   padding: 20px;
 }
 .mc-metrics small {
   display: block;
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 12px;
   margin-bottom: 12px;
 }
@@ -72,8 +72,8 @@
   font-variant-numeric: tabular-nums;
 }
 .mc-chart {
-  background: #0b1727;
-  border: 1px solid #263b53;
+  background: #261921;
+  border: 1px solid #503646;
   border-radius: 14px;
   padding: 24px;
   margin-top: 20px;
@@ -102,7 +102,7 @@
   position: relative;
   height: 10px;
   border-radius: 8px;
-  background: #26364d;
+  background: #4d3343;
   margin: 15px 0;
 }
 .mc-range {
@@ -120,7 +120,7 @@
   transform: translateX(-50%);
 }
 .mc-interval small {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 11px;
 }
 .mc-impact {
@@ -130,13 +130,13 @@
   margin-top: 20px;
   padding: 24px;
   border-radius: 13px;
-  border: 1px solid #245a47;
-  background: #102c26;
-  color: #34d399;
+  border: 1px solid #425628;
+  background: #2c1d26;
+  color: #a3c27a;
 }
 .mc-impact small {
   display: block;
-  color: #a7d8c8;
+  color: #c3d7a8;
   font-size: 12px;
 }
 .mc-impact strong {
@@ -146,22 +146,22 @@
 }
 .mc-impact p {
   font-size: 12px;
-  color: #a7d8c8;
+  color: #c3d7a8;
 }
 .mc-note,.mc-method,.mc-loading {
-  color: #94a3b8;
+  color: #c2c889;
   font-size: 12px;
   line-height: 1.8;
 }
 .mc-method {
   padding: 18px;
-  border: 1px solid #263b53;
+  border: 1px solid #503646;
   border-radius: 10px;
   margin-top: 20px;
 }
 .mc-method summary {
   cursor: pointer;
-  color: #7dd3fc;
+  color: #ced29f;
 }
 .mc-method summary svg {
   vertical-align: middle;
