@@ -204,3 +204,15 @@ def empirical_validation(include_weather: bool=False):
         return retrieve(include_weather)
     except (OSError, ValueError) as exc:
         raise HTTPException(503,"Observed Indian OPD snapshot invalid or unavailable.") from exc
+
+@router.get("/science-lab")
+def science_lab(include_environment: bool=False):
+    from backend.engine.science_lab import report
+    try:return report(include_environment)
+    except (OSError,ValueError) as exc:raise HTTPException(503,"Evidence unavailable or invalid.") from exc
+
+@router.get("/robust-lab")
+def robust_lab(budget: int=160000,prep_days: int=14):
+    from backend.engine.robust_lab import robust
+    if not 0<=budget<=2000000 or not 0<=prep_days<=90:raise HTTPException(422,"Budget or preparation days outside bounds.")
+    return robust(budget,prep_days)

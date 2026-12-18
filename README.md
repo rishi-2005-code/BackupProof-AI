@@ -42,6 +42,10 @@ Expand **Evidence-based input calibration and uncertainty** to enter reference v
 
 [Actual verified benchmark/copilot recording and screenshots](https://github.com/rishi-2005-code/Himweft-AI/actions/runs/50125452093/artifacts/17148148487) — browser-recorded release artifact; GitHub sign-in may be needed. 
 
+## Scientific Evidence Centre
+
+Open the **Evidence & reports → Scientific Evidence Centre** workspace. It compares fixed-holdout attendance models, measures 80% nominal interval coverage, reports drift and matched-window environmental ablations, and verifies a bounded robust fictional portfolio against exhaustive objective ordering. A local cached report is explicitly dated and never represented as live. CI publishes actual source status, model metrics, 100-client loopback health testing, and dependency audit reports. No external hospital validation, causal environmental effect, or production SLA is claimed. [Reproduction and limitations](docs/science_centre.md).
+
 ## Empirical validation laboratory
 
 **50 consecutive monthly SMIMER observations (Jan 2021–Feb 2025)** supplement the preserved original 36-month benchmark. 2021 is pandemic context; 2022–23 is fixed training; 2024 and Jan–Feb 2025 are separate holdouts. Optional historical ERA5 temperature retrieval compares lagged-temperature AR against three baselines without inventing missing weather. Scores are visits/month; no causal or north-India transfer claim. The controlled pilot evaluator supports hospital-authorized paired intervention/comparison records, prospective protocol, whole-week observation windows and difference-in-differences, but **no actual independently validated pilot or measured intervention improvement exists yet**. [Full method, acceptance criteria and limits](docs/empirical_validation.md). The actual source-status and evaluation JSON is published by the backend verification job.

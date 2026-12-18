@@ -261,6 +261,30 @@ def main():
             assert compound["mobility"]["modeled_minutes"]>compound["mobility"]["normal_minutes"]
             winter.get_by_role("region",name="Indian OPD forecasting and seasonal evidence").screenshot(path=str(ART/"winter-respiratory.png"))
             winter.get_by_role("region",name="Compound winter and mobility simulation").screenshot(path=str(ART/"winter-compound.png"))
+            page.goto(BASE+"#science-centre",wait_until="domcontentloaded")
+            science=page.get_by_role("region",name="Scientific Evidence Centre")
+            science.get_by_role("button",name="Run model benchmark").click()
+            expect(science.get_by_text("50",exact=True)).to_be_visible(timeout=90000)
+            science.get_by_role("button",name="Model laboratory").click()
+            expect(science.get_by_text("poisson glm",exact=True)).to_be_visible()
+            science.get_by_role("button",name="Uncertainty & drift").click()
+            expect(science.get_by_text("80%",exact=True)).to_be_visible()
+            with page.expect_download() as export:
+                science.get_by_role("button",name="Export scientific evidence").click()
+            scientific=json.loads(export.value.path().read_text())
+            assert scientific["dataset"]["months"]==50 and scientific["outcomes"]["chest"]["reproduction_passed"]
+            science.get_by_role("button",name="Reliability & optimization").click()
+            science.get_by_role("button",name="Verify robust optimizer").click()
+            expect(science.get_by_text("Exhaustive objective agreement: Yes",exact=False)).to_be_visible(timeout=90000)
+            # Fault injection: last validated report survives reload and source outage.
+            page.route("**/api/advanced/science-lab?*",lambda route:route.fulfill(status=503,content_type="application/json",body='{"detail":"CI injected outage"}'))
+            page.reload(wait_until="domcontentloaded")
+            expect(science.get_by_text("50",exact=True)).to_be_visible()
+            science.get_by_role("button",name="Run model benchmark").click()
+            expect(science.get_by_role("alert")).to_contain_text("no new evidence produced")
+            expect(science.get_by_text("50",exact=True)).to_be_visible()
+            page.unroute("**/api/advanced/science-lab?*")
+            science.screenshot(path=str(ART/"science-centre.png"))
             page.set_viewport_size({"width":390,"height":844})
             page.goto(BASE+"#shared-fate",wait_until="domcontentloaded")
             xray=page.get_by_role("region",name="Interactive dependency X-Ray")
@@ -282,6 +306,20 @@ def main():
         (ART/"health-burst.json").write_text(json.dumps(burst_result,indent=2))
         print("HEALTH BURST",json.dumps(burst_result),flush=True)
         assert burst_result["passed"],burst_result
+        # Fresh loopback process isolates the 100-client wave from the rolling quota.
+        process.terminate()
+        process.wait(timeout=15)
+        process=subprocess.Popen([sys.executable,"-m","uvicorn","app:app","--host","127.0.0.1","--port","8091"],cwd=ROOT)
+        for _ in range(120):
+            try:
+                if httpx.get(BASE+"/api/health",timeout=2).status_code==200:break
+            except httpx.HTTPError:pass
+            time.sleep(.5)
+        else:raise RuntimeError("Fresh load-test process failed to start")
+        burst100=burst(BASE,sizes=(100,))
+        (ART/"health-burst-100.json").write_text(json.dumps(burst100,indent=2))
+        print("HEALTH BURST 100",json.dumps(burst100),flush=True)
+        assert burst100["passed"],burst100
 
     finally:
         process.terminate()
