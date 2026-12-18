@@ -143,7 +143,7 @@ function App() {
           <div className="hero-content">
             <div className="eyebrow"><Snowflake size={15}/> Winter resilience intelligence</div>
             <h1>Prepared for<br/><em>the unexpected.</em></h1>
-            <p>Because redundancy without independence is an illusion of safety.</p>
+            <p className="hero-slogan">Redundancy without independence is an illusion of safety.</p>
             <div className="facility">{hospital?.name ?? 'Facility unavailable'} · {hospital?.city ?? 'India'}{HOSTED?' · Hosted research workspace':''}</div>
           </div>
           <Snowflake className="hero-snow" size={210}/>

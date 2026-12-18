@@ -4,27 +4,27 @@
 **Winter resilience intelligence for Indian hospital operations**  
 Winter Hacks 2026 · AWS Strands SDK prototype; cloud deployment optional
 
-> Redundancy without independence is an illusion of safety.
+> **Redundancy without independence is an illusion of safety.**
 
 Winter fog, pollution and seasonal demand can disrupt outpatient service delivery. Two apparently independent backup providers may share a staff pool or transportation resource. Himweft helps a hospital operations planner identify shared dependencies, compare contingency plans and allocate a limited preparedness budget before a disruption.
 
-[![Himweft verification](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml)
+[![Himweft verification](https://github.com/rishi-2005-code/Himweft-AI/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/rishi-2005-code/Himweft-AI/actions/workflows/verification.yml)
 
 ## Live screenshots and demo video
 
 **[Launch the public dashboard](https://backup-proof-ai.vercel.app/?demo=lucknow#judge-demo)** — React frontend + hosted Python API, no local setup or AWS purchase required.
 
-**[Download the recorded walkthrough and screenshots from the verified premium release](https://github.com/rishi-2005-code/BackupProof-AI/actions/runs/50124062445/artifacts/17148747102)** (GitHub login may be required; contains the actual captioned WebM recording and screenshots, not generated mockups).
+**[Download the recorded walkthrough and screenshots from the verified premium release](https://github.com/rishi-2005-code/Himweft-AI/actions/runs/50124062445/artifacts/17148747102)** (GitHub login may be required; contains the actual captioned WebM recording and screenshots, not generated mockups).
 
-The main-branch verification pipeline publishes the current screenshots and WebM to the dedicated [judge-media branch](https://github.com/rishi-2005-code/BackupProof-AI/tree/judge-media) **after all three checks succeed**. The following embeds become available after the first successful media publishing job; until then use the verified artifact above.
+The main-branch verification pipeline publishes the current screenshots and WebM to the dedicated [judge-media branch](https://github.com/rishi-2005-code/Himweft-AI/tree/judge-media) **after all three checks succeed**. The following embeds become available after the first successful media publishing job; until then use the verified artifact above.
 
 | Shared-Fate X-Ray | Explainable Pareto frontier |
 | --- | --- |
-| ![Actual X-Ray screenshot](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/screenshots/shared-fate.png) | ![Actual Pareto screenshot](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/screenshots/pareto.png) |
+| ![Actual X-Ray screenshot](https://raw.githubusercontent.com/rishi-2005-code/Himweft-AI/judge-media/screenshots/shared-fate.png) | ![Actual Pareto screenshot](https://raw.githubusercontent.com/rishi-2005-code/Himweft-AI/judge-media/screenshots/pareto.png) |
 | **Live scenario copilot** | **Red vs Blue War Room** |
-| ![Actual what-if chat screenshot](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/screenshots/what-if.png) | ![Actual War Room screenshot](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/screenshots/war-room.png) |
+| ![Actual what-if chat screenshot](https://raw.githubusercontent.com/rishi-2005-code/Himweft-AI/judge-media/screenshots/what-if.png) | ![Actual War Room screenshot](https://raw.githubusercontent.com/rishi-2005-code/Himweft-AI/judge-media/screenshots/war-room.png) |
 
-[▶ Watch or download the current captioned demo (WebM)](https://raw.githubusercontent.com/rishi-2005-code/BackupProof-AI/judge-media/demo.webm). GitHub README embeds images but does not reliably play repository-hosted video inline; the link opens the actual video file. Media is recorded from the tested hosted-mode build on loopback, not independently captured from the external production URL.
+[▶ Watch or download the current captioned demo (WebM)](https://raw.githubusercontent.com/rishi-2005-code/Himweft-AI/judge-media/demo.webm). GitHub README embeds images but does not reliably play repository-hosted video inline; the link opens the actual video file. Media is recorded from the tested hosted-mode build on loopback, not independently captured from the external production URL.
 
 ## Baseline benchmark and live what-if copilot
 
@@ -40,7 +40,7 @@ Open **Guided crisis demo → Load IPHS reference OPD scenario** for an explicit
 
 Expand **Evidence-based input calibration and uncertainty** to enter reference values and ranges for every provider/service slot count and intervention cost, capacity increment and lead time. Record source and observation period for non-assumed inputs; the server checks references against the submitted plan. The fixed selected portfolio is evaluated at reference, conservative and favorable corners; infeasible cases are withheld rather than pretending an over-budget plan can run. This is scenario sensitivity, not a probabilistic confidence interval, robust optimum, or independently calibrated hospital outcome.
 
-[Actual verified benchmark/copilot recording and screenshots](https://github.com/rishi-2005-code/BackupProof-AI/actions/runs/50125452093/artifacts/17148148487) — browser-recorded release artifact; GitHub sign-in may be needed. 
+[Actual verified benchmark/copilot recording and screenshots](https://github.com/rishi-2005-code/Himweft-AI/actions/runs/50125452093/artifacts/17148148487) — browser-recorded release artifact; GitHub sign-in may be needed. 
 
 ## Winter impact intelligence
 
@@ -65,7 +65,7 @@ The warm visual system now includes a print-inspired, system-native type hierarc
 
 **[Open pre-loaded Lucknow judge demo](https://backup-proof-ai.vercel.app/?demo=lucknow#judge-demo)** (auto-load requires the upgraded revision to be deployed).
 
-[Three-minute demo script](docs/judge_pitch.md) · [CI browser evidence and screenshots](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml) · [Judge proof guide](docs/judge_proof.md).
+[Three-minute demo script](docs/judge_pitch.md) · [CI browser evidence and screenshots](https://github.com/rishi-2005-code/Himweft-AI/actions/workflows/verification.yml) · [Judge proof guide](docs/judge_proof.md).
 
 **New advanced judge reference:** 33.42% → 83.74% modeled stressed coverage (+50.32 pp) in the observed Chromium run of the fixed 72-hour shared-corridor exercise, at ₹160,000 preparation spend. This is distinct from the older tabletop example below.
 
@@ -89,7 +89,7 @@ See [Judge access guide](docs/judge_access.md), [hosted workspace](docs/hosted_w
 
 The main branch includes a single workflow: load a fictional hospital plan, inspect shared resource dependencies, simulate 72-hour winter disruptions, optimize within budget, compare stressed outcomes, and export a report. Review text-based PDF relationships before adding them to an editable planning model. Environmental forecast inputs remain uncalibrated operational assumptions.
 
-See [advanced setup, evidence boundaries and cloud staging notes](docs/advanced_upgrade.md). A portable read-only HTML demo can be generated with python -m scripts.build_judge_demo; verified workflow artifacts and browser screenshots are available from the [GitHub Actions workflow](https://github.com/rishi-2005-code/BackupProof-AI/actions/workflows/verification.yml) when its checks pass. The advanced integration passed 133 backend tests, frontend compilation and Chromium checks before merging; the 119 backend and 24 QA results below describe the earlier local baseline.
+See [advanced setup, evidence boundaries and cloud staging notes](docs/advanced_upgrade.md). A portable read-only HTML demo can be generated with python -m scripts.build_judge_demo; verified workflow artifacts and browser screenshots are available from the [GitHub Actions workflow](https://github.com/rishi-2005-code/Himweft-AI/actions/workflows/verification.yml) when its checks pass. The advanced integration passed 133 backend tests, frontend compilation and Chromium checks before merging; the 119 backend and 24 QA results below describe the earlier local baseline.
 
 **Free judge-site hosting:** see [GitHub Pages publishing instructions](docs/judge_site.md). No AWS account or paid AWS resources are required. The static site is a precomputed, synthetic demonstration, not the full live backend. For the full hosted dashboard, use [Vercel](https://backup-proof-ai.vercel.app/); for live local Strands inference, follow [local setup](docs/full_site.md).
 
