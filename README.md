@@ -10,13 +10,22 @@ Winter fog, pollution and seasonal demand can disrupt outpatient service deliver
 
 [![Himweft verification](https://github.com/rishi-2005-code/Himweft-AI/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/rishi-2005-code/Himweft-AI/actions/workflows/verification.yml)
 
+## AWS Winter Hacks 2026 — submission documents
+
+- [Short project write-up](docs/hackathon_submission.md) · [AI usage and originality disclosure](docs/ai_use_disclosure.md) · [Third-party credits and source terms](docs/third_party_attribution.md) · [Dependency inventory](docs/dependency_inventory.csv)
+- [Verified application release CI](https://github.com/rishi-2005-code/Himweft-AI/actions/runs/50387743679) — 322 backend tests passed plus frontend, Chromium and security audit; Vercel reports successful deployment for application commit `7f0e383650fa1051b144122064c50dc35a63d244`. External production smoke testing remains separate.
+- [Judge demo](https://backup-proof-ai.vercel.app/?demo=lucknow#judge-demo) · [Hospital operations twin](https://backup-proof-ai.vercel.app/#hospital-operations) · [Science Centre](https://backup-proof-ai.vercel.app/#science-centre).
+- Official narrated video is 2:55.25; public/unlisted YouTube URL to be added after upload. The browser WebM below is supplementary.
+
+AWS Strands executes five specialist tools; optional local model-driven Strands, DynamoDB Local and SAM/Lambda integrations are separate, not deployed AWS cloud resources. OpenAI ChatGPT assisted extensively with code, tests, research, documentation and demo production (synthesized voice-over). All modeled outcomes remain fictional; published aggregate data are evaluated separately. See the source register for attribution and unresolved permissions.
+
 ## Live screenshots and demo video
 
 **[Launch the public dashboard](https://backup-proof-ai.vercel.app/?demo=lucknow#judge-demo)** — React frontend + hosted Python API, no local setup or AWS purchase required.
 
 **[Download the recorded walkthrough and screenshots from the verified premium release](https://github.com/rishi-2005-code/Himweft-AI/actions/runs/50124062445/artifacts/17148747102)** (GitHub login may be required; contains the actual captioned WebM recording and screenshots, not generated mockups).
 
-The main-branch verification pipeline publishes the current screenshots and WebM to the dedicated [judge-media branch](https://github.com/rishi-2005-code/Himweft-AI/tree/judge-media) **after all three checks succeed**. The following embeds become available after the first successful media publishing job; until then use the verified artifact above.
+The main-branch verification pipeline publishes the current screenshots and WebM to the dedicated [judge-media branch](https://github.com/rishi-2005-code/Himweft-AI/tree/judge-media) **after the required backend, frontend and browser checks succeed**. The following embeds become available after the first successful media publishing job; until then use the verified artifact above.
 
 | Shared-Fate X-Ray | Explainable Pareto frontier |
 | --- | --- |
