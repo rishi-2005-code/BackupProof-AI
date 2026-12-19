@@ -1,0 +1,7 @@
+# AI usage and originality disclosure — Winter Hacks 2026
+
+OpenAI ChatGPT was used extensively for ideation, architecture, source code generation and revision, debugging, test creation, research assistance, documentation, and the narrated video. This includes AI-generated code, not just proofreading. The video uses a synthesized English voice, verified hosted-mode browser captures and labeled diagrams for screens not individually captured. Optional local Ollama/Qwen3:4B is a runtime model used with Strands; the hosted specialist review and what-if workflow are deterministic and do not use a deployed LLM.
+
+The official event opened 17 December 2026 at 08:00 IST. Repository creation was 17 December at 08:55:28 IST; main-branch history contained no commits before opening at the audited release. That verifies repository chronology, not any prior local implementation. The team must confirm that project work began within the event, identify all actual contributors and any additional AI tools, and credit any reused code/assets with applicable permissions. Planning/practice before the event are permitted; preexisting projects are not. No personal declaration, signature, verification status or endorsement is asserted here.
+
+No project-wide license is granted by this document. The source-and-terms register documents external dependencies and data; complete exact-distribution and source-specific reuse clearance is still a team responsibility. See the [official rules](https://www.wemakedevs.org/aws/winter/rules).
